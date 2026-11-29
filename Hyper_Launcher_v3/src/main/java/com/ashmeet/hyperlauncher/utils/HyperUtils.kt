@@ -365,7 +365,7 @@ object HyperUtils {
     @JvmStatic
     @Throws(IOException::class)
     fun copyAssetFile(ctx: Context, assetPath: String, output: String, overwrite: Boolean) {
-        val fileName = FileUtils.getFileName(assetPath) ?: assetPath
+        val fileName = FileUtils.getFileName(assetPath)
         val outputFile = File(output, fileName)
         copyAssetFile(ctx.assets, assetPath, outputFile, overwrite)
     }
