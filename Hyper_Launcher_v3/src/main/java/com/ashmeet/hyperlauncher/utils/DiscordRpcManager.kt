@@ -2,7 +2,12 @@ package com.ashmeet.hyperlauncher.utils
 
 import android.util.Log
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 object DiscordRpcManager {
@@ -14,7 +19,6 @@ object DiscordRpcManager {
 
         stopRpc()
 
-        // Initialize official Discord RPC via JNI (native C++ implementation)
         val appId = 1557366086293520466L
         Discord.safeInit(appId)
         Discord.safeSetPresence(details, state)
@@ -22,7 +26,6 @@ object DiscordRpcManager {
         rpcJob = CoroutineScope(Dispatchers.IO).launch {
             try {
                 while (isActive) {
-                    // Call native JNI runCallbacks() regularly every ~100 ms as required by Discord SDK
                     Discord.safeRunCallbacks()
                     delay(100.milliseconds)
                 }

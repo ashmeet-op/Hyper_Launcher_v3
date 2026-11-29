@@ -383,7 +383,9 @@ object GameRunner {
         try {
             hasLwjgl3ify = Lwjgl3ifyUtils.detectLwjgl3ifyJar(gamedir) != null
         } catch (_: Exception) {
+
         }
+
         if (!hasLwjgl3ify && versionInfo.mainClass != null && versionInfo.mainClass.contains("lwjgl3ify")) {
             hasLwjgl3ify = true
         }
