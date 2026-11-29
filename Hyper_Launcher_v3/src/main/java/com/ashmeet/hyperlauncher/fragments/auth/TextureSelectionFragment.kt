@@ -9,7 +9,7 @@ import androidx.fragment.app.Fragment
 import com.ashmeet.hyperlauncher.screens.auth.skin.TextureSelectionScreen
 import com.ashmeet.hyperlauncher.screens.auth.skin.TextureType
 import com.ashmeet.hyperlauncher.theme.PojavTheme
-import com.ashmeet.hyperbackend.authenticator.accounts.Accounts
+import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 

@@ -13,7 +13,7 @@ import com.ashmeet.hyperlauncher.tracker.TrackerLayout;
 import com.ashmeet.hyperlauncher.utils.HyperUtils;
 import com.ashmeet.hyperbackend.downloader.AcquireableTaskMetadata;
 import com.ashmeet.hyperbackend.downloader.Downloader;
-import com.ashmeet.hyperbackend.mirrors.DownloadMirror;
+import com.ashmeet.hyperlauncher.mirrors.DownloadMirror;
 import com.ashmeet.hyperbackend.modloaders.FabriclikeUtils;
 import com.ashmeet.hyperbackend.modloaders.ForgelikeUtils;
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.modloader.FabriclikeLoaderInstaller;

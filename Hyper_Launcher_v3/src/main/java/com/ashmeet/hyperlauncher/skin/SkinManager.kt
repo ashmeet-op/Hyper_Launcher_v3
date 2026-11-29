@@ -1,12 +1,12 @@
 package com.ashmeet.hyperlauncher.skin
 
 import android.util.Log
+import com.ashmeet.hyperlauncher.authenticator.accounts.Account
 import com.ashmeet.hyperlauncher.skin.model.SkinModelType
 import com.ashmeet.hyperlauncher.skin.server.OfflineYggdrasilServer
+import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.LocalUuidUtils
 import com.ashmeet.hyperlauncher.utils.LocalUuidUtils.toFormattedUuid
-import com.ashmeet.hyperlauncher.utils.HyperUtils
-import com.ashmeet.hyperbackend.authenticator.accounts.Account
 import java.io.File
 
 class SkinManager(private val analyzer: SkinAnalyzerFacade) {
@@ -82,7 +82,7 @@ class SkinManager(private val analyzer: SkinAnalyzerFacade) {
         val skinFile = account.skinPath?.let { File(it) }?.takeIf { it.exists() }
         val capeFile = account.capePath?.let { File(it) }?.takeIf { it.exists() }
 
-        if (skinFile == null && capeFile == null && !account.isLocal) {
+        if (skinFile == null && capeFile == null && !account.isLocal()) {
             return null
         }
 
@@ -93,7 +93,7 @@ class SkinManager(private val analyzer: SkinAnalyzerFacade) {
         val cape: PlayerCape? = capeBytes?.let { analyzer.prepareCape(it) }
 
         val model = account.skinModel ?: skin?.model ?: SkinModelType.NONE
-        val profileId = if (account.profileId.isNullOrEmpty() || account.profileId.contains("00000000")) {
+        val profileId = if (account.profileId.isEmpty() || account.profileId.contains("00000000")) {
             LocalUuidUtils.generateProfileId(account.username, model)
         } else {
             account.profileId

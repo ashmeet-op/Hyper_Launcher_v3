@@ -1,103 +1,67 @@
-package com.ashmeet.hyperlauncher.extra;
+package com.ashmeet.hyperlauncher.extra
 
-import java.lang.ref.WeakReference;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import java.lang.ref.WeakReference
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
 
+object ExtraCore {
+    private val mValueMap = ConcurrentHashMap<String, Any>()
+    private val mListenerMap = ConcurrentHashMap<String, ConcurrentLinkedQueue<WeakReference<ExtraListener<*>>>>()
 
-@SuppressWarnings({"rawtypes", "unchecked"})
-public final class ExtraCore {
-
-    private ExtraCore(){}
-
-
-    private static volatile ExtraCore sExtraCoreSingleton = null;
-
-
-    private final Map<String, Object> mValueMap = new ConcurrentHashMap<>();
-
-
-    private final Map<String, ConcurrentLinkedQueue<WeakReference<ExtraListener>>> mListenerMap = new ConcurrentHashMap<>();
-
-
-    private static ExtraCore getInstance(){
-        if(sExtraCoreSingleton == null){
-            synchronized(ExtraCore.class){
-                if(sExtraCoreSingleton == null){
-                    sExtraCoreSingleton = new ExtraCore();
-                }
+    @JvmStatic
+    fun setValue(key: String?, value: Any?) {
+        if (value == null || key == null) return
+        mValueMap[key] = value
+        val extraListenerList = mListenerMap[key] ?: return
+        val iterator = extraListenerList.iterator()
+        while (iterator.hasNext()) {
+            val listenerRef = iterator.next()
+            val listener = listenerRef.get()
+            if (listener == null) {
+                iterator.remove()
+                continue
             }
-        }
-        return sExtraCoreSingleton;
-    }
-
-
-    public static void setValue(String key, Object value){
-        if(value == null || key == null) return;
-
-        getInstance().mValueMap.put(key, value);
-        ConcurrentLinkedQueue<WeakReference<ExtraListener>> extraListenerList = getInstance().mListenerMap.get(key);
-        if(extraListenerList == null) return;
-        for(WeakReference<ExtraListener> listener : extraListenerList){
-            if(listener.get() == null){
-                extraListenerList.remove(listener);
-                continue;
-            }
-
-
-            if(listener.get().onValueSet(key, value)){
-                ExtraCore.removeExtraListenerFromValue(key, listener.get());
+            @Suppress("UNCHECKED_CAST")
+            if ((listener as ExtraListener<Any>).onValueSet(key, value)) {
+                removeExtraListenerFromValue(key, listener)
             }
         }
     }
 
-
-    public static Object getValue(String key){
-        return getInstance().mValueMap.get(key);
+    @JvmStatic
+    fun getValue(key: String?): Any? {
+        if (key == null) return null
+        return mValueMap[key]
     }
 
-
-    public static Object getValue(String key, Object defaultValue){
-        Object value = getInstance().mValueMap.get(key);
-        return value != null ? value : defaultValue;
+    @JvmStatic
+    fun getValue(key: String?, defaultValue: Any?): Any? {
+        if (key == null) return defaultValue
+        val value = mValueMap[key]
+        return value ?: defaultValue
     }
 
-
-    public static Object consumeValue(String key){
-        Object value = getInstance().mValueMap.get(key);
-        getInstance().mValueMap.remove(key);
-        return value;
+    @JvmStatic
+    fun consumeValue(key: String?): Any? {
+        if (key == null) return null
+        return mValueMap.remove(key)
     }
 
-
-    public static void addExtraListener(String key, ExtraListener listener){
-        ConcurrentLinkedQueue<WeakReference<ExtraListener>> listenerList = getInstance().mListenerMap.get(key);
-
-        if(listenerList == null){
-            listenerList = new ConcurrentLinkedQueue<>();
-            getInstance().mListenerMap.put(key, listenerList);
-        }
-
-
-        listenerList.add(new WeakReference<>(listener));
+    @JvmStatic
+    fun addExtraListener(key: String, listener: ExtraListener<*>) {
+        val listenerList = mListenerMap.getOrPut(key) { ConcurrentLinkedQueue() }
+        listenerList.add(WeakReference(listener))
     }
 
-
-    public static void removeExtraListenerFromValue(String key, ExtraListener listener){
-        ConcurrentLinkedQueue<WeakReference<ExtraListener>> listenerList = getInstance().mListenerMap.get(key);
-
-        if(listenerList == null){
-            listenerList = new ConcurrentLinkedQueue<>();
-            getInstance().mListenerMap.put(key, listenerList);
-        }
-
-
-        for(WeakReference<ExtraListener> listenerWeakReference : listenerList){
-            ExtraListener actualListener = listenerWeakReference.get();
-
-            if(actualListener == null || actualListener == listener){
-                listenerList.remove(listenerWeakReference);
+    @JvmStatic
+    fun removeExtraListenerFromValue(key: String, listener: ExtraListener<*>?) {
+        val listenerList = mListenerMap.getOrPut(key) { ConcurrentLinkedQueue() }
+        val iterator = listenerList.iterator()
+        while (iterator.hasNext()) {
+            val listenerWeakReference = iterator.next()
+            val actualListener = listenerWeakReference.get()
+            if (actualListener == null || actualListener == listener) {
+                iterator.remove()
             }
         }
     }

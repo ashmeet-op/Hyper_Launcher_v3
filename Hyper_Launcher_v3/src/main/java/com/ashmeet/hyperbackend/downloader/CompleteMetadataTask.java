@@ -2,7 +2,7 @@ package com.ashmeet.hyperbackend.downloader;
 
 import android.util.Log;
 
-import com.ashmeet.hyperbackend.mirrors.DownloadMirror;
+import com.ashmeet.hyperlauncher.mirrors.DownloadMirror;
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences;
 
 import java.io.IOException;

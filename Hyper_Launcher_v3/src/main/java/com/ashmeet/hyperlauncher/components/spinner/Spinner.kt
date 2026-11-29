@@ -3,6 +3,7 @@ package com.ashmeet.hyperlauncher.components.spinner
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,8 +19,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -27,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
-import com.ashmeet.hyperbackend.authenticator.impl.MicrosoftBackgroundLogin
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
@@ -52,43 +50,45 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.edit
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.compose.ui.window.PopupProperties
+import androidx.core.content.edit
 import com.ashmeet.hyperlauncher.activity.PojavApplication
-import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
-import com.ashmeet.hyperlauncher.theme.PojavTheme
-import com.ashmeet.hyperlauncher.utils.SkinUtils
-import com.ashmeet.hyperlauncher.utils.HyperUtils
-import com.ashmeet.hyperlauncher.utils.translation.translatedText
+import com.ashmeet.hyperlauncher.authenticator.AuthType
+import com.ashmeet.hyperlauncher.authenticator.accounts.Account
+import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
+import com.ashmeet.hyperlauncher.authenticator.impl.MicrosoftBackgroundLogin
+import com.ashmeet.hyperlauncher.authenticator.listener.LoginListener
 import com.ashmeet.hyperlauncher.components.HyperAlertDialog
-import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperbackend.authenticator.AuthType
-import com.ashmeet.hyperbackend.authenticator.accounts.Account
-import com.ashmeet.hyperbackend.authenticator.accounts.Accounts
-import com.ashmeet.hyperbackend.authenticator.listener.LoginListener
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.extra.ExtraListener
+import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
+import com.ashmeet.hyperlauncher.theme.PojavTheme
+import com.ashmeet.hyperlauncher.utils.HyperUtils
+import com.ashmeet.hyperlauncher.utils.SkinUtils
+import com.ashmeet.hyperlauncher.utils.translation.translatedText
+import net.ashmeet.hyperlauncher.R
 import java.io.IOException
 
 @Composable
 fun AccountSpinnerCompose(
     modifier: Modifier = Modifier,
     hideDivider: Boolean = false,
-    containerColor: Color = MaterialTheme.colorScheme.surface
+    containerColor: Color = MaterialTheme.colorScheme.surface,
 ) {
     var accounts by remember { mutableStateOf<List<Account>>(emptyList()) }
     var selectedIndex by remember { mutableIntStateOf(-1) }
-    var expanded by remember { mutableStateOf(false) }
-    var showDeleteConfirm by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(value = false) }
+    var showDeleteConfirm by remember { mutableStateOf(value = false) }
     var accountToDelete by remember { mutableStateOf<Account?>(null) }
 
     val loginListener = remember {
@@ -100,7 +100,7 @@ fun AccountSpinnerCompose(
                 }
             }
 
-            override fun onLoginError(errorMessage: Throwable?) {
+            override fun onLoginError(errorMessage: Throwable) {
             }
 
             override fun onLoginProgress(step: Int) {
@@ -122,10 +122,10 @@ fun AccountSpinnerCompose(
                 if (account.authType == AuthType.MICROSOFT) {
                     val key = "last_auto_refresh_${account.profileId}"
                     val lastRefresh = prefs.getLong(key, 0L)
-                    if (lastRefresh == 0L || currentTime - lastRefresh > oneDayMs) {
+                    if ((lastRefresh == 0L) || (currentTime - lastRefresh > oneDayMs)) {
                         try {
                             val refreshed = MicrosoftBackgroundLogin.performRefresh(account)
-                            refreshed.save()
+                            refreshed?.save()
                             prefs.edit { putLong(key, currentTime) }
                             refreshedAny = true
                         } catch (e: Exception) {
@@ -235,7 +235,7 @@ fun AccountSpinnerCompose(
             PojavApplication.sExecutorService.execute {
                 try {
                     val refreshed = MicrosoftBackgroundLogin.performRefresh(account)
-                    refreshed.save()
+                    refreshed?.save()
                     reloadAccounts(true)
                 } catch (e: Exception) {
                     e.printStackTrace()
@@ -262,7 +262,7 @@ fun AccountSpinnerCompose(
             text = { Text(translatedText(stringResource(R.string.warning_remove_account))) },
             confirmText = stringResource(R.string.global_delete),
             onConfirm = {
-                Accounts.delete(accountToDelete!!)
+                Accounts.delete()
                 reloadAccounts(true)
                 showDeleteConfirm = false
                 accountToDelete = null
@@ -413,9 +413,9 @@ fun AccountSpinnerUI(
                                                         modifier = Modifier
                                                             .size(32.dp)
                                                             .pointerInput(account) {
-                                                                detectTapGestures(
-                                                                    onTap = { onAccountRefresh(account) }
-                                                                )
+                                                                detectTapGestures {
+                                                                    onAccountRefresh(account)
+                                                                }
                                                             },
                                                         contentAlignment = Alignment.Center
                                                     ) {
@@ -431,9 +431,9 @@ fun AccountSpinnerUI(
                                                     modifier = Modifier
                                                         .size(32.dp)
                                                         .pointerInput(account) {
-                                                            detectTapGestures(
-                                                                onTap = { onAccountDelete(account) }
-                                                            )
+                                                            detectTapGestures {
+                                                                onAccountDelete(account)
+                                                            }
                                                         },
                                                     contentAlignment = Alignment.Center
                                                 ) {

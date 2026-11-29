@@ -13,7 +13,7 @@ import com.ashmeet.hyperlauncher.skin.androidSkinAnalyzerFacade
 import com.ashmeet.hyperlauncher.theme.PojavTheme
 import net.ashmeet.hyperlauncher.R
 import com.ashmeet.hyperlauncher.utils.HyperUtils
-import com.ashmeet.hyperbackend.authenticator.accounts.Accounts
+import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import java.io.File

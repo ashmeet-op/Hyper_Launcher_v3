@@ -14,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.graphics.drawable.toDrawable
 import com.ashmeet.hyperbackend.instances.Instance
+import com.ashmeet.hyperlauncher.authenticator.AuthType
+import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
 import com.ashmeet.hyperlauncher.components.dialog.HorizonInstallerDialog
 import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.utils.HyperUtils
@@ -194,7 +196,7 @@ object HorizonUtils {
             val intent = Intent(context, HorizonActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 try {
-                    val account = com.ashmeet.hyperbackend.authenticator.accounts.Accounts.getCurrent()
+                    val account = Accounts.getCurrent()
                     if (account != null) {
                         if (!account.username.isNullOrBlank()) {
                             putExtra(HorizonActivity.EXTRA_ACCOUNT_NAME, account.username)
@@ -205,7 +207,7 @@ object HorizonUtils {
                         if (!account.accessToken.isNullOrBlank()) {
                             putExtra(HorizonActivity.EXTRA_ACCOUNT_TOKEN, account.accessToken)
                         }
-                        val type = if (account.isMicrosoft || account.authType == com.ashmeet.hyperbackend.authenticator.AuthType.MICROSOFT) "msa" else "legacy"
+                        val type = if (account.isMicrosoft || account.authType == AuthType.MICROSOFT) "msa" else "legacy"
                         putExtra(HorizonActivity.EXTRA_ACCOUNT_TYPE, type)
 
                         account.skinPath?.takeIf { it.isNotBlank() && File(it).exists() }?.let { skin ->

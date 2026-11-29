@@ -35,7 +35,7 @@ import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import net.ashmeet.hyperlauncher.BuildConfig
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperbackend.authenticator.accounts.Accounts
+import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.extra.ExtraListener

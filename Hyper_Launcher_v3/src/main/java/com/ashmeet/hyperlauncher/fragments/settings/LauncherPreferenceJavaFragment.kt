@@ -18,7 +18,7 @@ import com.ashmeet.hyperlauncher.utils.HyperUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.ashmeet.hyperbackend.contracts.OpenDocumentWithExtension
+import com.ashmeet.hyperlauncher.contracts.OpenDocumentWithExtension
 import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
 import com.ashmeet.hyperlauncher.runtime.Runtime
 

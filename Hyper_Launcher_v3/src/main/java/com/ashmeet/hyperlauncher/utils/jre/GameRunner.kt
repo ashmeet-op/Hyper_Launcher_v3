@@ -8,9 +8,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import com.ashmeet.hyperbackend.JVersionList
 import com.ashmeet.hyperbackend.Logger
-import com.ashmeet.hyperbackend.authenticator.AuthType
-import com.ashmeet.hyperbackend.authenticator.accounts.Account
-import com.ashmeet.hyperbackend.authenticator.impl.MicrosoftBackgroundLogin
 import com.ashmeet.hyperbackend.game.renderer.GameRenderer
 import com.ashmeet.hyperbackend.game.renderer.RenderSpec
 import com.ashmeet.hyperbackend.game.renderer.def.Renderers
@@ -18,6 +15,9 @@ import com.ashmeet.hyperbackend.game.renderer.impl.GLESRenderSpec
 import com.ashmeet.hyperbackend.instances.Instance
 import com.ashmeet.hyperbackend.lifecycle.LifecycleAwareAlertDialog
 import com.ashmeet.hyperbackend.modloaders.Lwjgl3ifyUtils
+import com.ashmeet.hyperlauncher.authenticator.AuthType
+import com.ashmeet.hyperlauncher.authenticator.accounts.Account
+import com.ashmeet.hyperlauncher.authenticator.impl.MicrosoftBackgroundLogin
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.plugin.library.LibraryPlugin
@@ -72,9 +72,9 @@ object GameRunner {
     private fun affectedByRenderDistanceIssue(version: JVersionList.Version): Boolean {
         if (LauncherPreferences.PREF_USE_ANGLE) return false
         val info = GpuUtils.getGlInfo()
-        return info.isAdreno &&
+        return (info.isAdreno &&
                 info.glesMajorVersion >= 3 &&
-                DateUtils.dateBefore(DateUtils.getOriginalReleaseDate(version), 2025, 2, 25)
+                DateUtils.dateBefore(DateUtils.getOriginalReleaseDate(version), 2025, 2, 25))
     }
 
     private fun checkRenderDistance(version: JVersionList.Version, gamedir: File): Boolean {
@@ -114,7 +114,7 @@ object GameRunner {
         gameRenderer: GameRenderer,
         instance: Instance,
         activity: AppCompatActivity,
-        resId: Int
+        resId: Int,
     ) {
         if (support) {
             instance.renderer = renderer.tag()
@@ -127,7 +127,7 @@ object GameRunner {
     }
 
     private fun performAuthPing(context: Context, account: Account): Boolean {
-        val injectorUrl = account.authType?.injectorUrl ?: return true
+        val injectorUrl = account.authType.injectorUrl ?: return true
         Logger.appendToLog("Pinging authentication service...")
         if (DownloadUtils.pingInjectorUrl(injectorUrl)) return true
         Logger.appendToLog("Authentication service did not respond, disabling")
@@ -151,18 +151,17 @@ object GameRunner {
         classpath: Array<File?>,
         gameRenderer: GameRenderer
     ) {
-        var account = accountParam
-        if (account == null) {
-            account = Account().apply {
-                username = "Steve"
-                accessToken = "0"
-                profileId = "00000000-0000-0000-0000-000000000000"
-            }
+        var account: Account = accountParam ?: Account().apply {
+            username = "Steve"
+            accessToken = "0"
+            profileId = "00000000-0000-0000-0000-000000000000"
         }
         if (account.authType == AuthType.MICROSOFT) {
             try {
                 if (System.currentTimeMillis() > account.expiresAt) {
-                    account = MicrosoftBackgroundLogin.performRefresh(account)
+                    MicrosoftBackgroundLogin.performRefresh(account)?.let { refreshed ->
+                        account = refreshed
+                    }
                 }
             } catch (_: Exception) {
             }
@@ -205,7 +204,7 @@ object GameRunner {
             }
         }
 
-        val gamedir = instance.getGameDirectory()
+        val gamedir = instance.gameDirectory
         val versionInfo = HyperUtils.getVersionInfo(versionId)
         requireNotNull(versionInfo)
         versionInfo.libraries = null
@@ -217,7 +216,7 @@ object GameRunner {
             if (isCompatContext(versionInfo) && !hasAngelica(gamedir) && renderer is GLESRenderSpec.LTWRenderSpec) {
                 val gl4es = GameRenderer.getKnownRenderer(Renderers.GL4ES_RENDERER)
                 if (gl4es != null) {
-                    switchRendererIfSupported(true, gl4es, gameRenderer, instance, activity, 0)
+                    switchRendererIfSupported(support = true, gl4es, gameRenderer, instance, activity, 0)
                 }
             }
 
@@ -308,18 +307,17 @@ object GameRunner {
             javaArgList.add("-Dlog4j.configurationFile=$configFile")
         }
 
-        val additionalNativesDir: String
         val natives = LibraryPlugin.discoverPlugin(activity, LibraryPlugin.ID_NATIVES_PLUGIN)
-        if (natives != null) {
+        val additionalNativesDir = if (natives != null) {
             val path = natives.libraryPath
             val dir = File(path)
             if (dir.isDirectory) {
                 val overrides = dir.list { _, name -> name.endsWith(".so") }?.joinToString(" ") ?: ""
                 JREUtils.setLibraryOverrides(path, overrides)
             }
-            additionalNativesDir = ":$path"
+            ":$path"
         } else {
-            additionalNativesDir = ""
+            ""
         }
 
         versionInfo.logging = null
@@ -440,7 +438,7 @@ object GameRunner {
         if (account.authType == AuthType.MICROSOFT || account.authType == AuthType.ELY_BY) {
             return
         }
-        var injectorUrl = account.authType?.injectorUrl
+        var injectorUrl = account.authType.injectorUrl
         if (injectorUrl == null || (account.capePath != null || account.skinPath != null)) {
             val localUrl = SkinManager.instance.registerAndStartServer(account)
             if (localUrl != null) {
@@ -535,7 +533,7 @@ object GameRunner {
         varArgMap["auth_session"] = profile.accessToken
         varArgMap["auth_access_token"] = profile.accessToken
         varArgMap["auth_player_name"] = username
-        varArgMap["auth_uuid"] = profile.profileId?.replace("-", "")
+        varArgMap["auth_uuid"] = profile.profileId.replace("-", "")
         varArgMap["auth_xuid"] = profile.xuid
         varArgMap["assets_root"] = HyperUtils.ASSETS_PATH
         varArgMap["assets_index_name"] = versionInfo.assets

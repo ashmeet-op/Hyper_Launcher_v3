@@ -8,7 +8,7 @@ import net.ashmeet.hyperlauncher.R;
 import com.ashmeet.hyperlauncher.utils.HyperUtils;
 import com.ashmeet.hyperbackend.downloader.Downloader;
 import com.ashmeet.hyperbackend.downloader.TaskMetadata;
-import com.ashmeet.hyperbackend.mirrors.DownloadMirror;
+import com.ashmeet.hyperlauncher.mirrors.DownloadMirror;
 import com.ashmeet.hyperbackend.modloaders.FabriclikeUtils;
 import com.ashmeet.hyperbackend.modloaders.ForgelikeUtils;
 import com.ashmeet.hyperbackend.modloaders.Lwjgl3ifyUtils;

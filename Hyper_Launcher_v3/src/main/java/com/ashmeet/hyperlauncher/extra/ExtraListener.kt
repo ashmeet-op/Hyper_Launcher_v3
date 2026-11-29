@@ -1,12 +1,7 @@
-package com.ashmeet.hyperlauncher.extra;
+package com.ashmeet.hyperlauncher.extra
 
-import androidx.annotation.NonNull;
+import androidx.annotation.NonNull
 
-
-public interface ExtraListener<T> {
-
-
-    @SuppressWarnings("SameReturnValue")
-    boolean onValueSet(String key, @NonNull T value);
-
+fun interface ExtraListener<T> {
+    fun onValueSet(key: String, @NonNull value: T): Boolean
 }
