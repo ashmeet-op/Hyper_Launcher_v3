@@ -190,18 +190,35 @@ open class HorizonActivity : NativeActivity(),
                 }
 
                 try {
-                    val surfaceView = findSurfaceView(window.decorView)
-                    if (surfaceView != null && surfaceView.holder.surface.isValid) {
-                        val w = if (surfaceView.width > 0) surfaceView.width else (if (targetWidth > 0) targetWidth else 1280)
-                        val h = if (surfaceView.height > 0) surfaceView.height else (if (targetHeight > 0) targetHeight else 720)
+                    val decorView = window.decorView
+                    var windowSurface: Surface? = null
+                    try {
+                        val getViewRootMethod = decorView.javaClass.getMethod("getViewRootImpl")
+                        val viewRootImpl = getViewRootMethod.invoke(decorView)
+                        if (viewRootImpl != null) {
+                            val surfaceField = viewRootImpl.javaClass.getDeclaredField("mSurface")
+                            surfaceField.isAccessible = true
+                            windowSurface = surfaceField.get(viewRootImpl) as? Surface
+                        }
+                    } catch (_: Throwable) {}
+
+                    val captureSource: Any? = if (windowSurface != null && windowSurface.isValid) {
+                        windowSurface
+                    } else {
+                        findSurfaceView(decorView)
+                    }
+
+                    if (captureSource != null) {
+                        val w = if (decorView.width > 0) decorView.width else (if (targetWidth > 0) targetWidth else 1280)
+                        val h = if (decorView.height > 0) decorView.height else (if (targetHeight > 0) targetHeight else 720)
 
                         if (mRecorderBitmap == null || mRecorderBitmap!!.width != w || mRecorderBitmap!!.height != h) {
                             mRecorderBitmap?.recycle()
                             mRecorderBitmap = createBitmap(w, h)
                         }
 
-                        mRecorderHandler?.let {
-                            PixelCopy.request(surfaceView, mRecorderBitmap!!, { copyResult ->
+                        mRecorderHandler?.let { handler ->
+                            val listener = PixelCopy.OnPixelCopyFinishedListener { copyResult ->
                                 if (copyResult == PixelCopy.SUCCESS && mRecorderBitmap != null) {
                                     try {
                                         mRecorderBitmap!!.setHasAlpha(false)
@@ -221,9 +238,15 @@ open class HorizonActivity : NativeActivity(),
                                     }
                                 }
                                 scheduleNextFrame()
-                            }, it)
+                            }
+
+                            if (captureSource is Surface) {
+                                PixelCopy.request(captureSource, mRecorderBitmap!!, listener, handler)
+                            } else if (captureSource is SurfaceView) {
+                                PixelCopy.request(captureSource, mRecorderBitmap!!, listener, handler)
+                            }
+                            return
                         }
-                        return
                     }
                 } catch (e: Exception) {
                     Log.e("HorizonRecorder", "Capture frame error: ${e.message}")
@@ -1068,7 +1091,6 @@ open class HorizonActivity : NativeActivity(),
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        updateOverlayFocusableState()
         if (touchCharInput?.isEnabled == true) {
             return super.dispatchTouchEvent(ev)
         }
