@@ -39,9 +39,9 @@ import android.view.SurfaceView;
 import android.view.TextureView;
 
 import com.ashmeet.hyperlauncher.recorder.SurfaceRecorderHook;
-import com.ashmeet.hyperlauncher.render.SurfaceProvider;
-import com.ashmeet.hyperlauncher.render.SurfaceViewSurfaceProvider;
-import com.ashmeet.hyperlauncher.render.TextureViewSurfaceProvider;
+import com.ashmeet.hyperlauncher.surface.SurfaceProvider;
+import com.ashmeet.hyperlauncher.surface.SurfaceViewSurfaceProvider;
+import com.ashmeet.hyperlauncher.surface.TextureViewSurfaceProvider;
 import com.ashmeet.hyperlauncher.utils.MCOptionUtils;
 
 

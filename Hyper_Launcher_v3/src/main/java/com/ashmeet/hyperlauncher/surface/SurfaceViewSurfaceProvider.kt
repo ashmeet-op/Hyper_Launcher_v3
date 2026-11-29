@@ -1,4 +1,4 @@
-package com.ashmeet.hyperlauncher.render
+package com.ashmeet.hyperlauncher.surface
 
 import android.content.Context
 import android.view.SurfaceHolder
