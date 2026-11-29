@@ -12,7 +12,7 @@ import androidx.annotation.Keep;
 import com.ashmeet.hyperlauncher.utils.NativeLibraryLoader;
 import com.ashmeet.hyperlauncher.utils.HyperUtils;
 
-import com.ashmeet.hyperbackend.lifecycle.ContextExecutor;
+import com.ashmeet.hyperlauncher.runner.ContextExecutor;
 import com.ashmeet.hyperbackend.game.platform.Platform;
 
 import java.io.File;

@@ -13,7 +13,7 @@ import com.ashmeet.hyperbackend.game.renderer.RenderSpec
 import com.ashmeet.hyperbackend.game.renderer.def.Renderers
 import com.ashmeet.hyperbackend.game.renderer.impl.GLESRenderSpec
 import com.ashmeet.hyperbackend.instances.Instance
-import com.ashmeet.hyperbackend.lifecycle.LifecycleAwareAlertDialog
+import com.ashmeet.hyperlauncher.runner.LifecycleAwareAlertDialog
 import com.ashmeet.hyperbackend.modloaders.Lwjgl3ifyUtils
 import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.accounts.Account

@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.text.Html
 import androidx.core.content.edit
-import com.ashmeet.hyperbackend.lifecycle.ContextExecutorTask
+import com.ashmeet.hyperlauncher.runner.ContextExecutorTask
 import com.ashmeet.hyperlauncher.activity.ShowErrorActivity
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.google.android.material.dialog.MaterialAlertDialogBuilder

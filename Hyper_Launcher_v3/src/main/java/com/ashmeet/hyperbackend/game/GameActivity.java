@@ -62,7 +62,7 @@ import com.ashmeet.hyperbackend.customcontrols.mouse.GyroControl;
 import com.ashmeet.hyperbackend.customcontrols.mouse.HotbarView;
 import com.ashmeet.hyperbackend.instances.Instance;
 import com.ashmeet.hyperbackend.instances.Instances;
-import com.ashmeet.hyperbackend.lifecycle.ContextExecutor;
+import com.ashmeet.hyperlauncher.runner.ContextExecutor;
 import com.ashmeet.hyperbackend.game.platform.Platform;
 import com.ashmeet.hyperbackend.game.platform.backend.DummyBackend;
 import com.ashmeet.hyperlauncher.tracker.services.GameService;

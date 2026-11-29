@@ -13,7 +13,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.util.Log
 import androidx.core.app.ActivityCompat
-import com.ashmeet.hyperbackend.lifecycle.ContextExecutor
+import com.ashmeet.hyperlauncher.runner.ContextExecutor
 import com.ashmeet.hyperbackend.tasks.AsyncAssetManager
 import com.ashmeet.hyperbackend.tasks.HyperDownloader
 import com.ashmeet.hyperlauncher.utils.FileUtils
