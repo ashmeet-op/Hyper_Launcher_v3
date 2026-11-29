@@ -58,9 +58,16 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (mIsHorizonMode && event.getAction() == KeyEvent.ACTION_DOWN) {
+            if (event.getKeyCode() == KeyEvent.KEYCODE_DEL) {
+                dev.horizon.android.HorizonInput.key(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_BACKSPACE, true);
+                dev.horizon.android.HorizonInput.key(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_BACKSPACE, false);
+                return true;
+            }
             int glfwKey = com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend.toGlfwKeycode(event.getKeyCode());
-            dev.horizon.android.HorizonInput.key(glfwKey, true);
-            dev.horizon.android.HorizonInput.key(glfwKey, false);
+            if (glfwKey != 0) {
+                dev.horizon.android.HorizonInput.key(glfwKey, true);
+                dev.horizon.android.HorizonInput.key(glfwKey, false);
+            }
         }
         return super.dispatchKeyEvent(event);
     }
@@ -68,6 +75,11 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_DEL) {
+            if (mIsHorizonMode) {
+                dev.horizon.android.HorizonInput.key(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_BACKSPACE, true);
+                dev.horizon.android.HorizonInput.key(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_BACKSPACE, false);
+                return true;
+            }
             CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_DEL);
             return true;
         }
@@ -130,14 +142,16 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
             mIsDoingInternalChanges = true;
             Editable editable = getEditableText();
             editable.clear();
-            if (mIsHorizonMode && initialText != null && !initialText.isEmpty()) {
+            if (initialText != null && !initialText.isEmpty()) {
                 editable.append(initialText);
-                dev.horizon.android.HorizonInput.text(initialText);
+                if (mIsHorizonMode) {
+                    dev.horizon.android.HorizonInput.text(initialText);
+                }
             } else if (!mIsHorizonMode) {
                 editable.append(TEXT_FILLER);
             }
             int selectionPos = editable.length();
-            if (!mIsHorizonMode) {
+            if (!mIsHorizonMode && (initialText == null || initialText.isEmpty())) {
                 selectionPos = TEXT_FILLER.length();
             }
             Selection.setSelection(editable, Math.min(selectionPos, editable.length()));
@@ -166,18 +180,17 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
 
     public void clear(){
         mIsDoingInternalChanges = true;
-        // Edit the Editable directly as it doesn't affect the state
-        // of the TextView.
         Editable editable = getEditableText();
         editable.clear();
         if (!mIsHorizonMode) {
             Selection.setSelection(editable, 0);
             dev.horizon.android.HorizonInput.text("");
+            //Braille space, doesn't trigger keyboard auto-complete
+            editable.append(TEXT_FILLER);
+            Selection.setSelection(editable, TEXT_FILLER.length());
+        } else {
+            dev.horizon.android.HorizonInput.text("");
         }
-
-        //Braille space, doesn't trigger keyboard auto-complete
-        editable.append(TEXT_FILLER);
-        Selection.setSelection(editable, TEXT_FILLER.length());
         mIsDoingInternalChanges = false;
     }
 
@@ -242,7 +255,6 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
                 mIsDoingInternalChanges = true;
                 Editable editable = getEditableText();
                 editable.clear();
-                editable.append(TEXT_FILLER);
                 mIsDoingInternalChanges = false;
                 try {
                     Activity activity = getActivity();
@@ -281,36 +293,35 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
 
         @Override
         public void onTextChanged(CharSequence text, int start, int lengthBefore, int lengthAfter) {
-
             if(mIsDoingInternalChanges) return;
-            for(int i=0; i < lengthBefore; ++i){
-                if (mIsHorizonMode) {
-                    dev.horizon.android.HorizonInput.key(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_BACKSPACE, true);
-                    dev.horizon.android.HorizonInput.key(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_BACKSPACE, false);
-                } else {
-                    CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_DEL);
+
+            if (mIsHorizonMode) {
+                String addedText = text.subSequence(start, start + lengthAfter).toString();
+                if (!addedText.isEmpty()) {
+                    dev.horizon.android.HorizonInput.text(addedText);
                 }
+                mIsDoingInternalChanges = true;
+                Editable editable = getEditableText();
+                editable.clear();
+                mIsDoingInternalChanges = false;
+                return;
+            }
+
+            for(int i=0; i < lengthBefore; ++i){
+                CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_DEL);
             }
 
             String addedText = text.subSequence(start, start + lengthAfter).toString();
             if (!addedText.isEmpty()) {
-                if (mIsHorizonMode) {
-                    dev.horizon.android.HorizonInput.text(addedText);
-                } else {
-                    PLATFORM.sendBulkUnicodeEvent(addedText, CallbackBridge.getCurrentMods());
-                }
+                PLATFORM.sendBulkUnicodeEvent(addedText, CallbackBridge.getCurrentMods());
             }
         }
 
         @Override
         public void afterTextChanged(Editable editable) {
-
             if(mIsDoingInternalChanges) return;
 
-            if(mIsHorizonMode) return;
-
-            if(editable.length() < 1) clear();
-
+            if (!mIsHorizonMode && editable.length() < 1) clear();
         }
     }
 }
