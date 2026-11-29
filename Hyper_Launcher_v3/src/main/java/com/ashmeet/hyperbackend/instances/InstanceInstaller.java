@@ -11,7 +11,7 @@ import com.ashmeet.hyperlauncher.tracker.TrackerLayout;
 import net.ashmeet.hyperlauncher.R;
 import com.ashmeet.hyperbackend.awt.AWTActivity;
 import com.ashmeet.hyperlauncher.activity.LauncherActivity;
-import com.ashmeet.hyperlauncher.activity.PojavApplication;
+import com.ashmeet.hyperlauncher.activity.HyperApplication;
 import com.ashmeet.hyperlauncher.utils.HyperUtils;
 import com.ashmeet.hyperlauncher.extra.ExtraConstants;
 import com.ashmeet.hyperlauncher.extra.ExtraCore;
@@ -19,7 +19,7 @@ import com.ashmeet.hyperbackend.instances.profcompat.ProfileWatcher;
 import com.ashmeet.hyperbackend.lifecycle.ContextExecutor;
 import com.ashmeet.hyperbackend.lifecycle.ContextExecutorTask;
 import com.ashmeet.hyperbackend.modloaders.OFDownloadPageScraper;
-import com.ashmeet.hyperbackend.progresskeeper.DownloaderProgressWrapper;
+import com.ashmeet.hyperlauncher.keeper.DownloaderProgressWrapper;
 import com.ashmeet.hyperlauncher.utils.DownloadUtils;
 import com.ashmeet.hyperlauncher.utils.JSONUtils;
 import com.ashmeet.hyperlauncher.utils.NotificationUtils;
@@ -116,7 +116,7 @@ public class InstanceInstaller implements ContextExecutorTask {
 
     public void start() {
         TrackerLayout.setTracker(TrackerLayout.INSTANCE_INSTALL, 0);
-        PojavApplication.sExecutorService.execute(()->{
+        HyperApplication.sExecutorService.execute(()->{
             try {
                 threadedStart();
             }catch (Exception e) {

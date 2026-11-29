@@ -44,8 +44,8 @@ import com.ashmeet.hyperbackend.instances.Instances
 import com.ashmeet.hyperbackend.lifecycle.ContextAwareDoneListener
 import com.ashmeet.hyperbackend.lifecycle.ContextExecutor
 import com.ashmeet.hyperbackend.modloaders.modpacks.imagecache.IconCacheJanitor
-import com.ashmeet.hyperbackend.progresskeeper.ProgressKeeper
-import com.ashmeet.hyperbackend.progresskeeper.TaskCountListener
+import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.TaskCountListener
 import com.ashmeet.hyperlauncher.tracker.services.TrackerServiceKeeper
 import com.ashmeet.hyperbackend.tasks.AsyncVersionList
 import com.ashmeet.hyperbackend.tasks.HyperDownloader
@@ -256,7 +256,7 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
         checkNotificationPermission()
         checkX8664Warning()
         if (LauncherPreferences.PREF_MIGRATION_NOTICE)
-            PojavApplication.sExecutorService.submit { checkPreviousInstalls() }
+            HyperApplication.sExecutorService.submit { checkPreviousInstalls() }
 
         mNotificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         ProgressKeeper.addTaskCountListener(mDoubleLaunchPreventionListener)
@@ -285,7 +285,7 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
         if (intent == null) return
         val instanceName = intent.getStringExtra(ShortcutUtils.EXTRA_INSTANCE_NAME)
         if (instanceName != null) {
-            PojavApplication.sExecutorService.execute {
+            HyperApplication.sExecutorService.execute {
                 try {
                     val instances = Instances.loadAllInstances()
                     for (instance in instances) {

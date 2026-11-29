@@ -2,7 +2,7 @@ package com.ashmeet.hyperbackend.modloaders.modpacks.imagecache;
 
 import android.util.Log;
 
-import com.ashmeet.hyperlauncher.activity.PojavApplication;
+import com.ashmeet.hyperlauncher.activity.HyperApplication;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -61,7 +61,7 @@ public class IconCacheJanitor implements Runnable{
     public static void runJanitor() {
         synchronized (IconCacheJanitor.class) {
             if (sJanitorFuture != null || sJanitorRan) return;
-            sJanitorFuture = PojavApplication.sExecutorService.submit(new IconCacheJanitor());
+            sJanitorFuture = HyperApplication.sExecutorService.submit(new IconCacheJanitor());
         }
     }
 

@@ -3,7 +3,7 @@ package com.ashmeet.hyperlauncher.authenticator.impl
 import android.util.ArrayMap
 import android.util.Log
 import androidx.annotation.NonNull
-import com.ashmeet.hyperlauncher.activity.PojavApplication.Companion.sExecutorService
+import com.ashmeet.hyperlauncher.activity.HyperApplication.Companion.sExecutorService
 import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.BackgroundLogin
 import com.ashmeet.hyperlauncher.authenticator.accounts.Account

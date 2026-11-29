@@ -22,7 +22,7 @@ import com.ashmeet.hyperbackend.modloaders.FabricVersion
 import com.ashmeet.hyperbackend.modloaders.FabriclikeUtils
 import com.ashmeet.hyperbackend.modloaders.ModloaderDownloadListener
 import com.ashmeet.hyperbackend.modloaders.ModloaderListenerProxy
-import com.ashmeet.hyperbackend.progresskeeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
 import java.io.File
 import java.io.IOException
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModrinthService

@@ -50,7 +50,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.ashmeet.hyperlauncher.authenticator.accounts.Account
-import com.ashmeet.hyperlauncher.contracts.OpenDocumentWithExtension
+import com.ashmeet.hyperlauncher.filemanager.utils.OpenDocumentWithExtension
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream

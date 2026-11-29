@@ -54,7 +54,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.ashmeet.hyperlauncher.activity.PojavApplication
+import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.components.HyperSearchBar
 import com.ashmeet.hyperlauncher.components.button.MineButton
 import com.ashmeet.hyperlauncher.components.layout.ScreenLayout
@@ -85,7 +85,7 @@ fun InstanceSelectionScreen(
 
     val loadInstances = {
         isLoading = true
-        PojavApplication.sExecutorService.execute {
+        HyperApplication.sExecutorService.execute {
             try {
                 val loaded = Instances.loadDisplay()
                 val selectedInst = if (loaded.selectedIndex >= 0 && loaded.selectedIndex < loaded.list.size) loaded.list[loaded.selectedIndex] else null

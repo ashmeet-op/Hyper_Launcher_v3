@@ -61,7 +61,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.compose.ui.window.PopupProperties
 import androidx.core.content.edit
-import com.ashmeet.hyperlauncher.activity.PojavApplication
+import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.accounts.Account
 import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
@@ -112,7 +112,7 @@ fun AccountSpinnerCompose(
     }
 
     val autoRefreshAccounts: (List<Account>) -> Unit = { accountsList ->
-        PojavApplication.sExecutorService.execute {
+        HyperApplication.sExecutorService.execute {
             val prefs = LauncherPreferences.prefs
             val currentTime = System.currentTimeMillis()
             val oneDayMs = 24 * 60 * 60 * 1000L
@@ -150,7 +150,7 @@ fun AccountSpinnerCompose(
     }
 
     val reloadAccounts: (Boolean) -> Unit = { notifyOthers ->
-        PojavApplication.sExecutorService.execute {
+        HyperApplication.sExecutorService.execute {
             try {
                 val loadedAccounts = Accounts.load()
                 HyperUtils.runOnUiThread {
@@ -232,7 +232,7 @@ fun AccountSpinnerCompose(
         },
         onAccountRefresh = { account ->
             expanded = false
-            PojavApplication.sExecutorService.execute {
+            HyperApplication.sExecutorService.execute {
                 try {
                     val refreshed = MicrosoftBackgroundLogin.performRefresh(account)
                     refreshed?.save()

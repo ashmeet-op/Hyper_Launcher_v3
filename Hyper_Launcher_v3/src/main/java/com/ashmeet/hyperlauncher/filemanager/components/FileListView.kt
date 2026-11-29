@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
-import com.ashmeet.hyperlauncher.activity.PojavApplication
+import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.filemanager.listeners.DialogTitleListener
 import com.ashmeet.hyperlauncher.filemanager.listeners.FileSelectedListener
 import com.ashmeet.hyperlauncher.filemanager.utils.SortFileName
@@ -104,7 +104,7 @@ class FileListView @JvmOverloads constructor(
 
     fun listFileAt(path: File?) {
         if (path == null) return
-        PojavApplication.sExecutorService.execute {
+        HyperApplication.sExecutorService.execute {
             try {
                 if (!path.exists()) {
                     path.mkdirs()

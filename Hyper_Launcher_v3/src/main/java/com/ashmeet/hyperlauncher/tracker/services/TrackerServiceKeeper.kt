@@ -1,7 +1,7 @@
 package com.ashmeet.hyperlauncher.tracker.services
 
 import android.content.Context
-import com.ashmeet.hyperbackend.progresskeeper.TaskCountListener
+import com.ashmeet.hyperlauncher.keeper.TaskCountListener
 
 class TrackerServiceKeeper(private val context: Context) : TaskCountListener {
 

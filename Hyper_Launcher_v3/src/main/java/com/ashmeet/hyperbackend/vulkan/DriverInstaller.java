@@ -2,7 +2,7 @@ package com.ashmeet.hyperbackend.vulkan;
 
 
 
-import static com.ashmeet.hyperlauncher.activity.PojavApplication.sExecutorService;
+import static com.ashmeet.hyperlauncher.activity.HyperApplication.sExecutorService;
 import static com.ashmeet.hyperlauncher.utils.HyperUtils.runOnUiThread;
 
 import android.content.Context;

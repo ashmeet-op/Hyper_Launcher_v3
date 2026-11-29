@@ -487,7 +487,7 @@ open class HorizonActivity : NativeActivity(),
         val intent = intent
         var home = extra(intent, EXTRA_ENGINE_HOME)
         if (home == null) {
-            home = java.io.File(filesDir, "horizon").absolutePath
+            home = Instances.SHARED_DATA_DIRECTORY.absolutePath
         }
         val homeFile = java.io.File(home)
         homeFile.mkdirs()

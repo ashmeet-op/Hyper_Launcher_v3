@@ -5,7 +5,7 @@ import android.content.Context;
 
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout;
 
-import com.ashmeet.hyperlauncher.activity.PojavApplication;
+import com.ashmeet.hyperlauncher.activity.HyperApplication;
 import net.ashmeet.hyperlauncher.R;
 import com.ashmeet.hyperlauncher.utils.HyperUtils;
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.modloader.LoaderInstaller;
@@ -31,7 +31,7 @@ public interface ModpackApi {
 
 
         TrackerLayout.setTracker(TrackerLayout.INSTALL_MODPACK, 0, R.string.global_waiting);
-        PojavApplication.sExecutorService.execute(() -> {
+        HyperApplication.sExecutorService.execute(() -> {
             try {
                 installModpack(modDetail, selectedVersion);
             }catch (IOException e) {

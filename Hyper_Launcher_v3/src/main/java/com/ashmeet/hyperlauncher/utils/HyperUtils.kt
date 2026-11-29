@@ -70,7 +70,7 @@ import com.ashmeet.hyperbackend.lifecycle.ContextExecutorTask
 import com.ashmeet.hyperbackend.value.DependentLibrary
 import com.ashmeet.hyperbackend.value.LibraryArtifact
 import com.ashmeet.hyperlauncher.activity.MissingStorageActivity
-import com.ashmeet.hyperlauncher.activity.PojavApplication
+import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.activity.ShowErrorActivity
 import com.ashmeet.hyperlauncher.components.HyperAlertDialog
 import com.ashmeet.hyperlauncher.components.HyperOutlinedTextField
@@ -958,7 +958,7 @@ object HyperUtils {
 
     @JvmStatic
     fun installRuntimeFromUri(context: Context, uri: Uri) {
-        PojavApplication.sExecutorService.execute {
+        HyperApplication.sExecutorService.execute {
             try {
                 val name = getFileName(context, uri) ?: return@execute
                 val inputStream = context.contentResolver.openInputStream(uri) ?: return@execute

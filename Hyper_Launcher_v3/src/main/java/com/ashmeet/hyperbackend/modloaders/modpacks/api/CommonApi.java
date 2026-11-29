@@ -4,7 +4,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.ashmeet.hyperlauncher.activity.PojavApplication;
+import com.ashmeet.hyperlauncher.activity.HyperApplication;
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.modloader.LoaderInstaller;
 import com.ashmeet.hyperbackend.modloaders.modpacks.models.Constants;
 import com.ashmeet.hyperbackend.modloaders.modpacks.models.ModDetail;
@@ -61,7 +61,7 @@ public class CommonApi implements ModpackApi {
 
 
             if(previousPageResult != null && results[i] == null) continue;
-            futures[i] = PojavApplication.sExecutorService.submit(new ApiDownloadTask(i, searchFilters,
+            futures[i] = HyperApplication.sExecutorService.submit(new ApiDownloadTask(i, searchFilters,
                     results[i]));
         }
 

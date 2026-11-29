@@ -52,7 +52,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.activity.PojavApplication
+import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperbackend.instances.Instance
 import com.ashmeet.hyperbackend.instances.Instances
@@ -65,7 +65,7 @@ import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModpackApi
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModrinthApi
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModrinthService
 import com.ashmeet.hyperbackend.modloaders.modpacks.models.ModItem
-import com.ashmeet.hyperbackend.progresskeeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
 import com.ashmeet.hyperlauncher.utils.DownloadUtils
 import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
 import java.io.File
@@ -793,7 +793,7 @@ class ContentInstallerFragment : Fragment() {
         val context = requireContext()
         val contentResolver = context.contentResolver
         val type = mPendingImportType
-        PojavApplication.sExecutorService.execute {
+        HyperApplication.sExecutorService.execute {
             performLocalInstall(uri, context, contentResolver, type)
         }
     }

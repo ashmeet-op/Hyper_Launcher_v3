@@ -26,7 +26,7 @@ import com.ashmeet.hyperbackend.imgcropper.BitmapCropBehaviour
 import com.ashmeet.hyperbackend.imgcropper.CropperBehaviour
 import com.ashmeet.hyperbackend.imgcropper.CropperView
 import com.ashmeet.hyperbackend.imgcropper.RegionDecoderCropBehaviour
-import com.ashmeet.hyperlauncher.activity.PojavApplication
+import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import net.ashmeet.hyperlauncher.R
 import java.io.IOException
@@ -78,7 +78,7 @@ object CropperUtils {
             dialog.dismiss()
             cropperReceiver.onCropped(cropImageView.crop(cropperReceiver.getTargetMaxSide()))
         }
-        PojavApplication.sExecutorService.execute {
+        HyperApplication.sExecutorService.execute {
             var cropperBehaviour: CropperBehaviour? = null
             try {
                 cropperBehaviour = createBehaviour(cropImageView, contentResolver, selectedUri)

@@ -20,7 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import com.ashmeet.hyperlauncher.activity.BaseActivity
-import com.ashmeet.hyperlauncher.activity.PojavApplication
+import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.screens.activity.JavaGuiLauncherScreen
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.utils.HyperUtils
@@ -124,7 +124,7 @@ class AWTActivity : BaseActivity() {
             if (jarPath != null) {
                 startModInstaller(File(jarPath), javaArgs)
             } else {
-                PojavApplication.sExecutorService.execute { startModInstallerWithUri(resourceUri, javaArgs) }
+                HyperApplication.sExecutorService.execute { startModInstallerWithUri(resourceUri, javaArgs) }
             }
             if (extras.getBoolean("openLogOutput", false)) isLoggerVisible = true
         } ?: finish()

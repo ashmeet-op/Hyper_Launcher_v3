@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.graphics.drawable.toDrawable
 import com.ashmeet.hyperbackend.instances.Instance
+import com.ashmeet.hyperbackend.instances.Instances
 import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
 import com.ashmeet.hyperlauncher.components.dialog.HorizonInstallerDialog
@@ -49,7 +50,7 @@ object HorizonUtils {
     @JvmStatic
     @JvmOverloads
     fun launchHorizon(context: Context, configureIntent: ((Intent) -> Unit)? = null) {
-        val homeDir = File(context.filesDir, "horizon").absolutePath
+        val homeDir = File(Instances.SHARED_DATA_DIRECTORY, ".local/horizon-client/26.3").absolutePath
         val cacheDir = context.cacheDir.absolutePath
 
         if (HorizonInstaller.isReady(homeDir)) {
@@ -195,16 +196,17 @@ object HorizonUtils {
         try {
             val intent = Intent(context, HorizonActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                putExtra(HorizonActivity.EXTRA_ENGINE_HOME, Instances.SHARED_DATA_DIRECTORY.absolutePath)
                 try {
                     val account = Accounts.getCurrent()
                     if (account != null) {
-                        if (!account.username.isNullOrBlank()) {
+                        if (account.username.isNotBlank()) {
                             putExtra(HorizonActivity.EXTRA_ACCOUNT_NAME, account.username)
                         }
-                        if (!account.profileId.isNullOrBlank()) {
+                        if (account.profileId.isNotBlank()) {
                             putExtra(HorizonActivity.EXTRA_ACCOUNT_UUID, account.profileId)
                         }
-                        if (!account.accessToken.isNullOrBlank()) {
+                        if (account.accessToken.isNotBlank()) {
                             putExtra(HorizonActivity.EXTRA_ACCOUNT_TOKEN, account.accessToken)
                         }
                         val type = if (account.isMicrosoft || account.authType == AuthType.MICROSOFT) "msa" else "legacy"

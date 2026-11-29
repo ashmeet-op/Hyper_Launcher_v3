@@ -1,6 +1,6 @@
 package com.ashmeet.hyperbackend.tasks;
 
-import static com.ashmeet.hyperlauncher.activity.PojavApplication.sExecutorService;
+import static com.ashmeet.hyperlauncher.activity.HyperApplication.sExecutorService;
 
 import android.content.res.AssetManager;
 import android.util.Log;

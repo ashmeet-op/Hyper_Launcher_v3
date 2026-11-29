@@ -1,4 +1,4 @@
-package com.ashmeet.hyperlauncher.contracts
+package com.ashmeet.hyperlauncher.filemanager.utils
 
 import android.app.Activity
 import android.content.Context
@@ -6,11 +6,11 @@ import android.content.Intent
 import android.net.Uri
 import android.webkit.MimeTypeMap
 import androidx.activity.result.contract.ActivityResultContract
-import com.ashmeet.hyperlauncher.activity.PojavApplication
+import com.ashmeet.hyperlauncher.activity.HyperApplication
 import java.util.concurrent.Future
 
 class OpenDocumentWithExtension(extension: String) : ActivityResultContract<Any?, Uri?>() {
-    private val extensionMimeTypeFuture: Future<String> = PojavApplication.sExecutorService.submit<String> {
+    private val extensionMimeTypeFuture: Future<String> = HyperApplication.sExecutorService.submit<String> {
         var extensionMimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
         if (extensionMimeType == null) extensionMimeType = "*/*"
         extensionMimeType

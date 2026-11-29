@@ -62,8 +62,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ashmeet.hyperbackend.instances.Instance
 import com.ashmeet.hyperbackend.instances.Instances
-import com.ashmeet.hyperbackend.progresskeeper.ProgressKeeper
-import com.ashmeet.hyperlauncher.activity.PojavApplication
+import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.components.HyperAlertDialog
 import com.ashmeet.hyperlauncher.components.HyperSearchBar
 import com.ashmeet.hyperlauncher.components.layout.ScreenLayout
@@ -182,7 +182,7 @@ fun InstanceDirectoryContent(
 
     val loadFiles = { dir: File ->
         isLoading = true
-        PojavApplication.sExecutorService.execute {
+        HyperApplication.sExecutorService.execute {
             try {
                 val list = dir.listFiles()?.asSequence()?.toList()?.sortedWith(compareBy<File> { !it.isDirectory }.then(SortFileName())) ?: emptyList()
                 files = list
@@ -203,7 +203,7 @@ fun InstanceDirectoryContent(
             if (fileName != null) {
                 currentDir?.let { destDir ->
                     val destFile = File(destDir, fileName)
-                    PojavApplication.sExecutorService.execute {
+                    HyperApplication.sExecutorService.execute {
                         try {
                             val progressKey = "copy_files"
                             ProgressKeeper.submitProgress(progressKey, 0, -1, "Importing $fileName...")
@@ -300,7 +300,7 @@ fun InstanceDirectoryContent(
             confirmText = "Delete",
             onConfirm = {
                 fileToDelete = null
-                PojavApplication.sExecutorService.execute {
+                HyperApplication.sExecutorService.execute {
                     if (target.isDirectory) {
                         try {
                             FileUtils.deleteDirectory(target)
@@ -345,7 +345,7 @@ fun InstanceDirectoryContent(
                 selectedValue = "zip",
                 onValueChange = { type ->
                     showCompressDialog = false
-                    PojavApplication.sExecutorService.execute {
+                    HyperApplication.sExecutorService.execute {
                         try {
                             val dest = File(target.parentFile, "$compressName.$type")
                             if (type == "zip") {
@@ -374,7 +374,7 @@ fun InstanceDirectoryContent(
 
         LaunchedEffect(target) {
             isReading = true
-            PojavApplication.sExecutorService.execute {
+            HyperApplication.sExecutorService.execute {
                 try {
                     content = target.readText()
                     isReading = false
@@ -398,7 +398,7 @@ fun InstanceDirectoryContent(
                 title = target.name,
                 content = content,
                 onSave = { newContent ->
-                    PojavApplication.sExecutorService.execute {
+                    HyperApplication.sExecutorService.execute {
                         try {
                             target.writeText(newContent)
                         } catch (e: Exception) {
@@ -496,7 +496,7 @@ fun InstanceDirectoryContent(
                         val destDir = currentDir ?: return@FloatingActionButtonMenuItem
                         val destFile = File(destDir, source.name)
 
-                        PojavApplication.sExecutorService.execute {
+                        HyperApplication.sExecutorService.execute {
                             try {
                                 if (destFile.exists()) {
                                     if (destFile.isDirectory) {

@@ -49,9 +49,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ashmeet.hyperbackend.progresskeeper.ProgressKeeper
-import com.ashmeet.hyperbackend.progresskeeper.ProgressListener
-import com.ashmeet.hyperbackend.progresskeeper.TaskCountListener
+import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.ProgressListener
+import com.ashmeet.hyperlauncher.keeper.TaskCountListener
 import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import net.ashmeet.hyperlauncher.R

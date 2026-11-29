@@ -4,7 +4,7 @@ import android.content.res.AssetManager
 import android.util.Log
 import com.ashmeet.hyperbackend.JVersionList
 import com.ashmeet.hyperbackend.instances.Instances
-import com.ashmeet.hyperbackend.progresskeeper.DownloaderProgressWrapper
+import com.ashmeet.hyperlauncher.keeper.DownloaderProgressWrapper
 import com.ashmeet.hyperlauncher.runtime.Runtime
 import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout

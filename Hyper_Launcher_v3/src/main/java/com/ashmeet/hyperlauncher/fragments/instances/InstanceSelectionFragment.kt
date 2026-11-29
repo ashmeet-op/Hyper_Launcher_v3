@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
-import com.ashmeet.hyperlauncher.activity.PojavApplication
+import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.components.dialog.DialogTextInput
 import com.ashmeet.hyperlauncher.components.dialog.GenericComposeDialogFragment
 import com.ashmeet.hyperlauncher.components.dialog.SimpleAlertDialog
@@ -54,7 +54,7 @@ class InstanceSelectionFragment : Fragment() {
                             )
                         },
                         onEditInstance = { instance ->
-                            PojavApplication.sExecutorService.execute {
+                            HyperApplication.sExecutorService.execute {
                                 try {
                                     val loadedAll = Instances.loadAllInstances()
                                     val fullInstance = loadedAll.find { it.mInstanceRoot == instance.mInstanceRoot }
@@ -75,7 +75,7 @@ class InstanceSelectionFragment : Fragment() {
                             }
                         },
                         onRenameInstance = { instance, onRefresh ->
-                            PojavApplication.sExecutorService.execute {
+                            HyperApplication.sExecutorService.execute {
                                 try {
                                     val loadedAll = Instances.loadAllInstances()
                                     val fullInstance = loadedAll.find { it.mInstanceRoot == instance.mInstanceRoot }
@@ -90,7 +90,7 @@ class InstanceSelectionFragment : Fragment() {
                             }
                         },
                         onDeleteInstance = { instance, onRefresh ->
-                            PojavApplication.sExecutorService.execute {
+                            HyperApplication.sExecutorService.execute {
                                 try {
                                     val loadedAll = Instances.loadAllInstances()
                                     val fullInstance = loadedAll.find { it.mInstanceRoot == instance.mInstanceRoot }

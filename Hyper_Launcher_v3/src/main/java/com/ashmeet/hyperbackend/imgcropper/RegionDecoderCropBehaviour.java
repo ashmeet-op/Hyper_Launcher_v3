@@ -10,7 +10,7 @@ import android.graphics.RectF;
 import android.os.Handler;
 import android.os.Looper;
 
-import com.ashmeet.hyperlauncher.activity.PojavApplication;
+import com.ashmeet.hyperlauncher.activity.HyperApplication;
 import com.ashmeet.hyperbackend.modloaders.modpacks.SelfReferencingFuture;
 import com.ashmeet.hyperlauncher.utils.MatrixUtils;
 
@@ -36,7 +36,7 @@ public class RegionDecoderCropBehaviour extends BitmapCropBehaviour {
                 mOverlayDst.set(overlayDst);
                 mHostView.invalidate();
             });
-        }).startOnExecutor(PojavApplication.sExecutorService);
+        }).startOnExecutor(HyperApplication.sExecutorService);
     };
 
 

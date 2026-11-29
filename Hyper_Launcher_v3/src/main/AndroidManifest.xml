@@ -33,7 +33,7 @@
         tools:ignore="PackageVisibilityPolicy,QueryAllPackagesPermission" />
 
     <application
-        android:name="com.ashmeet.hyperlauncher.activity.PojavApplication"
+        android:name="com.ashmeet.hyperlauncher.activity.HyperApplication"
         android:allowBackup="true"
         android:allowNativeHeapPointerTagging="false"
         android:appCategory="game"
