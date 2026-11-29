@@ -116,26 +116,45 @@ open class DrawerPullButton @JvmOverloads constructor(
     private var freeMemoryMb by mutableIntStateOf(0)
     private var memoryJob: Job? = null
 
+    companion object {
+        @Volatile private var isGlfwFpsSupported = true
+        @Volatile private var isSdlFpsSupported = true
+        @Volatile private var isHorizonFpsSupported = true
+    }
+
     private fun startFpsTracker() {
         stopFpsTracker()
         fpsJob = CoroutineScope(Dispatchers.Main).launch {
             while (isActive && showFps) {
                 val nativeFps = withContext(Dispatchers.IO) {
-                    try {
-                        val gFps = git.artdeell.dnbootstrap.glfw.GLFW.getFps()
-                        if (gFps > 0) return@withContext gFps
-
-                        val sFps = git.mojo.sdl.SDLActivity.getFps()
-                        if (sFps > 0) return@withContext sFps
-
-                        if (HorizonInput.sLoaded) {
+                    if (isHorizonFpsSupported && HorizonInput.sLoaded) {
+                        try {
                             val hFps = HorizonInput.fps()
                             if (hFps > 0) return@withContext hFps
+                        } catch (_: Throwable) {
+                            isHorizonFpsSupported = false
                         }
-                        0
-                    } catch ( _ : Throwable) {
-                        0
                     }
+
+                    if (isGlfwFpsSupported) {
+                        try {
+                            val gFps = git.artdeell.dnbootstrap.glfw.GLFW.getFps()
+                            if (gFps > 0) return@withContext gFps
+                        } catch (_: Throwable) {
+                            isGlfwFpsSupported = false
+                        }
+                    }
+
+                    if (isSdlFpsSupported) {
+                        try {
+                            val sFps = git.mojo.sdl.SDLActivity.getFps()
+                            if (sFps > 0) return@withContext sFps
+                        } catch (_: Throwable) {
+                            isSdlFpsSupported = false
+                        }
+                    }
+
+                    0
                 }
                 fpsValue = nativeFps
                 delay(1000.milliseconds)
