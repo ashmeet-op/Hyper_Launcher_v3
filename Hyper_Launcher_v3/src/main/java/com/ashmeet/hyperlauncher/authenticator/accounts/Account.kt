@@ -107,17 +107,6 @@ class Account {
         JSONUtils.writeToFile(location, this)
     }
 
-    fun reload(): Account? {
-        val location = mSaveLocation ?: return null
-        return try {
-            val account = JSONUtils.readFromFile(location, Account::class.java) ?: return null
-            account.mSaveLocation = location
-            account
-        } catch (e: Exception) {
-            null
-        }
-    }
-
     private val skinFaceFile: File
         get() = File(HyperUtils.DIR_CACHE, "skin-face-$profileId-${authType.name}.webp")
 
