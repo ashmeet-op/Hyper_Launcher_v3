@@ -36,7 +36,7 @@ private const val TAG = "BackgroundGlassBlur"
  */
 class BackgroundGlassBlur(
     private val backgroundFile: File?,
-    private val context: Context = ContextExecutor.getContext()
+    private val context: Context = ContextExecutor.getContext()!!
 ) {
     var glassLayer by mutableStateOf<GraphicsLayer?>(null)
         private set
