@@ -489,26 +489,42 @@ open class HorizonActivity : NativeActivity(),
         if (home == null) {
             home = java.io.File(filesDir, "horizon").absolutePath
         }
-        java.io.File(home).mkdirs()
+        val homeFile = java.io.File(home)
+        homeFile.mkdirs()
+        val absHome = homeFile.absoluteFile.absolutePath
 
         val gameDir = extra(intent, EXTRA_GAME_DIR) ?: HyperUtils.DIR_GAME_HOME
-        val hostControls = intent?.getBooleanExtra(EXTRA_HOST_CONTROLS, true) ?: true
+        val gameDirFile = java.io.File(gameDir)
+        gameDirFile.mkdirs()
+        val absGameDir = gameDirFile.absoluteFile.absolutePath
 
-        setEnv(ENV_HOME, home)
-        setEnv("HOME", home)
-        setEnv(ENV_GAME_DIR, gameDir)
-        setEnv(ENV_SESSION, extra(intent, EXTRA_SESSION_FILE))
-        setEnv(ENV_QUICK_PLAY_WORLD, extra(intent, EXTRA_QUICK_PLAY_WORLD))
-        setEnv(ENV_QUICK_PLAY_SERVER, extra(intent, EXTRA_QUICK_PLAY_SERVER))
+        val hostControls = intent?.getBooleanExtra(EXTRA_HOST_CONTROLS, true) ?: true
+        val sessionFile = extra(intent, EXTRA_SESSION_FILE)
+        val quickPlayWorld = extra(intent, EXTRA_QUICK_PLAY_WORLD)
+        val quickPlayServer = extra(intent, EXTRA_QUICK_PLAY_SERVER)
+
+        setEnv(ENV_HOME, absHome)
+        setEnv("HOME", absHome)
+        setEnv("HORIZON_LAUNCHER_HOME", absHome)
+        setEnv("XDG_RUNTIME_DIR", cacheDir?.absolutePath)
+        setEnv("TMPDIR", cacheDir?.absolutePath)
+
+        setEnv(ENV_GAME_DIR, absGameDir)
+        setEnv(ENV_SESSION, sessionFile)
+        setEnv("HORIZON_SESSION_FILE", sessionFile)
+
+        setEnv(ENV_QUICK_PLAY_WORLD, quickPlayWorld)
+        setEnv(ENV_QUICK_PLAY_SERVER, quickPlayServer)
         setEnv(ENV_AUTOPLAY, "1")
         setEnv(ENV_HOST_CONTROLS, if (hostControls) "1" else null)
 
         val accountName = extra(intent, EXTRA_ACCOUNT_NAME) ?: "Player"
         val accountUuid = extra(intent, EXTRA_ACCOUNT_UUID) ?: "00000000-0000-0000-0000-000000000000"
         val accountToken = extra(intent, EXTRA_ACCOUNT_TOKEN) ?: "0"
-        val accountType = extra(intent, EXTRA_ACCOUNT_TYPE) ?: "legacy"
+        val accountType = extra(intent, EXTRA_ACCOUNT_TYPE) ?: "local"
 
         setEnv(ENV_ACCOUNT_NAME, accountName)
+        setEnv("HORIZON_PLAYER_NAME", accountName)
         setEnv(ENV_ACCOUNT_UUID, accountUuid)
         setEnv(ENV_ACCOUNT_TOKEN, accountToken)
         setEnv(ENV_ACCOUNT_TYPE, accountType)
