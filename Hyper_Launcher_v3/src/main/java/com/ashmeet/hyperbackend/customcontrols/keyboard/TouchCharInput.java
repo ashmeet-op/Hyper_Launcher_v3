@@ -192,7 +192,6 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
 
 
     public void disable(){
-        Thread.dumpStack();
         clear();
         setVisibility(GONE);
         clearFocus();
