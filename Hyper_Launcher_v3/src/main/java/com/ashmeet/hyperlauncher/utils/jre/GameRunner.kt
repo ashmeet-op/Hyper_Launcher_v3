@@ -20,6 +20,7 @@ import com.ashmeet.hyperbackend.lifecycle.LifecycleAwareAlertDialog
 import com.ashmeet.hyperbackend.modloaders.Lwjgl3ifyUtils
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
+import com.ashmeet.hyperlauncher.plugin.library.LibraryPlugin
 import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_ZINK_PREFER_SYSTEM_DRIVER
@@ -36,7 +37,6 @@ import com.ashmeet.hyperlauncher.utils.JREUtils
 import com.ashmeet.hyperlauncher.utils.JSONUtils
 import com.ashmeet.hyperlauncher.utils.MCOptionUtils
 import com.ashmeet.hyperlauncher.utils.OldVersionsUtils
-import com.ashmeet.hyperlauncher.plugin.library.LibraryPlugin
 import net.ashmeet.hyperlauncher.R
 import java.io.File
 import java.io.IOException

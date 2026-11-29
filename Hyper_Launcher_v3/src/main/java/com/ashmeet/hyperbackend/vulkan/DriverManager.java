@@ -26,7 +26,7 @@ import java.util.zip.ZipInputStream;
 /**
  * AdrenoTools driver package manager
  */
-@SuppressWarnings({"unused", "SameParameterValue"})
+@SuppressWarnings({"unused", "SameParameterValue", "ReassignedVariable"})
 public class DriverManager {
     private static final String METADATA_FILENAME = "meta.json";
     public static final String TAG = "DriverManager";

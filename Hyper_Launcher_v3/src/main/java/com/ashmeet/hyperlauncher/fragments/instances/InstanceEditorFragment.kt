@@ -19,6 +19,7 @@ import com.ashmeet.hyperbackend.game.renderer.RendererCache
 import com.ashmeet.hyperbackend.instances.Instance
 import com.ashmeet.hyperbackend.instances.InstanceIconProvider
 import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperbackend.lifecycle.ContextExecutor
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.fragments.dialog.DeleteConfirmDialogFragment
@@ -30,6 +31,7 @@ import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.utils.CropperUtils
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
+import dev.horizon.android.HorizonActivity
 import net.ashmeet.hyperlauncher.R
 import java.io.IOException
 
@@ -142,7 +144,13 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
                         horizonRenderScale = mHorizonRenderScale,
                         onHorizonRenderScaleChange = { mHorizonRenderScale = it },
                         horizonOrientation = mHorizonOrientation,
-                        onHorizonOrientationChange = { mHorizonOrientation = it },
+                        onHorizonOrientationChange = { newOrientation ->
+                            mHorizonOrientation = newOrientation
+                            val activeActivity = ContextExecutor.getActivity()
+                            if (activeActivity is HorizonActivity) {
+                                activeActivity.updateOrientation(newOrientation)
+                            }
+                        },
                         horizonInputHost = mHorizonInputHost,
                         onHorizonInputHostChange = { mHorizonInputHost = it },
                         horizonUseHorizonControls = mHorizonUseHorizonControls,
@@ -224,6 +232,10 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
         instance.sharedData = mSharedData
         instance.horizonRenderScale = mHorizonRenderScale
         instance.horizonOrientation = mHorizonOrientation
+        val activeActivity = ContextExecutor.getActivity()
+        if (activeActivity is HorizonActivity) {
+            activeActivity.updateOrientation(mHorizonOrientation)
+        }
         instance.horizonInputHost = mHorizonInputHost
         instance.horizonUseHorizonControls = mHorizonUseHorizonControls
 

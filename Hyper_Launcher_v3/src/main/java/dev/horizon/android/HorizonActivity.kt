@@ -2,15 +2,24 @@ package dev.horizon.android
 
 import android.app.NativeActivity
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.HandlerThread
 import android.text.InputType
 import android.util.Log
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.PixelCopy
+import android.view.Surface
+import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -34,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -75,6 +85,7 @@ import com.ashmeet.hyperbackend.lifecycle.ContextExecutor
 import com.ashmeet.hyperlauncher.fragments.dialog.EditControlSideDialog
 import com.ashmeet.hyperlauncher.fragments.dialog.QuickSettingSideDialog
 import com.ashmeet.hyperlauncher.fragments.dialog.SideDialogView
+import com.ashmeet.hyperlauncher.recorder.SurfaceRecorderHook
 import com.ashmeet.hyperlauncher.screens.game.LoggerView
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_ENABLE_GYRO
@@ -128,12 +139,116 @@ open class HorizonActivity : NativeActivity(),
 
     private val pointerTracker = PointerTracker()
     private var isDraggingMouse = false
-    private var mLastGrabState = false
     private val grabStateRunnable = object : Runnable {
         override fun run() {
             weakCursor?.get()?.onCursorChanged()
             controlLayout?.postDelayed(this, 100)
         }
+    }
+
+    private var mRecorderThread: HandlerThread? = null
+    private var mRecorderHandler: Handler? = null
+    @Volatile
+    private var mIsRecordingCaptureActive = false
+    private var mRecorderBitmap: Bitmap? = null
+    private val mRecorderPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
+
+    private val recorderSurfaceListener = object : SurfaceRecorderHook.RecorderSurfaceListener {
+        override fun onRecorderSurfaceChanged(surface: Surface?, width: Int, height: Int) {
+            if (surface != null && surface.isValid) {
+                startRecorderCaptureLoop(surface, width, height)
+            } else {
+                stopRecorderCaptureLoop()
+            }
+        }
+    }
+
+    private fun findSurfaceView(view: View?): SurfaceView? {
+        if (view == null) return null
+        if (view is SurfaceView) return view
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                val found = findSurfaceView(view.getChildAt(i))
+                if (found != null) return found
+            }
+        }
+        return null
+    }
+
+    private fun startRecorderCaptureLoop(targetSurface: Surface, targetWidth: Int, targetHeight: Int) {
+        stopRecorderCaptureLoop()
+        mIsRecordingCaptureActive = true
+        if (mRecorderThread == null) {
+            mRecorderThread = HandlerThread("HorizonRecorderThread").apply { start() }
+            mRecorderHandler = Handler(mRecorderThread!!.looper)
+        }
+
+        val captureRunnable = object : Runnable {
+            override fun run() {
+                if (!mIsRecordingCaptureActive || !targetSurface.isValid) {
+                    return
+                }
+
+                try {
+                    val surfaceView = findSurfaceView(window.decorView)
+                    if (surfaceView != null && surfaceView.holder.surface.isValid) {
+                        val w = if (surfaceView.width > 0) surfaceView.width else (if (targetWidth > 0) targetWidth else 1280)
+                        val h = if (surfaceView.height > 0) surfaceView.height else (if (targetHeight > 0) targetHeight else 720)
+
+                        if (mRecorderBitmap == null || mRecorderBitmap!!.width != w || mRecorderBitmap!!.height != h) {
+                            mRecorderBitmap?.recycle()
+                            mRecorderBitmap = createBitmap(w, h)
+                        }
+
+                        mRecorderHandler?.let {
+                            PixelCopy.request(surfaceView, mRecorderBitmap!!, { copyResult ->
+                                if (copyResult == PixelCopy.SUCCESS && mRecorderBitmap != null) {
+                                    try {
+                                        mRecorderBitmap!!.setHasAlpha(false)
+                                        val canvas = targetSurface.lockHardwareCanvas()
+                                        if (canvas != null) {
+                                            canvas.drawColor(Color.BLACK)
+                                            canvas.drawBitmap(
+                                                mRecorderBitmap!!,
+                                                null,
+                                                Rect(0, 0, canvas.width, canvas.height),
+                                                mRecorderPaint
+                                            )
+                                            targetSurface.unlockCanvasAndPost(canvas)
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e("HorizonRecorder", "Error rendering frame to surface", e)
+                                    }
+                                }
+                                scheduleNextFrame()
+                            }, it)
+                        }
+                        return
+                    }
+                } catch (e: Exception) {
+                    Log.e("HorizonRecorder", "Capture frame error: ${e.message}")
+                }
+                scheduleNextFrame()
+            }
+
+            private fun scheduleNextFrame() {
+                if (mIsRecordingCaptureActive && mRecorderHandler != null) {
+                    mRecorderHandler?.postDelayed(this, 16)
+                }
+            }
+        }
+
+        mRecorderHandler?.post(captureRunnable)
+    }
+
+    private fun stopRecorderCaptureLoop() {
+        mIsRecordingCaptureActive = false
+        mRecorderHandler?.removeCallbacksAndMessages(null)
+        mRecorderHandler = null
+        mRecorderThread?.quitSafely()
+        mRecorderThread = null
+        mRecorderBitmap?.recycle()
+        mRecorderBitmap = null
     }
 
     companion object {
@@ -240,6 +355,7 @@ open class HorizonActivity : NativeActivity(),
         hideSystemUI()
         LauncherPreferences.loadPreferences(this)
         updateWindowSize()
+        updateOrientation()
 
         setupHorizonHandoffEnvironment()
 
@@ -258,8 +374,8 @@ open class HorizonActivity : NativeActivity(),
         controlLayout?.post(grabStateRunnable)
 
         Platform.setPlatformLibrary(HorizonBackend())
-        mLastGrabState = HorizonInput.isGrabbed
         HorizonInput.setKeyRepeat(true)
+        Platform.grabStateChanged(false)
         gyroControl = GyroControl(this)
         ContextExecutor.setActivity(this)
 
@@ -271,6 +387,18 @@ open class HorizonActivity : NativeActivity(),
     fun onGrabStateChanged(grabbing: Boolean) {
         Platform.grabStateChanged(grabbing)
         updateOverlayFocusableState()
+    }
+
+    fun updateOrientation(orientationStr: String? = null) {
+        val orientation = orientationStr ?: instance?.horizonOrientation ?: "sensor_landscape"
+        val reqOrientation = when (orientation) {
+            "sensor_portrait", "portrait" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            "auto", "unspecified", "full_sensor" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR
+            else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
+        if (requestedOrientation != reqOrientation) {
+            requestedOrientation = reqOrientation
+        }
     }
 
     private fun extra(intent: Intent?, key: String): String? {
@@ -808,12 +936,14 @@ open class HorizonActivity : NativeActivity(),
         isActivityActive = true
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
         Platform.PLATFORM.setVisible(true)
+        SurfaceRecorderHook.setRecorderSurfaceListener(recorderSurfaceListener)
     }
 
     override fun onResume() {
         super.onResume()
         isActivityActive = true
         LauncherPreferences.loadPreferences(this)
+        updateOrientation()
         val scale4x = LauncherPreferences.PREF_MOUSESCALE * 4f
         weakCursor?.get()?.setCursorScale(scale4x)
         HorizonInput.setMouseScale(scale4x)
@@ -840,6 +970,8 @@ open class HorizonActivity : NativeActivity(),
     }
 
     override fun onStop() {
+        SurfaceRecorderHook.setRecorderSurfaceListener(null)
+        stopRecorderCaptureLoop()
         Platform.PLATFORM.setVisible(false)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
         super.onStop()
@@ -1086,6 +1218,35 @@ open class HorizonActivity : NativeActivity(),
         } catch (e: Throwable) {
             Log.e("HorizonActivity", "nativeDocumentResult failed", e)
         }
+    }
+
+    @Keep
+    @Suppress("unused")
+    fun onCapturedPointerEvent(event: MotionEvent): Boolean {
+        val dx = event.x
+        val dy = event.y
+        HorizonInput.mouseMotion(dx, dy)
+        return true
+    }
+
+    override fun onPointerCaptureChanged(hasCapture: Boolean) {
+        super.onPointerCaptureChanged(hasCapture)
+        Platform.grabStateChanged(hasCapture)
+        updateOverlayFocusableState()
+    }
+
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if ((event.source and android.view.InputDevice.SOURCE_CLASS_POINTER) != 0) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_SCROLL -> {
+                    val scrollX = event.getAxisValue(MotionEvent.AXIS_HSCROLL)
+                    val scrollY = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
+                    HorizonInput.scroll(scrollX, scrollY)
+                    return true
+                }
+            }
+        }
+        return super.onGenericMotionEvent(event)
     }
 
     private fun hideSystemUI() {

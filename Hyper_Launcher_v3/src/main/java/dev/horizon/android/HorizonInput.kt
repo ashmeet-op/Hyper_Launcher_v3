@@ -64,6 +64,14 @@ object HorizonInput {
         } catch (_: Throwable) {}
     }
 
+    @JvmStatic
+    fun mouseMotion(dx: Float, dy: Float) {
+        if (!sLoaded) return
+        try {
+            nativeMouseMotion(dx, dy)
+        } catch (_: Throwable) {}
+    }
+
     val isGrabbed: Boolean
         @JvmStatic
         get() {
@@ -216,6 +224,7 @@ object HorizonInput {
     private external fun nativeCursorSilently(x: Float, y: Float)
     private external fun nativeMouseButton(glfwButton: Int, pressed: Boolean)
     private external fun nativeScroll(x: Float, y: Float)
+    private external fun nativeMouseMotion(dx: Float, dy: Float)
     private external fun nativeIsGrabbed(): Boolean
     private external fun nativeIsKeybindCaptureActive(): Boolean
     private external fun nativeSetMenuMouseCapture(enabled: Boolean, x: Float, y: Float)

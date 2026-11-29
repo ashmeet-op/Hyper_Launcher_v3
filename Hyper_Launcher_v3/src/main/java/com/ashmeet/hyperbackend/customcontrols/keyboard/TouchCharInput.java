@@ -58,11 +58,9 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (mIsHorizonMode && event.getAction() == KeyEvent.ACTION_DOWN) {
-            if (event.getKeyCode() != KeyEvent.KEYCODE_DEL) {
-                int glfwKey = com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend.toGlfwKeycode(event.getKeyCode());
-                dev.horizon.android.HorizonInput.key(glfwKey, true);
-                dev.horizon.android.HorizonInput.key(glfwKey, false);
-            }
+            int glfwKey = com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend.toGlfwKeycode(event.getKeyCode());
+            dev.horizon.android.HorizonInput.key(glfwKey, true);
+            dev.horizon.android.HorizonInput.key(glfwKey, false);
         }
         return super.dispatchKeyEvent(event);
     }
@@ -70,10 +68,8 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_DEL) {
-            if (!mIsHorizonMode) {
-                CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_DEL);
-                return true;
-            }
+            CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_DEL);
+            return true;
         }
         return super.onKeyDown(keyCode, event);
     }
@@ -111,7 +107,7 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
 
     public void switchKeyboardState(){
 
-         if( isEnabled() && hasFocus() ){
+        if( isEnabled() && hasFocus() ){
             clear();
             disable();
         } else{
