@@ -15,9 +15,6 @@ object ContextExecutor {
         get() = HyperUtils.getWeakReference(sApplication)
 
     @JvmStatic
-    fun getContext(): Context? = context
-
-    @JvmStatic
     fun execute(contextExecutorTask: ContextExecutorTask) {
         HyperUtils.runOnUiThread { executeOnUiThread(contextExecutorTask) }
     }
