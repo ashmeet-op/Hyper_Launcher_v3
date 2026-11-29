@@ -225,6 +225,7 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
 
 
     private void sendEnter(){
+        CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_ENTER);
         mCharacterSender.sendEnter();
         clear();
     }

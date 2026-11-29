@@ -4,7 +4,6 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 
 import androidx.core.content.ContextCompat;
@@ -94,25 +93,27 @@ public class CursorUtils {
             if (drawableId != 0) {
                 Drawable drawable = ContextCompat.getDrawable(context, drawableId);
                 if (drawable != null) {
-                    if (drawable instanceof BitmapDrawable) {
-                        bitmap = ((BitmapDrawable) drawable).getBitmap().copy(Bitmap.Config.ARGB_8888, true);
-                    } else {
-                        bitmap = Bitmap.createBitmap(drawable.getIntrinsicWidth(), drawable.getIntrinsicHeight(), Bitmap.Config.ARGB_8888);
-                        Canvas canvas = new Canvas(bitmap);
-                        drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
-                        drawable.draw(canvas);
+                    int targetSize = (int) Math.max(HyperUtils.dpToPx(64), 128);
+                    int width = targetSize;
+                    int height = targetSize;
+                    if (drawable.getIntrinsicWidth() > 0 && drawable.getIntrinsicHeight() > 0) {
+                        float aspect = (float) drawable.getIntrinsicHeight() / drawable.getIntrinsicWidth();
+                        height = (int) (width * aspect);
                     }
+                    bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                    Canvas canvas = new Canvas(bitmap);
+                    drawable.setBounds(0, 0, width, height);
+                    drawable.draw(canvas);
                 }
             }
         }
 
         if (bitmap == null) return null;
 
-        float targetSize = HyperUtils.dpToPx(24);
-        float scale;
-        if (bitmap.getWidth() > targetSize || bitmap.getHeight() > targetSize) {
-            scale = targetSize / Math.max(bitmap.getWidth(), bitmap.getHeight());
-            bitmap = Bitmap.createScaledBitmap(bitmap, (int) (bitmap.getWidth() * scale), (int) (bitmap.getHeight() * scale), true);
+        int maxTargetSize = (int) Math.max(HyperUtils.dpToPx(64), 256);
+        if (bitmap.getWidth() > maxTargetSize || bitmap.getHeight() > maxTargetSize) {
+            float scale = (float) maxTargetSize / Math.max(bitmap.getWidth(), bitmap.getHeight());
+            bitmap = Bitmap.createScaledBitmap(bitmap, Math.max(1, (int) (bitmap.getWidth() * scale)), Math.max(1, (int) (bitmap.getHeight() * scale)), true);
         }
 
         int hotX, hotY;

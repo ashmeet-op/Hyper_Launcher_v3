@@ -12,6 +12,7 @@ import android.view.PointerIcon
 import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.graphics.withTranslation
 import com.ashmeet.hyperbackend.customcontrols.ControlLayout
 import com.ashmeet.hyperbackend.game.GameView
 import com.ashmeet.hyperbackend.game.platform.Platform
@@ -32,6 +33,7 @@ class HorizonCursorView @JvmOverloads constructor(
     private val customCursorPaint = Paint().apply {
         isFilterBitmap = true
         isAntiAlias = true
+        isDither = true
     }
     private var defaultCursorDrawable: Drawable
     private var cursorDrawable: Drawable
@@ -176,15 +178,28 @@ class HorizonCursorView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         if (noDraw) return
         checkCursorShape()
-        val dx = (Platform.cursorX * getCursorRatioX()).toInt()
-        val dy = (Platform.cursorY * getCursorRatioY()).toInt()
-        canvas.translate(dx.toFloat(), dy.toFloat())
+        val dx = (Platform.cursorX * getCursorRatioX()).toFloat()
+        val dy = (Platform.cursorY * getCursorRatioY()).toFloat()
         val cursor = Platform.getCursor()
-        canvas.scale(mouseScale, mouseScale)
-        if (cursor?.bitmap == null || cursor.bitmap.isRecycled) {
-            cursorDrawable.draw(canvas)
-        } else {
-            canvas.drawBitmap(cursor.bitmap, -cursor.hotX.toFloat(), -cursor.hotY.toFloat(), customCursorPaint)
+
+        canvas.withTranslation(dx, dy) {
+            val desiredSizePx = HyperUtils.dpToPx(24f) * (mouseScale / 4f)
+            if (cursor?.bitmap == null || cursor.bitmap.isRecycled) {
+                val drawScale = if (defaultCursorDrawable.intrinsicWidth > 0) {
+                    desiredSizePx / defaultCursorDrawable.intrinsicWidth.toFloat()
+                } else 1f
+                canvas.scale(drawScale, drawScale)
+                cursorDrawable.draw(canvas)
+            } else {
+                val drawScale = desiredSizePx / cursor.bitmap.width.toFloat().coerceAtLeast(1f)
+                canvas.scale(drawScale, drawScale)
+                canvas.drawBitmap(
+                    cursor.bitmap,
+                    -cursor.hotX.toFloat(),
+                    -cursor.hotY.toFloat(),
+                    customCursorPaint
+                )
+            }
         }
     }
 

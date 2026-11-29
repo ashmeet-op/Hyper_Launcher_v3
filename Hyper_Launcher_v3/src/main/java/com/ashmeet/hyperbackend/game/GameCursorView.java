@@ -42,6 +42,7 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
         super(context, attrs, defStyleAttr, defStyleRes);
         customCursorPaint.setFilterBitmap(true);
         customCursorPaint.setAntiAlias(true);
+        customCursorPaint.setDither(true);
         PlatformCursor launcherCursor = null;
         try {
             launcherCursor = CursorUtils.loadStandardCursor(context, 0);
@@ -112,16 +113,23 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
         if (noDraw) return;
-        int dx = (int) (Platform.cursorX * getCursorRatioX());
-        int dy = (int) (Platform.cursorY * getCursorRatioY());
+        float dx = (float) (Platform.cursorX * getCursorRatioX());
+        float dy = (float) (Platform.cursorY * getCursorRatioY());
+        int saveCount = canvas.save();
         canvas.translate(dx, dy);
+
+        float desiredSizePx = HyperUtils.dpToPx(24) * mouseScale;
         PlatformCursor cursor = Platform.getCursor();
-        canvas.scale(mouseScale, mouseScale);
-        if (cursor == null) {
+        if (cursor == null || cursor.bitmap == null || cursor.bitmap.isRecycled()) {
+            float drawScale = (cursorDrawable.getIntrinsicWidth() > 0 ? desiredSizePx / cursorDrawable.getIntrinsicWidth() : 1f);
+            canvas.scale(drawScale, drawScale);
             cursorDrawable.draw(canvas);
         } else {
+            float drawScale = desiredSizePx / Math.max(1f, cursor.bitmap.getWidth());
+            canvas.scale(drawScale, drawScale);
             canvas.drawBitmap(cursor.bitmap, -cursor.hotX, -cursor.hotY, customCursorPaint);
         }
+        canvas.restoreToCount(saveCount);
     }
 
     @Override
@@ -179,11 +187,15 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
         float x = (float) (Platform.cursorX * scaleX);
         float y = (float) (Platform.cursorY * scaleY);
         canvas.translate(x, y);
-        canvas.scale(mouseScale * scaleX, mouseScale * scaleY);
+        float desiredSizePx = HyperUtils.dpToPx(24) * mouseScale;
         PlatformCursor cursor = Platform.getCursor();
-        if (cursor == null) {
+        if (cursor == null || cursor.bitmap == null || cursor.bitmap.isRecycled()) {
+            float drawScale = (cursorDrawable.getIntrinsicWidth() > 0 ? desiredSizePx / cursorDrawable.getIntrinsicWidth() : 1f) * scaleX;
+            canvas.scale(drawScale, drawScale);
             cursorDrawable.draw(canvas);
         } else {
+            float drawScale = (desiredSizePx / Math.max(1f, cursor.bitmap.getWidth())) * scaleX;
+            canvas.scale(drawScale, drawScale);
             canvas.drawBitmap(cursor.bitmap, -cursor.hotX, -cursor.hotY, customCursorPaint);
         }
         canvas.restoreToCount(saveCount);

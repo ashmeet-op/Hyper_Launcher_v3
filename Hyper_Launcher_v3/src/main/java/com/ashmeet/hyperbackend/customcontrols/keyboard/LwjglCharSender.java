@@ -19,6 +19,7 @@ public class LwjglCharSender implements CharacterSenderStrategy {
     public void sendEnter() {
         HorizonInput.key(LwjglGlfwKeycode.GLFW_KEY_ENTER, true);
         HorizonInput.key(LwjglGlfwKeycode.GLFW_KEY_ENTER, false);
+        CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_ENTER);
     }
 
     @Override
