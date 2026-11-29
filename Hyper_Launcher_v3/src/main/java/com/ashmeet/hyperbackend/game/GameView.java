@@ -126,7 +126,6 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
                 return super.onTouchEvent(e);
             }
             int pointerIndex = e.getActionIndex();
-            int pointerId = e.getPointerId(pointerIndex);
             int action = e.getActionMasked();
             float x = e.getX(pointerIndex);
             float y = e.getY(pointerIndex);

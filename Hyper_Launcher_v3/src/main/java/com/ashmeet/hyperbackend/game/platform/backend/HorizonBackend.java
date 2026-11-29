@@ -32,7 +32,7 @@ public class HorizonBackend implements PlatformBackend {
     }
 
     public static void sendMouseMotion(float dx, float dy) {
-        HorizonInput.cursor(dx, dy);
+        HorizonInput.mouseMotion(dx, dy);
     }
 
     @Override
