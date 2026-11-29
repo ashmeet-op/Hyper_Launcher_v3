@@ -65,8 +65,8 @@ import com.ashmeet.hyperbackend.customcontrols.ControlLayout
 import com.ashmeet.hyperbackend.customcontrols.EditorExitable
 import com.ashmeet.hyperbackend.game.GameActivity
 import com.ashmeet.hyperbackend.instances.Instance
-import com.ashmeet.hyperlauncher.runner.ContextExecutor
-import com.ashmeet.hyperlauncher.runner.ContextExecutorTask
+import com.ashmeet.hyperlauncher.context.ContextExecutor
+import com.ashmeet.hyperlauncher.context.ContextExecutorTask
 import com.ashmeet.hyperbackend.value.DependentLibrary
 import com.ashmeet.hyperbackend.value.LibraryArtifact
 import com.ashmeet.hyperlauncher.activity.MissingStorageActivity

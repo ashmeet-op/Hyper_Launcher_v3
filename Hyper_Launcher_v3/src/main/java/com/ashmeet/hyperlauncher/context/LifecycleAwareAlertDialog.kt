@@ -1,4 +1,4 @@
-package com.ashmeet.hyperlauncher.runner
+package com.ashmeet.hyperlauncher.context
 
 import android.content.Context
 import android.content.DialogInterface

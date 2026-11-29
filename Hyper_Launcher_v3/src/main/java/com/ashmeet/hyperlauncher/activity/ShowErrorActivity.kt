@@ -7,7 +7,7 @@ import android.os.Bundle
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.runner.ContextExecutorTask
+import com.ashmeet.hyperlauncher.context.ContextExecutorTask
 import com.ashmeet.hyperlauncher.utils.NotificationUtils
 import java.io.Serializable
 

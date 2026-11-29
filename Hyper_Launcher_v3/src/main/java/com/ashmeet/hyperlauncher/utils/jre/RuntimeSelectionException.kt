@@ -2,7 +2,7 @@ package com.ashmeet.hyperlauncher.utils.jre
 
 import android.app.Activity
 import android.content.Context
-import com.ashmeet.hyperlauncher.runner.ContextExecutorTask
+import com.ashmeet.hyperlauncher.context.ContextExecutorTask
 import com.ashmeet.hyperlauncher.activity.ShowErrorActivity
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
