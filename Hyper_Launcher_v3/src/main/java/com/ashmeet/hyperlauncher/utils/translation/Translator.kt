@@ -12,7 +12,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
 import io.ktor.client.HttpClient
@@ -493,7 +493,7 @@ object Translator {
     fun prefetchTranslations(context: Context) {
         val target = _targetLanguage.value
         if (target == "english") {
-            ProgressKeeper.submitProgress(PROGRESS_KEY, -1, -1)
+            TrackerKeeper.submitProgress(PROGRESS_KEY, -1, -1)
             return
         }
 
@@ -514,7 +514,7 @@ object Translator {
 
                 val totalCount = toTranslate.size
                 val capitalizedTarget = target.replaceFirstChar { it.uppercase() }
-                ProgressKeeper.submitProgress(
+                TrackerKeeper.submitProgress(
                     PROGRESS_KEY, 0,
                     R.string.translation_prefetching, capitalizedTarget, 0, totalCount
                 )
@@ -596,7 +596,7 @@ object Translator {
 
                     completed += batch.size
                     val progress = (completed.toFloat() / totalCount * 100).toInt()
-                    ProgressKeeper.submitProgress(
+                    TrackerKeeper.submitProgress(
                         PROGRESS_KEY, progress,
                         R.string.translation_prefetching, capitalizedTarget, completed, totalCount
                     )
@@ -609,7 +609,7 @@ object Translator {
                 if (e !is CancellationException) Log.e("Translator", "Prefetch failed", e)
             } finally {
                 if (prefetchJob == myJob) {
-                    ProgressKeeper.submitProgress(PROGRESS_KEY, -1, -1)
+                    TrackerKeeper.submitProgress(PROGRESS_KEY, -1, -1)
                 }
             }
         }

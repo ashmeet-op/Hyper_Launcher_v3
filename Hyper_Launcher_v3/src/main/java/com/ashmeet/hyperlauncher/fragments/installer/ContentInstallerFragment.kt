@@ -65,7 +65,7 @@ import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModpackApi
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModrinthApi
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModrinthService
 import com.ashmeet.hyperbackend.modloaders.modpacks.models.ModItem
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
 import com.ashmeet.hyperlauncher.utils.DownloadUtils
 import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
 import java.io.File
@@ -595,7 +595,7 @@ class ContentInstallerFragment : Fragment() {
             val fileName = version.downloadUrl.substringAfterLast("/")
             val tempZip = File(instance.gameDirectory, "temp_world.zip")
 
-            ProgressKeeper.submitProgress(progressKey, 0, -1, "Downloading $fileName...")
+            TrackerKeeper.submitProgress(progressKey, 0, -1, "Downloading $fileName...")
 
             withContext(Dispatchers.IO) {
                 val connection = DownloadUtils.openHttpConnection(version.downloadUrl)
@@ -615,7 +615,7 @@ class ContentInstallerFragment : Fragment() {
                                     val currentTime = System.currentTimeMillis()
                                     if (currentTime - lastProgressUpdate > 100) {
                                         val progress = ((bytesCopied * 100) / totalSize).toInt()
-                                        ProgressKeeper.submitProgress(
+                                        TrackerKeeper.submitProgress(
                                             progressKey,
                                             progress,
                                             -1,
@@ -632,7 +632,7 @@ class ContentInstallerFragment : Fragment() {
                     connection.disconnect()
                 }
 
-                ProgressKeeper.submitProgress(progressKey, 100, -1, "Extracting world...")
+                TrackerKeeper.submitProgress(progressKey, 100, -1, "Extracting world...")
 
                 ZipFile(tempZip).use { zip ->
                     val entries = zip.entries()
@@ -681,7 +681,7 @@ class ContentInstallerFragment : Fragment() {
                 tempZip.delete()
             }
 
-            ProgressKeeper.submitProgress(progressKey, -1, -1)
+            TrackerKeeper.submitProgress(progressKey, -1, -1)
             withContext(Dispatchers.Main) {
                 Toast.makeText(
                     requireContext(),
@@ -690,7 +690,7 @@ class ContentInstallerFragment : Fragment() {
                 ).show()
             }
         } catch (e: Exception) {
-            ProgressKeeper.submitProgress(progressKey, -1, -1)
+            TrackerKeeper.submitProgress(progressKey, -1, -1)
             withContext(Dispatchers.Main) {
                 Toast.makeText(
                     requireContext(),
@@ -713,7 +713,7 @@ class ContentInstallerFragment : Fragment() {
             val fileName = version.downloadUrl.substringAfterLast("/")
             val destFile = File(destFolder, fileName)
 
-            ProgressKeeper.submitProgress(progressKey, 0, -1, "Downloading $fileName...")
+            TrackerKeeper.submitProgress(progressKey, 0, -1, "Downloading $fileName...")
 
             withContext(Dispatchers.IO) {
                 val connection = DownloadUtils.openHttpConnection(version.downloadUrl)
@@ -733,7 +733,7 @@ class ContentInstallerFragment : Fragment() {
                                     val currentTime = System.currentTimeMillis()
                                     if (currentTime - lastProgressUpdate > 100) {
                                         val progress = ((bytesCopied * 100) / totalSize).toInt()
-                                        ProgressKeeper.submitProgress(
+                                        TrackerKeeper.submitProgress(
                                             progressKey,
                                             progress,
                                             -1,
@@ -769,13 +769,13 @@ class ContentInstallerFragment : Fragment() {
                 }
             }
 
-            ProgressKeeper.submitProgress(progressKey, -1, -1)
+            TrackerKeeper.submitProgress(progressKey, -1, -1)
             withContext(Dispatchers.Main) {
                 Toast.makeText(requireContext(), "Installed ${version.name}", Toast.LENGTH_SHORT)
                     .show()
             }
         } catch (e: Exception) {
-            ProgressKeeper.submitProgress(progressKey, -1, -1)
+            TrackerKeeper.submitProgress(progressKey, -1, -1)
             withContext(Dispatchers.Main) {
                 Toast.makeText(
                     requireContext(),
@@ -802,7 +802,7 @@ class ContentInstallerFragment : Fragment() {
         val fileName = HyperUtils.getFileName(context, uri) ?: return
         val outFile = File(HyperUtils.DIR_CACHE, "$fileName.cf")
         val progressKey = if (type == ContentInstallerType.MODPACKS) "install_modpack" else "install_content"
-        ProgressKeeper.submitProgress(progressKey, 0, -1, "Caching content...")
+        TrackerKeeper.submitProgress(progressKey, 0, -1, "Caching content...")
         try {
             contentResolver.openInputStream(uri)?.use { input ->
                 outFile.outputStream().use { output ->
@@ -811,14 +811,14 @@ class ContentInstallerFragment : Fragment() {
             } ?: return
         } catch (e: IOException) {
             HyperUtils.showErrorRemote("Error", e)
-            ProgressKeeper.submitProgress(progressKey, -1, -1)
+            TrackerKeeper.submitProgress(progressKey, -1, -1)
             return
         }
 
         try {
             if (type == ContentInstallerType.MODPACKS) {
                 if (MMCInstanceImporter.isMMCInstance(outFile)) {
-                    ProgressKeeper.submitProgress(progressKey, 50, -1, "Importing MMC Instance...")
+                    TrackerKeeper.submitProgress(progressKey, 50, -1, "Importing MMC Instance...")
                     MMCInstanceImporter.importInstance(fileName.substringBeforeLast("."), outFile)
                     HyperUtils.runOnUiThread {
                         Toast.makeText(context, "MMC Instance imported successfully", Toast.LENGTH_SHORT).show()
@@ -844,7 +844,7 @@ class ContentInstallerFragment : Fragment() {
                 destFolder.mkdirs()
 
                 if (type == ContentInstallerType.WORLDS) {
-                    ProgressKeeper.submitProgress(progressKey, 50, -1, "Extracting world...")
+                    TrackerKeeper.submitProgress(progressKey, 50, -1, "Extracting world...")
                     extractWorldLocal(outFile, destFolder, fileName)
                     HyperUtils.runOnUiThread {
                         Toast.makeText(context, "World $fileName imported successfully", Toast.LENGTH_SHORT).show()
@@ -861,7 +861,7 @@ class ContentInstallerFragment : Fragment() {
             HyperUtils.showErrorRemote("Error", e)
         } finally {
             outFile.delete()
-            ProgressKeeper.submitProgress(progressKey, -1, -1)
+            TrackerKeeper.submitProgress(progressKey, -1, -1)
         }
     }
 

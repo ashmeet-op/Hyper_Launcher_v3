@@ -15,7 +15,7 @@ import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
 import com.ashmeet.hyperlauncher.keeper.TaskCountListener
 import com.ashmeet.hyperlauncher.utils.NotificationUtils
 import net.ashmeet.hyperlauncher.R
@@ -65,17 +65,17 @@ class TrackerService : Service(), TaskCountListener {
             return START_NOT_STICKY
         }
         Log.d("ProgressService", "Started!")
-        mNotificationBuilder.setContentText(getString(R.string.progresslayout_tasks_in_progress, ProgressKeeper.getTaskCount()))
+        mNotificationBuilder.setContentText(getString(R.string.progresslayout_tasks_in_progress, TrackerKeeper.getTaskCount()))
         val notification = mNotificationBuilder.build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(NotificationUtils.NOTIFICATION_ID_PROGRESS_SERVICE, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST)
         } else {
             startForeground(NotificationUtils.NOTIFICATION_ID_PROGRESS_SERVICE, notification)
         }
-        if (ProgressKeeper.getTaskCount() < 1) {
+        if (TrackerKeeper.getTaskCount() < 1) {
             stopSelf()
         } else {
-            ProgressKeeper.addTaskCountListener(this, false)
+            TrackerKeeper.addTaskCountListener(this, false)
         }
         return START_NOT_STICKY
     }
@@ -84,7 +84,7 @@ class TrackerService : Service(), TaskCountListener {
 
     override fun onDestroy() {
         super.onDestroy()
-        ProgressKeeper.removeTaskCountListener(this)
+        TrackerKeeper.removeTaskCountListener(this)
     }
 
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)

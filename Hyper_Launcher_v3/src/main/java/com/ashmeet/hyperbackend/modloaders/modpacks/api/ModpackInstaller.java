@@ -12,7 +12,7 @@ import com.ashmeet.hyperbackend.instances.Instance;
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.modloader.LoaderInstaller;
 import com.ashmeet.hyperbackend.modloaders.modpacks.imagecache.ModIconCache;
 import com.ashmeet.hyperbackend.modloaders.modpacks.models.ModDetail;
-import com.ashmeet.hyperlauncher.keeper.DownloaderProgressWrapper;
+import com.ashmeet.hyperlauncher.keeper.DownloaderWrapper;
 import com.ashmeet.hyperlauncher.utils.DownloadUtils;
 import com.ashmeet.hyperlauncher.utils.FileUtils;
 
@@ -95,7 +95,7 @@ public class ModpackInstaller {
         try {
             DownloadUtils.ensureSha1(modpackFile, versionHash, (Callable<Void>) () -> {
                 DownloadUtils.downloadFileMonitored(versionUrl, modpackFile, downloadBuffer,
-                        new DownloaderProgressWrapper(R.string.modpack_download_downloading_metadata,
+                        new DownloaderWrapper(R.string.modpack_download_downloading_metadata,
                                 TrackerLayout.INSTALL_MODPACK
                         )
                 );

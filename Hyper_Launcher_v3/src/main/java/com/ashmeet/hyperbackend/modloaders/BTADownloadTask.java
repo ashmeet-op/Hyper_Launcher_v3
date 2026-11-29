@@ -16,7 +16,7 @@ import com.ashmeet.hyperlauncher.utils.HyperUtils;
 import com.ashmeet.hyperbackend.instances.Instance;
 import com.ashmeet.hyperbackend.instances.Instances;
 import com.ashmeet.hyperbackend.lifecycle.ContextExecutor;
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper;
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper;
 import com.ashmeet.hyperlauncher.utils.FileUtils;
 
 import java.io.File;
@@ -40,7 +40,7 @@ public class BTADownloadTask implements Runnable {
 
     @Override
     public void run() {
-        ProgressKeeper.submitProgress(TrackerLayout.INSTALL_MODPACK, 0, R.string.fabric_dl_progress, "BTA");
+        TrackerKeeper.submitProgress(TrackerLayout.INSTALL_MODPACK, 0, R.string.fabric_dl_progress, "BTA");
         try {
             runCatching() ;
             mListener.onDownloadFinished(null);

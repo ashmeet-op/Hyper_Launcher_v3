@@ -19,7 +19,7 @@ import com.ashmeet.hyperbackend.instances.profcompat.ProfileWatcher;
 import com.ashmeet.hyperbackend.lifecycle.ContextExecutor;
 import com.ashmeet.hyperbackend.lifecycle.ContextExecutorTask;
 import com.ashmeet.hyperbackend.modloaders.OFDownloadPageScraper;
-import com.ashmeet.hyperlauncher.keeper.DownloaderProgressWrapper;
+import com.ashmeet.hyperlauncher.keeper.DownloaderWrapper;
 import com.ashmeet.hyperlauncher.utils.DownloadUtils;
 import com.ashmeet.hyperlauncher.utils.JSONUtils;
 import com.ashmeet.hyperlauncher.utils.NotificationUtils;
@@ -73,7 +73,7 @@ public class InstanceInstaller implements ContextExecutorTask {
     public void threadedStart() throws IOException {
         try {
             final byte[] buffer = new byte[8192];
-            final DownloaderProgressWrapper wrapper = new DownloaderProgressWrapper(
+            final DownloaderWrapper wrapper = new DownloaderWrapper(
                     R.string.mcl_launch_downloading_progress, TrackerLayout.INSTANCE_INSTALL
             );
             wrapper.extraString = installerJar().getName();

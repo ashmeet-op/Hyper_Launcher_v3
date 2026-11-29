@@ -62,7 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ashmeet.hyperbackend.instances.Instance
 import com.ashmeet.hyperbackend.instances.Instances
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
 import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.components.HyperAlertDialog
 import com.ashmeet.hyperlauncher.components.HyperSearchBar
@@ -206,7 +206,7 @@ fun InstanceDirectoryContent(
                     HyperApplication.sExecutorService.execute {
                         try {
                             val progressKey = "copy_files"
-                            ProgressKeeper.submitProgress(progressKey, 0, -1, "Importing $fileName...")
+                            TrackerKeeper.submitProgress(progressKey, 0, -1, "Importing $fileName...")
 
                             context.contentResolver.openInputStream(uri)?.use { input ->
                                 destFile.outputStream().use { output ->
@@ -219,18 +219,18 @@ fun InstanceDirectoryContent(
                                         bytesCopied += bytes
                                         if (totalSize > 0) {
                                             val progress = ((bytesCopied * 100) / totalSize).toInt()
-                                            ProgressKeeper.submitProgress(progressKey, progress, -1, "Importing $fileName...")
+                                            TrackerKeeper.submitProgress(progressKey, progress, -1, "Importing $fileName...")
                                         }
                                         bytes = input.read(buffer)
                                     }
                                 }
                             }
 
-                            ProgressKeeper.submitProgress(progressKey, -1, -1)
+                            TrackerKeeper.submitProgress(progressKey, -1, -1)
                             loadFiles(destDir)
                         } catch (e: Exception) {
                             e.printStackTrace()
-                            ProgressKeeper.submitProgress("copy_files", -1, -1)
+                            TrackerKeeper.submitProgress("copy_files", -1, -1)
                         }
                     }
                 }

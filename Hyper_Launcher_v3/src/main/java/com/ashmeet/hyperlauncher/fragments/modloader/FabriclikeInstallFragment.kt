@@ -22,7 +22,7 @@ import com.ashmeet.hyperbackend.modloaders.FabricVersion
 import com.ashmeet.hyperbackend.modloaders.FabriclikeUtils
 import com.ashmeet.hyperbackend.modloaders.ModloaderDownloadListener
 import com.ashmeet.hyperbackend.modloaders.ModloaderListenerProxy
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
 import java.io.File
 import java.io.IOException
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModrinthService
@@ -95,7 +95,7 @@ abstract class FabriclikeInstallFragment(
     }
 
     private fun performInstallation(gameVersion: String, loaderVersion: String, isHyperClientEnabled: Boolean, hyperClientVersionId: String?) {
-        if (ProgressKeeper.hasOngoingTasks()) {
+        if (TrackerKeeper.hasOngoingTasks()) {
             Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show()
             return
         }

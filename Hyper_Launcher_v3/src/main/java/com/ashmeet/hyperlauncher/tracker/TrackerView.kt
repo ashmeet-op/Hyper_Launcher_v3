@@ -49,8 +49,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
-import com.ashmeet.hyperlauncher.keeper.ProgressListener
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
+import com.ashmeet.hyperlauncher.keeper.TrackerListener
 import com.ashmeet.hyperlauncher.keeper.TaskCountListener
 import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
@@ -79,7 +79,7 @@ fun TrackerView(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    var taskCount by remember { mutableIntStateOf(ProgressKeeper.getTaskCount()) }
+    var taskCount by remember { mutableIntStateOf(TrackerKeeper.getTaskCount()) }
     val activeTasks = remember { mutableStateMapOf<String, TaskProgressState>() }
     val activeTaskList by remember {
         derivedStateOf { activeTasks.values.toList() }
@@ -90,10 +90,10 @@ fun TrackerView(
             taskCount = tc
             false
         }
-        ProgressKeeper.addTaskCountListener(taskCountListener)
+        TrackerKeeper.addTaskCountListener(taskCountListener)
 
         val listeners = OBSERVED_PROGRESS_KEYS.map { key ->
-            val listener = object : ProgressListener {
+            val listener = object : TrackerListener {
                 private var lastUpdate = 0L
 
                 override fun onProgressStarted() {
@@ -141,14 +141,14 @@ fun TrackerView(
                     activeTasks.remove(key)
                 }
             }
-            ProgressKeeper.addListener(key, listener)
+            TrackerKeeper.addListener(key, listener)
             key to listener
         }
 
         onDispose {
-            ProgressKeeper.removeTaskCountListener(taskCountListener)
+            TrackerKeeper.removeTaskCountListener(taskCountListener)
             listeners.forEach { (key, listener) ->
-                ProgressKeeper.removeListener(key, listener)
+                TrackerKeeper.removeListener(key, listener)
             }
         }
     }

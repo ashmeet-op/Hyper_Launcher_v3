@@ -12,7 +12,7 @@ import com.ashmeet.hyperlauncher.extra.ExtraCore;
 import com.ashmeet.hyperbackend.game.GameActivity;
 import net.ashmeet.hyperlauncher.R;
 import com.ashmeet.hyperlauncher.utils.HyperUtils;
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper;
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper;
 import com.ashmeet.hyperbackend.tasks.HyperExtras;
 import com.ashmeet.hyperlauncher.utils.NotificationUtils;
 
@@ -47,7 +47,7 @@ public class ContextAwareDoneListener implements HyperExtras.DoneListener, Conte
     @Override
     public void onDownloadDone(File[] classpath) {
         this.classpath = classpath;
-        ProgressKeeper.waitUntilDone(()->ContextExecutor.execute(this));
+        TrackerKeeper.waitUntilDone(()->ContextExecutor.execute(this));
     }
 
     @Override

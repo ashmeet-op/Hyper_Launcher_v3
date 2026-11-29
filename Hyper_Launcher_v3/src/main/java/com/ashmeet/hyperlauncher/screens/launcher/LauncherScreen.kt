@@ -52,7 +52,7 @@ import com.ashmeet.hyperlauncher.tracker.TrackerView
 import com.ashmeet.hyperlauncher.utils.drawable.MaterialIconUtil
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
 import com.ashmeet.hyperlauncher.keeper.TaskCountListener
 
 @Composable
@@ -65,7 +65,7 @@ fun PojavLauncherScreen(
     onRecordingsGalleryClick: () -> Unit,
     onFragmentViewCreated: (ViewGroup) -> Unit
 ) {
-    var taskCount by remember { mutableIntStateOf(ProgressKeeper.getTaskCount()) }
+    var taskCount by remember { mutableIntStateOf(TrackerKeeper.getTaskCount()) }
     var launcherBgPath by remember { mutableStateOf(LauncherPreferences.PREF_LAUNCHER_BACKGROUND_PATH) }
     var liquidGlassElementsEnabled by remember { mutableStateOf(LauncherPreferences.PREF_LIQUID_GLASS_ELEMENTS_ENABLED) }
 
@@ -83,10 +83,10 @@ fun PojavLauncherScreen(
                 "liquid_glass_elements_enabled" -> liquidGlassElementsEnabled = LauncherPreferences.prefs.getBoolean("liquid_glass_elements_enabled", false)
             }
         }
-        ProgressKeeper.addTaskCountListener(listener)
+        TrackerKeeper.addTaskCountListener(listener)
         LauncherPreferences.prefs.registerOnSharedPreferenceChangeListener(prefListener)
         onDispose {
-            ProgressKeeper.removeTaskCountListener(listener)
+            TrackerKeeper.removeTaskCountListener(listener)
             LauncherPreferences.prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
         }
     }

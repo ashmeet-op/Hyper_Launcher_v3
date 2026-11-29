@@ -17,7 +17,7 @@ import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperbackend.modloaders.ModloaderDownloadListener
 import com.ashmeet.hyperbackend.modloaders.ModloaderListenerProxy
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
 
 import java.io.File
 import java.io.IOException
@@ -92,7 +92,7 @@ abstract class ModVersionListFragment<T>(private val mFragmentTag: String) : Fra
     }
 
     private fun onVersionSelected(selectedVersion: Any) {
-        if (ProgressKeeper.hasOngoingTasks()) {
+        if (TrackerKeeper.hasOngoingTasks()) {
             Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show()
             return
         }

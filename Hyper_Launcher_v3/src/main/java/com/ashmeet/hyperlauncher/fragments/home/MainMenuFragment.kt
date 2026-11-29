@@ -24,7 +24,7 @@ import com.ashmeet.hyperlauncher.filemanager.utils.OpenDocumentWithExtension
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperbackend.instances.Instances
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
 import com.ashmeet.hyperlauncher.utils.FileUtils
 
 class MainMenuFragment : Fragment() {
@@ -136,7 +136,7 @@ class MainMenuFragment : Fragment() {
     }
 
     private fun runInstallerWithConfirmation() {
-        if (ProgressKeeper.getTaskCount() == 0) {
+        if (TrackerKeeper.getTaskCount() == 0) {
             mModInstallerLauncher.launch(null)
         } else {
             Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show()

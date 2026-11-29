@@ -22,7 +22,7 @@ import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
 
 class AuthHostFragment : Fragment() {
 
@@ -110,7 +110,7 @@ class AuthHostFragment : Fragment() {
     }
 
     private fun launchTextureFragment(type: TextureType) {
-        if (ProgressKeeper.hasProgressKey(TrackerLayout.AUTHENTICATE)) {
+        if (TrackerKeeper.hasProgressKey(TrackerLayout.AUTHENTICATE)) {
             Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_SHORT).show()
             return
         }

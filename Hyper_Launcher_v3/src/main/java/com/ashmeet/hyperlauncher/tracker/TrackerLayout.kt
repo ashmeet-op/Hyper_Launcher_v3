@@ -15,8 +15,8 @@ import com.ashmeet.hyperlauncher.components.text.LegacyMigratedComponentsBridge
 import com.ashmeet.hyperlauncher.components.text.ProgressTaskState
 import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
-import com.ashmeet.hyperlauncher.keeper.ProgressListener
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
+import com.ashmeet.hyperlauncher.keeper.TrackerListener
 import com.ashmeet.hyperlauncher.keeper.TaskCountListener
 import java.util.ArrayList
 
@@ -61,14 +61,14 @@ class TrackerLayout : ConstraintLayout, TaskCountListener {
         return false
     }
 
-    inner class LayoutProgressListener(val progressKey: String) : ProgressListener {
+    inner class LayoutProgressListener(val progressKey: String) : TrackerListener {
         val state: ProgressTaskState = ProgressTaskState(
             mutableIntStateOf(0),
             mutableStateOf("")
         )
 
         init {
-            ProgressKeeper.addListener(progressKey, this)
+            TrackerKeeper.addListener(progressKey, this)
         }
 
         override fun onProgressStarted() {
@@ -130,12 +130,12 @@ class TrackerLayout : ConstraintLayout, TaskCountListener {
 
         @JvmStatic
         fun setTracker(progressKey: String, progress: Int) {
-            ProgressKeeper.submitProgress(progressKey, progress, -1, null)
+            TrackerKeeper.submitProgress(progressKey, progress, -1, null)
         }
 
         @JvmStatic
         fun setTracker(progressKey: String, progress: Int, @StringRes resource: Int, vararg message: Any?) {
-            ProgressKeeper.submitProgress(progressKey, progress, resource, message)
+            TrackerKeeper.submitProgress(progressKey, progress, resource, message)
         }
 
         @JvmStatic

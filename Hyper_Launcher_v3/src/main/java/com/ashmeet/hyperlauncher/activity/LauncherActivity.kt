@@ -44,7 +44,7 @@ import com.ashmeet.hyperbackend.instances.Instances
 import com.ashmeet.hyperbackend.lifecycle.ContextAwareDoneListener
 import com.ashmeet.hyperbackend.lifecycle.ContextExecutor
 import com.ashmeet.hyperbackend.modloaders.modpacks.imagecache.IconCacheJanitor
-import com.ashmeet.hyperlauncher.keeper.ProgressKeeper
+import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
 import com.ashmeet.hyperlauncher.keeper.TaskCountListener
 import com.ashmeet.hyperlauncher.tracker.services.TrackerServiceKeeper
 import com.ashmeet.hyperbackend.tasks.AsyncVersionList
@@ -134,7 +134,7 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
     }
 
     private val mLaunchGameListener = ExtraListener<Boolean> { _, _ ->
-        if (ProgressKeeper.getTaskCount() > 0) {
+        if (TrackerKeeper.getTaskCount() > 0) {
             Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show()
             return@ExtraListener false
         }
@@ -259,9 +259,9 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
             HyperApplication.sExecutorService.submit { checkPreviousInstalls() }
 
         mNotificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        ProgressKeeper.addTaskCountListener(mDoubleLaunchPreventionListener)
+        TrackerKeeper.addTaskCountListener(mDoubleLaunchPreventionListener)
         mProgressServiceKeeper = TrackerServiceKeeper(this).also {
-            ProgressKeeper.addTaskCountListener(it)
+            TrackerKeeper.addTaskCountListener(it)
         }
 
         ExtraCore.addExtraListener(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener)
@@ -320,7 +320,7 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
 
     override fun onDestroy() {
         super.onDestroy()
-        mProgressServiceKeeper?.let { ProgressKeeper.removeTaskCountListener(it) }
+        mProgressServiceKeeper?.let { TrackerKeeper.removeTaskCountListener(it) }
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener)
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod)
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.LAUNCH_GAME, mLaunchGameListener)
