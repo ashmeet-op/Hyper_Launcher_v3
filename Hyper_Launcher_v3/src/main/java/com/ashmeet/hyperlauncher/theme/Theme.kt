@@ -4,12 +4,15 @@ import android.content.SharedPreferences
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.rememberPlatformOverscrollFactory
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -21,8 +24,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
-import net.ashmeet.hyperlauncher.R
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
+import net.ashmeet.hyperlauncher.R
 
 @Composable
 fun PojavTheme(
@@ -40,7 +43,7 @@ fun PojavTheme(
         mutableStateOf(if (isInPreview) "tonal" else LauncherPreferences.PREF_THEME_TYPE)
     }
     var isCustomTheme by remember {
-        mutableStateOf(if (isInPreview) false else LauncherPreferences.PREF_CUSTOM_THEME)
+        mutableStateOf(!isInPreview && LauncherPreferences.PREF_CUSTOM_THEME)
     }
     var themeColor by remember {
         mutableIntStateOf(if (isInPreview) 0xFF3F51B5.toInt() else LauncherPreferences.PREF_THEME_COLOR)
@@ -86,11 +89,16 @@ fun PojavTheme(
     UpdateSystemBars(isDark, view)
 
     val animatedColorScheme = animateColorScheme(colorScheme)
+    val overscrollFactory = rememberPlatformOverscrollFactory(glowColor = primaryColor)
 
-    MaterialTheme(
-        colorScheme = animatedColorScheme,
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalOverscrollFactory provides overscrollFactory
+    ) {
+        MaterialTheme(
+            colorScheme = animatedColorScheme,
+            content = content
+        )
+    }
 }
 
 @Composable
