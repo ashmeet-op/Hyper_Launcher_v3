@@ -1,7 +1,6 @@
 package com.ashmeet.hyperlauncher.screens.settings.layouts
 
 import androidx.compose.foundation.layout.Arrangement
-import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -31,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.theme.PojavTheme
+import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import kotlin.math.max
 
 @Composable

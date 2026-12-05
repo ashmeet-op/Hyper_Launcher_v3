@@ -6,7 +6,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.rememberPlatformOverscrollFactory
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -24,6 +23,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
+import com.ashmeet.hyperlauncher.components.modifier.Overscroll
+
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import net.ashmeet.hyperlauncher.R
 
@@ -89,11 +90,9 @@ fun PojavTheme(
     UpdateSystemBars(isDark, view)
 
     val animatedColorScheme = animateColorScheme(colorScheme)
-    val overscrollGlowColor = if (isDark) animatedColorScheme.primary else animatedColorScheme.primary.copy(alpha = 0.85f)
-    val overscrollFactory = rememberPlatformOverscrollFactory(glowColor = overscrollGlowColor)
 
     CompositionLocalProvider(
-        LocalOverscrollFactory provides overscrollFactory
+        LocalOverscrollFactory provides Overscroll
     ) {
         MaterialTheme(
             colorScheme = animatedColorScheme,

@@ -22,20 +22,20 @@ public class MMCInstanceImporter {
 
     public static boolean isMMCInstance(File zipFile) {
         try (ZipFile zip = new ZipFile(zipFile)) {
-            return findEntry(zip, "instance.cfg") != null;
+            return findEntry(zip) != null;
         } catch (IOException e) {
             return false;
         }
     }
 
-    private static ZipEntry findEntry(ZipFile zip, String name) {
-        ZipEntry entry = zip.getEntry(name);
+    private static ZipEntry findEntry(ZipFile zip) {
+        ZipEntry entry = zip.getEntry("instance.cfg");
         if (entry != null) return entry;
 
         java.util.Enumeration<? extends ZipEntry> entries = zip.entries();
         while (entries.hasMoreElements()) {
             ZipEntry e = entries.nextElement();
-            if (!e.isDirectory() && e.getName().endsWith("/" + name)) {
+            if (!e.isDirectory() && e.getName().endsWith("/" + "instance.cfg")) {
                 return e;
             }
         }
@@ -44,7 +44,7 @@ public class MMCInstanceImporter {
 
     public static void importInstance(String suggestedName, File zipFile) throws IOException {
         try (ZipFile zip = new ZipFile(zipFile)) {
-            ZipEntry configEntry = findEntry(zip, "instance.cfg");
+            ZipEntry configEntry = findEntry(zip);
             if (configEntry == null) throw new IOException("Not a valid MultiMC instance (instance.cfg missing)");
 
             String rootPath = "";
