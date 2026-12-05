@@ -1,9 +1,9 @@
-package com.ashmeet.hyperlauncher.skin
+package com.ashmeet.hyperlauncher.utils.skin
 
 import android.util.Log
 import com.ashmeet.hyperlauncher.authenticator.accounts.Account
-import com.ashmeet.hyperlauncher.skin.model.SkinModelType
-import com.ashmeet.hyperlauncher.skin.server.OfflineYggdrasilServer
+import com.ashmeet.hyperlauncher.utils.skin.model.SkinModelType
+import com.ashmeet.hyperlauncher.utils.skin.server.OfflineYggdrasilServer
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.LocalUuidUtils
 import com.ashmeet.hyperlauncher.utils.LocalUuidUtils.toFormattedUuid

@@ -1,10 +1,10 @@
-package com.ashmeet.hyperlauncher.skin.server
+package com.ashmeet.hyperlauncher.utils.skin.server
 
 import android.util.Base64
 import android.util.Log
-import com.ashmeet.hyperlauncher.skin.PlayerCape
-import com.ashmeet.hyperlauncher.skin.PlayerSkin
-import com.ashmeet.hyperlauncher.skin.model.SkinModelType
+import com.ashmeet.hyperlauncher.utils.skin.PlayerCape
+import com.ashmeet.hyperlauncher.utils.skin.PlayerSkin
+import com.ashmeet.hyperlauncher.utils.skin.model.SkinModelType
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode

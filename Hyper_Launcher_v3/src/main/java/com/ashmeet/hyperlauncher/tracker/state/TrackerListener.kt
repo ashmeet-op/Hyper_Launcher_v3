@@ -1,4 +1,4 @@
-package com.ashmeet.hyperlauncher.keeper
+package com.ashmeet.hyperlauncher.tracker.state
 
 interface TrackerListener {
     fun onProgressStarted()

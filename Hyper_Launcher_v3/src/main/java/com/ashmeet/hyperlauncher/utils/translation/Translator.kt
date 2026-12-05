@@ -12,7 +12,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
+import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
 import io.ktor.client.HttpClient

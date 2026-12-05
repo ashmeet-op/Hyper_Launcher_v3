@@ -24,7 +24,7 @@ import com.ashmeet.hyperlauncher.plugin.library.LibraryPlugin
 import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_ZINK_PREFER_SYSTEM_DRIVER
-import com.ashmeet.hyperlauncher.skin.SkinManager
+import com.ashmeet.hyperlauncher.utils.skin.SkinManager
 import com.ashmeet.hyperlauncher.utils.Architecture
 import com.ashmeet.hyperlauncher.utils.DateUtils
 import com.ashmeet.hyperlauncher.utils.DiscordRpcManager

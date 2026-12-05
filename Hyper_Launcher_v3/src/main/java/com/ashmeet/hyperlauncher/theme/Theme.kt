@@ -89,7 +89,8 @@ fun PojavTheme(
     UpdateSystemBars(isDark, view)
 
     val animatedColorScheme = animateColorScheme(colorScheme)
-    val overscrollFactory = rememberPlatformOverscrollFactory(glowColor = primaryColor)
+    val overscrollGlowColor = if (isDark) animatedColorScheme.primary else animatedColorScheme.primary.copy(alpha = 0.85f)
+    val overscrollFactory = rememberPlatformOverscrollFactory(glowColor = overscrollGlowColor)
 
     CompositionLocalProvider(
         LocalOverscrollFactory provides overscrollFactory

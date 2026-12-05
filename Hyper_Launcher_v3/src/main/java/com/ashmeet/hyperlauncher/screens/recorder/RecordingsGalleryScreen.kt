@@ -86,8 +86,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.ashmeet.hyperlauncher.components.HyperDropdownMenu
 import com.ashmeet.hyperlauncher.components.dialog.SimpleAlertDialog
-import com.ashmeet.hyperlauncher.recorder.RecordingItem
-import com.ashmeet.hyperlauncher.recorder.RecordingManager
+import com.ashmeet.hyperlauncher.utils.recorder.RecordingItem
+import com.ashmeet.hyperlauncher.utils.recorder.RecordingManager
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import kotlinx.coroutines.Dispatchers

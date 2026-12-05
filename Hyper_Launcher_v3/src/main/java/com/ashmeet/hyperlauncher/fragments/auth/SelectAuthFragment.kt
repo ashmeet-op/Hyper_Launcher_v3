@@ -11,7 +11,7 @@ import com.ashmeet.hyperlauncher.screens.auth.methods.SelectAuthMethodScreen
 import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
+import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
 
 class SelectAuthFragment : Fragment() {
 

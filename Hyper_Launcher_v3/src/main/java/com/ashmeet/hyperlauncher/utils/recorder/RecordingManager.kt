@@ -1,8 +1,10 @@
-package com.ashmeet.hyperlauncher.recorder
+package com.ashmeet.hyperlauncher.utils.recorder
 
 
+import android.Manifest
 import android.content.ContentValues
 import android.content.Context
+import android.content.pm.PackageManager
 import android.media.MediaMetadataRetriever
 import android.media.MediaRecorder
 import android.media.MediaScannerConnection
@@ -11,6 +13,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import net.ashmeet.hyperlauncher.R
@@ -127,10 +130,10 @@ object RecordingManager {
             recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE)
             var hasAudioSource = false
             if (LauncherPreferences.PREF_RECORD_MIC_SOUND) {
-                if (androidx.core.content.ContextCompat.checkSelfPermission(
+                if (ContextCompat.checkSelfPermission(
                         context,
-                        android.Manifest.permission.RECORD_AUDIO
-                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        Manifest.permission.RECORD_AUDIO
+                    ) == PackageManager.PERMISSION_GRANTED
                 ) {
                     try {
                         recorder.setAudioSource(MediaRecorder.AudioSource.MIC)

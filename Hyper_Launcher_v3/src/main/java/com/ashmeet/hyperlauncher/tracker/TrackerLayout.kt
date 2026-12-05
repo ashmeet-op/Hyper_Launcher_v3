@@ -13,12 +13,11 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.ashmeet.hyperlauncher.components.text.LegacyMigratedComponentsBridge
 import com.ashmeet.hyperlauncher.components.text.ProgressTaskState
+import com.ashmeet.hyperlauncher.tracker.state.TaskCountListener
+import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
+import com.ashmeet.hyperlauncher.tracker.state.TrackerListener
 import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
-import com.ashmeet.hyperlauncher.keeper.TrackerListener
-import com.ashmeet.hyperlauncher.keeper.TaskCountListener
-import java.util.ArrayList
 
 class TrackerLayout : ConstraintLayout, TaskCountListener {
 
@@ -49,10 +48,10 @@ class TrackerLayout : ConstraintLayout, TaskCountListener {
         setBackgroundColor(resources.getColor(R.color.background_bottom_bar, null))
     }
 
-    override fun onUpdateTaskCount(tc: Int): Boolean {
+    override fun onUpdateTaskCount(taskCount: Int): Boolean {
         post {
-            if (tc > 0) {
-                mProgressText.value = context.getString(R.string.progresslayout_tasks_in_progress, tc)
+            if (taskCount > 0) {
+                mProgressText.value = context.getString(R.string.progresslayout_tasks_in_progress, taskCount)
                 visibility = VISIBLE
             } else {
                 visibility = GONE

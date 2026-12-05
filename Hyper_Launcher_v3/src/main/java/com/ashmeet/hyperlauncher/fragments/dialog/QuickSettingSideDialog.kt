@@ -48,8 +48,8 @@ import com.ashmeet.hyperlauncher.components.dialog.DialogActionItem
 import com.ashmeet.hyperlauncher.components.dialog.DialogCard
 import com.ashmeet.hyperlauncher.components.dialog.DialogSliderItem
 import com.ashmeet.hyperlauncher.components.dialog.DialogSwitchItem
-import com.ashmeet.hyperlauncher.recorder.RecordingManager
-import com.ashmeet.hyperlauncher.recorder.RecordingState
+import com.ashmeet.hyperlauncher.utils.recorder.RecordingManager
+import com.ashmeet.hyperlauncher.utils.recorder.RecordingState
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.translation.translatedText

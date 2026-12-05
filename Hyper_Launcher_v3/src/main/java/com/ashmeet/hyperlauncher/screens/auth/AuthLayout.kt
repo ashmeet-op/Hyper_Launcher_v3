@@ -66,8 +66,8 @@ import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.extra.ExtraListener
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
-import com.ashmeet.hyperlauncher.skin.SkinPreview
-import com.ashmeet.hyperlauncher.skin.model.SkinModelType
+import com.ashmeet.hyperlauncher.utils.skin.SkinPreview
+import com.ashmeet.hyperlauncher.utils.skin.model.SkinModelType
 import com.ashmeet.hyperlauncher.utils.SkinUtils
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 

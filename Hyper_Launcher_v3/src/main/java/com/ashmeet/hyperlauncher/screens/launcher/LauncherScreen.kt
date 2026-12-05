@@ -44,16 +44,16 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import com.ashmeet.hyperlauncher.components.layout.background.LauncherBackground
 import com.ashmeet.hyperlauncher.components.spinner.AccountSpinnerCompose
-import com.ashmeet.hyperlauncher.recorder.RecordingManager
-import com.ashmeet.hyperlauncher.recorder.RecordingState
+import com.ashmeet.hyperlauncher.utils.recorder.RecordingManager
+import com.ashmeet.hyperlauncher.utils.recorder.RecordingState
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.tracker.TrackerView
 import com.ashmeet.hyperlauncher.utils.drawable.MaterialIconUtil
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
-import com.ashmeet.hyperlauncher.keeper.TaskCountListener
+import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
+import com.ashmeet.hyperlauncher.tracker.state.TaskCountListener
 
 @Composable
 fun PojavLauncherScreen(

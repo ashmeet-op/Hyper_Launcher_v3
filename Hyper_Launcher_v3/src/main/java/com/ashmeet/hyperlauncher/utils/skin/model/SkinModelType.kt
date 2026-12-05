@@ -1,4 +1,4 @@
-package com.ashmeet.hyperlauncher.skin.model
+package com.ashmeet.hyperlauncher.utils.skin.model
 
 import androidx.annotation.Keep
 

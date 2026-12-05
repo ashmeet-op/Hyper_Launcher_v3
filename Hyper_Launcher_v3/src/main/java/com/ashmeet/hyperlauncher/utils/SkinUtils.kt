@@ -11,7 +11,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
 import coil.imageLoader
 import coil.request.ImageRequest
-import com.ashmeet.hyperlauncher.skin.model.SkinModelType
+import com.ashmeet.hyperlauncher.utils.skin.model.SkinModelType
 import com.ashmeet.hyperlauncher.utils.skin.SkinLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

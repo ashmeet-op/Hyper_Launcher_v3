@@ -15,8 +15,8 @@ import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
-import com.ashmeet.hyperlauncher.keeper.TaskCountListener
+import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
+import com.ashmeet.hyperlauncher.tracker.state.TaskCountListener
 import com.ashmeet.hyperlauncher.utils.NotificationUtils
 import net.ashmeet.hyperlauncher.R
 import com.ashmeet.hyperlauncher.utils.HyperUtils

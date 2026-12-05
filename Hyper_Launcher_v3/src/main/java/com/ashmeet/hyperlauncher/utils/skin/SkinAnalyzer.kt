@@ -1,9 +1,9 @@
-package com.ashmeet.hyperlauncher.skin
+package com.ashmeet.hyperlauncher.utils.skin
 
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import androidx.core.graphics.get
-import com.ashmeet.hyperlauncher.skin.model.SkinModelType
+import com.ashmeet.hyperlauncher.utils.skin.model.SkinModelType
 import java.security.MessageDigest
 
 

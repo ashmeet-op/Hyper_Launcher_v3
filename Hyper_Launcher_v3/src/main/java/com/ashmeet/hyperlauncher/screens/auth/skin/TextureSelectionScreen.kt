@@ -43,8 +43,8 @@ import coil.request.ImageRequest
 import coil.request.SuccessResult
 import com.ashmeet.hyperlauncher.components.dialog.DialogTextInput
 import com.ashmeet.hyperlauncher.components.dialog.SimpleAlertDialog
-import com.ashmeet.hyperlauncher.skin.SkinManager
-import com.ashmeet.hyperlauncher.skin.SkinPreview
+import com.ashmeet.hyperlauncher.utils.skin.SkinManager
+import com.ashmeet.hyperlauncher.utils.skin.SkinPreview
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

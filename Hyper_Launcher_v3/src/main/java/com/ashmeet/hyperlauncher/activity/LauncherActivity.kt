@@ -44,8 +44,8 @@ import com.ashmeet.hyperbackend.instances.Instances
 import com.ashmeet.hyperlauncher.context.ContextAwareDoneListener
 import com.ashmeet.hyperlauncher.context.ContextExecutor
 import com.ashmeet.hyperbackend.modloaders.modpacks.imagecache.IconCacheJanitor
-import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
-import com.ashmeet.hyperlauncher.keeper.TaskCountListener
+import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
+import com.ashmeet.hyperlauncher.tracker.state.TaskCountListener
 import com.ashmeet.hyperlauncher.tracker.services.TrackerServiceKeeper
 import com.ashmeet.hyperbackend.tasks.AsyncVersionList
 import com.ashmeet.hyperbackend.tasks.HyperDownloader

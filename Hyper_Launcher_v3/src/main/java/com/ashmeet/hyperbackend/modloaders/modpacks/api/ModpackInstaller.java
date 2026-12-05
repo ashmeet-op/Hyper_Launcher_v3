@@ -12,7 +12,7 @@ import com.ashmeet.hyperbackend.instances.Instance;
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.modloader.LoaderInstaller;
 import com.ashmeet.hyperbackend.modloaders.modpacks.imagecache.ModIconCache;
 import com.ashmeet.hyperbackend.modloaders.modpacks.models.ModDetail;
-import com.ashmeet.hyperlauncher.keeper.DownloaderWrapper;
+import com.ashmeet.hyperbackend.downloader.DownloaderWrapper;
 import com.ashmeet.hyperlauncher.utils.DownloadUtils;
 import com.ashmeet.hyperlauncher.utils.FileUtils;
 

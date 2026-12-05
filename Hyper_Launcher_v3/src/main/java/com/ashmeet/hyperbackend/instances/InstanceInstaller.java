@@ -19,7 +19,7 @@ import com.ashmeet.hyperbackend.instances.profcompat.ProfileWatcher;
 import com.ashmeet.hyperlauncher.context.ContextExecutor;
 import com.ashmeet.hyperlauncher.context.ContextExecutorTask;
 import com.ashmeet.hyperbackend.modloaders.OFDownloadPageScraper;
-import com.ashmeet.hyperlauncher.keeper.DownloaderWrapper;
+import com.ashmeet.hyperbackend.downloader.DownloaderWrapper;
 import com.ashmeet.hyperlauncher.utils.DownloadUtils;
 import com.ashmeet.hyperlauncher.utils.JSONUtils;
 import com.ashmeet.hyperlauncher.utils.NotificationUtils;

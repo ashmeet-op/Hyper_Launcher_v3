@@ -1,6 +1,6 @@
-package com.ashmeet.hyperlauncher.skin
+package com.ashmeet.hyperlauncher.utils.skin
 
-import com.ashmeet.hyperlauncher.skin.model.SkinModelType
+import com.ashmeet.hyperlauncher.utils.skin.model.SkinModelType
 
 
 data class PlayerSkin(

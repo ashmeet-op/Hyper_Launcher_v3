@@ -1,6 +1,6 @@
 package com.ashmeet.hyperlauncher.utils
 
-import com.ashmeet.hyperlauncher.skin.model.SkinModelType
+import com.ashmeet.hyperlauncher.utils.skin.model.SkinModelType
 
 
 object LocalUuidUtils {

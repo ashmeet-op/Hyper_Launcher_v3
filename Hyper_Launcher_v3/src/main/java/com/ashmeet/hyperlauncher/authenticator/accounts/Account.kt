@@ -6,7 +6,7 @@ import android.os.Build
 import android.util.Log
 import androidx.annotation.Keep
 import com.ashmeet.hyperlauncher.authenticator.AuthType
-import com.ashmeet.hyperlauncher.skin.model.SkinModelType
+import com.ashmeet.hyperlauncher.utils.skin.model.SkinModelType
 import com.ashmeet.hyperlauncher.utils.FileUtils
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.JSONUtils

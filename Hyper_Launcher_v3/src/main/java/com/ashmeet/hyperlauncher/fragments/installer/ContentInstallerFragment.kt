@@ -65,7 +65,7 @@ import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModpackApi
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModrinthApi
 import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModrinthService
 import com.ashmeet.hyperbackend.modloaders.modpacks.models.ModItem
-import com.ashmeet.hyperlauncher.keeper.TrackerKeeper
+import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
 import com.ashmeet.hyperlauncher.utils.DownloadUtils
 import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
 import java.io.File
