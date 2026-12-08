@@ -85,7 +85,7 @@ import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 open class DrawerPullButton @JvmOverloads constructor(
-    context: Context, attrs: AttributeSet? = null
+    context: Context, attrs: AttributeSet? = null,
 ) : FrameLayout(context, attrs) {
 
     protected val composeView = ComposeView(context)
@@ -194,12 +194,17 @@ open class DrawerPullButton @JvmOverloads constructor(
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         when (key) {
-            "drawer_pull_size_perc", "drawer_pull_opacity", "drawer_pull_icon_opacity",
-            "drawer_pull_background", "drawer_pull_icon_path", "show_fps", "show_memory" -> {
+            "drawer_pull_size_perc",
+            "drawer_pull_opacity",
+            "drawer_pull_icon_opacity",
+            "drawer_pull_background",
+            "drawer_pull_icon_path",
+            "show_fps",
+            "show_memory" -> {
                 updateAppearance()
             }
             "drawer_pull_pos_x", "drawer_pull_pos_y" -> {
-                if (LauncherPreferences.PREF_DRAWER_PULL_POS_X == -1f || LauncherPreferences.PREF_DRAWER_PULL_POS_Y == -1f) {
+                if ((LauncherPreferences.PREF_DRAWER_PULL_POS_X == -1f) || (LauncherPreferences.PREF_DRAWER_PULL_POS_Y == -1f)) {
                     mHasMoved = false
                     requestLayout()
                 } else {

@@ -391,12 +391,12 @@ androidComponents.onVariants { variant ->
 }
 
 dependencies {
-    val ktorVersion = "3.6.1"
+    val ktorVersion = "3.6.2"
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
     val lwjglVersion = "3.4.3"
     val imguiVersion = "1.92.7.1"
 
-    implementation("androidx.compose.foundation:foundation-layout:1.13.0")
+    implementation("androidx.compose.foundation:foundation-layout:1.13.1")
     implementation("org.ow2.asm:asm:9.11.1")
     //noinspection GradleDependency
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.4.0")
@@ -436,8 +436,8 @@ dependencies {
     implementation("io.ktor:ktor-serialization-kotlinx-json:$ktorVersion")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
-    implementation(project(":glfw:android-gradle"))
-    implementation(project(":sdl:android-gradle"))
+    implementation(project(":glfw:jni_bindings"))
+    implementation(project(":sdl:jni_bindings"))
     implementation(project(":mojoexec:jni_bindings"))
     implementation(project(":ColorPicker"))
 
