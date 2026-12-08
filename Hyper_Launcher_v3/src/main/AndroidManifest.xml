@@ -149,7 +149,7 @@
         </activity>
 
         <provider
-            android:name="com.ashmeet.hyperlauncher.scoped.FolderProvider"
+            android:name="com.ashmeet.hyperlauncher.filemanager.scoped.FolderProvider"
             android:authorities="@string/storageProviderAuthorities"
             android:exported="true"
             android:grantUriPermissions="true"

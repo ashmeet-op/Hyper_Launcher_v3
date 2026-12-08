@@ -1,4 +1,4 @@
-package com.ashmeet.hyperlauncher.scoped
+package com.ashmeet.hyperlauncher.filemanager.scoped
 
 import android.content.ContentResolver
 import android.content.res.AssetFileDescriptor
