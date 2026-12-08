@@ -73,7 +73,17 @@
             android:name="com.ashmeet.hyperlauncher.activity.LauncherActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode"
             android:windowSoftInputMode="adjustResize"
-            android:exported="true"/>
+            android:launchMode="singleTask"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="discord-callback"
+                    android:scheme="hyperlauncher" />
+            </intent-filter>
+        </activity>
         <activity
             android:name="com.ashmeet.hyperlauncher.activity.ImportControlActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode"

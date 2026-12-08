@@ -33,6 +33,7 @@ import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreference
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsActionItem
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsSwitchItem
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SingleChoiceDialog
+import com.ashmeet.hyperlauncher.screens.settings.preferences.TextInputDialog
 import com.ashmeet.hyperlauncher.utils.Discord
 import com.ashmeet.hyperlauncher.utils.DiscordRpcManager
 import com.ashmeet.hyperlauncher.utils.HyperUtils
@@ -54,8 +55,27 @@ fun MiscSettingsScreen(
     var verifyManifest by remember { mutableStateOf(LauncherPreferences.PREF_VERIFY_MANIFEST) }
     var disableBlocklist by remember { mutableStateOf(LauncherPreferences.PREF_DISABLE_BLOCKLIST) }
     var enableRpc by remember { mutableStateOf(LauncherPreferences.PREF_ENABLE_RPC) }
+    var discordToken by remember { mutableStateOf(LauncherPreferences.PREF_DISCORD_TOKEN ?: "") }
 
     var showDownloadSourceDialog by remember { mutableStateOf(false) }
+    var showTokenDialog by remember { mutableStateOf(false) }
+
+    if (showTokenDialog) {
+        TextInputDialog(
+            title = "Discord Account Token",
+            initialValue = discordToken,
+            onConfirm = { newToken ->
+                discordToken = newToken
+                LauncherPreferences.prefs.edit { putString("discord_token", newToken) }
+                LauncherPreferences.loadPreferences(context)
+                if (enableRpc) {
+                    DiscordRpcManager.startRpc()
+                }
+                showTokenDialog = false
+            },
+            onDismiss = { showTokenDialog = false }
+        )
+    }
 
     if (showDownloadSourceDialog) {
         val names = stringArrayResource(R.array.download_source_names)
@@ -147,10 +167,10 @@ fun MiscSettingsScreen(
                 )
             }
 
-            SettingsCard(position = CardPosition.MIDDLE, useSurface = true) {
+            SettingsCard(position = if (enableRpc) CardPosition.TOP else CardPosition.BOTTOM, useSurface = true) {
                 SettingsSwitchItem(
                     title = translatedText("Discord Rich Presence"),
-                    summary = translatedText("Show your Minecraft activity on Discord via Native RPC"),
+                    summary = translatedText("Show your Minecraft activity on Discord"),
                     icon = Icons.Default.Share,
                     checked = enableRpc,
                     onCheckedChange = {
@@ -166,13 +186,24 @@ fun MiscSettingsScreen(
                 )
             }
 
-            SettingsCard(position = CardPosition.BOTTOM, useSurface = true) {
-                SettingsActionItem(
-                    title = translatedText("Login with Discord"),
-                    summary = translatedText("Tap to authenticate with Discord natively via OAuth2"),
-                    icon = Icons.Default.Key,
-                    onClick = { Discord.safeAuthorize(context) }
-                )
+            if (enableRpc) {
+                SettingsCard(position = CardPosition.MIDDLE, useSurface = true) {
+                    SettingsActionItem(
+                        title = translatedText("Login with Discord"),
+                        summary = if (discordToken.isNotBlank()) translatedText("Connected via OAuth2") else translatedText("Tap to authenticate natively with Discord"),
+                        icon = Icons.Default.Key,
+                        onClick = { Discord.safeAuthorize(context) }
+                    )
+                }
+
+                SettingsCard(position = CardPosition.BOTTOM, useSurface = true) {
+                    SettingsActionItem(
+                        title = translatedText("Discord Account Token"),
+                        summary = if (discordToken.isNotBlank()) translatedText("Token Configured") else translatedText("Tap to enter token manually"),
+                        icon = Icons.Default.Key,
+                        onClick = { showTokenDialog = true }
+                    )
+                }
             }
         }
 

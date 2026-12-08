@@ -14,12 +14,24 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.edit
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import com.ashmeet.hyperbackend.instances.InstanceInstaller
+import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperbackend.modloaders.modpacks.imagecache.IconCacheJanitor
+import com.ashmeet.hyperbackend.tasks.AsyncVersionList
+import com.ashmeet.hyperbackend.tasks.HyperDownloader
+import com.ashmeet.hyperbackend.tasks.HyperExtras
+import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
+import com.ashmeet.hyperlauncher.context.ContextAwareDoneListener
+import com.ashmeet.hyperlauncher.context.ContextExecutor
+import com.ashmeet.hyperlauncher.extra.ExtraConstants
+import com.ashmeet.hyperlauncher.extra.ExtraCore
+import com.ashmeet.hyperlauncher.extra.ExtraListener
 import com.ashmeet.hyperlauncher.fragments.auth.AuthHostFragment
 import com.ashmeet.hyperlauncher.fragments.home.MainMenuFragment
 import com.ashmeet.hyperlauncher.fragments.installer.ContentInstallerFragment
@@ -27,30 +39,19 @@ import com.ashmeet.hyperlauncher.fragments.instances.InstanceDirectoryFragment
 import com.ashmeet.hyperlauncher.fragments.recorder.RecordingsGalleryFragment
 import com.ashmeet.hyperlauncher.fragments.settings.LauncherPreferenceFragment
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
+import com.ashmeet.hyperlauncher.tracker.services.TrackerServiceKeeper
+import com.ashmeet.hyperlauncher.tracker.state.TaskCountListener
+import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
 import com.ashmeet.hyperlauncher.utils.Architecture
-import com.ashmeet.hyperlauncher.utils.ShortcutUtils
+import com.ashmeet.hyperlauncher.utils.DiscordRpcManager
 import com.ashmeet.hyperlauncher.utils.HyperUtils
-import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
+import com.ashmeet.hyperlauncher.utils.NotificationUtils
+import com.ashmeet.hyperlauncher.utils.ShortcutUtils
 import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
+import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import net.ashmeet.hyperlauncher.BuildConfig
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
-import com.ashmeet.hyperlauncher.extra.ExtraConstants
-import com.ashmeet.hyperlauncher.extra.ExtraCore
-import com.ashmeet.hyperlauncher.extra.ExtraListener
-import com.ashmeet.hyperbackend.instances.InstanceInstaller
-import com.ashmeet.hyperbackend.instances.Instances
-import com.ashmeet.hyperlauncher.context.ContextAwareDoneListener
-import com.ashmeet.hyperlauncher.context.ContextExecutor
-import com.ashmeet.hyperbackend.modloaders.modpacks.imagecache.IconCacheJanitor
-import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
-import com.ashmeet.hyperlauncher.tracker.state.TaskCountListener
-import com.ashmeet.hyperlauncher.tracker.services.TrackerServiceKeeper
-import com.ashmeet.hyperbackend.tasks.AsyncVersionList
-import com.ashmeet.hyperbackend.tasks.HyperDownloader
-import com.ashmeet.hyperbackend.tasks.HyperExtras
-import com.ashmeet.hyperlauncher.utils.NotificationUtils
 import java.io.IOException
 
 class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
@@ -283,6 +284,34 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
 
     private fun handleIntent(intent: Intent?) {
         if (intent == null) return
+        val uri = intent.data
+        if (uri != null && uri.scheme == "hyperlauncher" && uri.host == "discord-callback") {
+            val fragment = uri.fragment ?: ""
+            var token: String? = null
+            if (fragment.isNotEmpty()) {
+                val params = fragment.split("&")
+                for (param in params) {
+                    val parts = param.split("=")
+                    if (parts.size == 2 && parts[0] == "access_token") {
+                        token = parts[1]
+                        break
+                    }
+                }
+            }
+            if (token.isNullOrEmpty()) {
+                token = uri.getQueryParameter("access_token") ?: uri.getQueryParameter("code")
+            }
+
+            if (!token.isNullOrEmpty()) {
+                LauncherPreferences.prefs.edit { putString("discord_token", token) }
+                LauncherPreferences.PREF_DISCORD_TOKEN = token
+                if (LauncherPreferences.PREF_ENABLE_RPC) {
+                    DiscordRpcManager.startRpc()
+                }
+                Toast.makeText(this, "Logged in to Discord successfully!", Toast.LENGTH_LONG).show()
+            }
+        }
+
         val instanceName = intent.getStringExtra(ShortcutUtils.EXTRA_INSTANCE_NAME)
         if (instanceName != null) {
             HyperApplication.sExecutorService.execute {
