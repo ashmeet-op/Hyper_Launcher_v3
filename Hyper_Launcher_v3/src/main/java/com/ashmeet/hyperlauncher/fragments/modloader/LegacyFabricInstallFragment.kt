@@ -1,8 +1,8 @@
 package com.ashmeet.hyperlauncher.fragments.modloader
 
-import com.ashmeet.hyperbackend.modloaders.FabriclikeUtils
+import com.ashmeet.hyperlauncher.modloaders.fabric.FabricUtils
 
-class LegacyFabricInstallFragment : FabriclikeInstallFragment(FabriclikeUtils.LEGACY_FABRIC_UTILS, TAG) {
+class LegacyFabricInstallFragment : FabriclikeInstallFragment(FabricUtils.LEGACY_FABRIC_UTILS, TAG) {
     companion object {
         const val TAG = "LegacyFabricInstallFragment"
     }

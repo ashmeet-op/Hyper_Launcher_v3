@@ -1,38 +1,40 @@
 package com.ashmeet.hyperlauncher.fragments.modloader
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.ashmeet.hyperbackend.instances.Instance
+import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.extra.ExtraCore
+import com.ashmeet.hyperlauncher.modloaders.common.ModloaderDownloadListener
+import com.ashmeet.hyperlauncher.modloaders.common.ModloaderListenerProxy
+import com.ashmeet.hyperlauncher.modloaders.fabric.FabricUtils
+import com.ashmeet.hyperlauncher.modloaders.fabric.FabricVersion
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.ModrinthService
 import com.ashmeet.hyperlauncher.screens.modloader.fabric.FabriclikeInstallScreen
 import com.ashmeet.hyperlauncher.theme.PojavTheme
+import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
+import com.ashmeet.hyperlauncher.utils.HyperUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.utils.HyperUtils
-import com.ashmeet.hyperlauncher.extra.ExtraCore
-import com.ashmeet.hyperbackend.instances.Instances
-import com.ashmeet.hyperbackend.modloaders.FabricVersion
-import com.ashmeet.hyperbackend.modloaders.FabriclikeUtils
-import com.ashmeet.hyperbackend.modloaders.ModloaderDownloadListener
-import com.ashmeet.hyperbackend.modloaders.ModloaderListenerProxy
-import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
 import java.io.File
 import java.io.IOException
-import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModrinthService
 import java.net.URL
-import android.util.Log
-import com.ashmeet.hyperbackend.instances.Instance
 
 abstract class FabriclikeInstallFragment(
-    private val mFabriclikeUtils: FabriclikeUtils,
-    private val mFragmentTag: String
+    private val mFabriclikeUtils: FabricUtils,
+    mFragmentTag: String
 ) : Fragment(), ModloaderDownloadListener {
     private val mExtraTag: String = mFragmentTag + "_proxy"
 

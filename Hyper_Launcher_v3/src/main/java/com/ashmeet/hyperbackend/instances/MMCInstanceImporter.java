@@ -1,11 +1,12 @@
 package com.ashmeet.hyperbackend.instances;
 
 import android.util.Log;
-import com.ashmeet.hyperbackend.modloaders.FabriclikeUtils;
-import com.ashmeet.hyperbackend.modloaders.ForgelikeUtils;
-import com.ashmeet.hyperbackend.modloaders.modpacks.api.modloader.FabriclikeLoaderInstaller;
-import com.ashmeet.hyperbackend.modloaders.modpacks.api.modloader.ForgelikeLoaderInstaller;
-import com.ashmeet.hyperbackend.modloaders.modpacks.api.modloader.LoaderInstaller;
+
+import com.ashmeet.hyperlauncher.modloaders.fabric.FabricUtils;
+import com.ashmeet.hyperlauncher.modloaders.forge.ForgeUtils;
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.modloader.FabricLoaderInstaller;
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.modloader.ForgeLoaderInstaller;
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.modloader.LoaderInstaller;
 import com.ashmeet.hyperlauncher.utils.JSONUtils;
 import com.ashmeet.hyperlauncher.utils.ZipUtils;
 import java.io.BufferedReader;
@@ -27,6 +28,7 @@ public class MMCInstanceImporter {
             return false;
         }
     }
+
 
     private static ZipEntry findEntry(ZipFile zip) {
         ZipEntry entry = zip.getEntry("instance.cfg");
@@ -67,11 +69,11 @@ public class MMCInstanceImporter {
                         if ("net.minecraft".equals(comp.uid)) {
                             mcVersion = comp.version;
                         } else if ("net.fabricmc.fabric-loader".equals(comp.uid)) {
-                            loaderInstaller = new FabriclikeLoaderInstaller(FabriclikeUtils.FABRIC_UTILS, mcVersion, comp.version);
+                            loaderInstaller = new FabricLoaderInstaller(FabricUtils.FABRIC_UTILS, mcVersion, comp.version);
                         } else if ("net.minecraftforge".equals(comp.uid)) {
-                            loaderInstaller = new ForgelikeLoaderInstaller(ForgelikeUtils.FORGE_UTILS, mcVersion, comp.version);
+                            loaderInstaller = new ForgeLoaderInstaller(ForgeUtils.FORGE_UTILS, mcVersion, comp.version);
                         } else if ("org.quiltmc.quilt-loader".equals(comp.uid)) {
-                            loaderInstaller = new FabriclikeLoaderInstaller(FabriclikeUtils.QUILT_UTILS, mcVersion, comp.version);
+                            loaderInstaller = new FabricLoaderInstaller(FabricUtils.QUILT_UTILS, mcVersion, comp.version);
                         }
                     }
                 }

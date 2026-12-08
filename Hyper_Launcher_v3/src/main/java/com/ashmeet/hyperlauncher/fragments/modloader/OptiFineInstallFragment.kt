@@ -1,14 +1,14 @@
 package com.ashmeet.hyperlauncher.fragments.modloader
 
 import android.content.Context
+import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.modloaders.common.ModloaderListenerProxy
+import com.ashmeet.hyperlauncher.modloaders.optifine.OptiFineDownloadTask
+import com.ashmeet.hyperlauncher.modloaders.optifine.OptiFineUtils
 import com.ashmeet.hyperlauncher.screens.modloader.ModloaderVersionGroup
 import com.ashmeet.hyperlauncher.screens.modloader.ModloaderVersionItem
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperbackend.instances.Instances
-import com.ashmeet.hyperbackend.modloaders.ModloaderListenerProxy
-import com.ashmeet.hyperbackend.modloaders.OptiFineDownloadTask
-import com.ashmeet.hyperbackend.modloaders.OptiFineUtils
 import java.io.File
 import java.io.IOException
 

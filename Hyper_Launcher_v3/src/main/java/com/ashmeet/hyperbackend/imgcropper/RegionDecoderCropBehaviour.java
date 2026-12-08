@@ -11,7 +11,7 @@ import android.os.Handler;
 import android.os.Looper;
 
 import com.ashmeet.hyperlauncher.activity.HyperApplication;
-import com.ashmeet.hyperbackend.modloaders.modpacks.SelfReferencingFuture;
+import com.ashmeet.hyperlauncher.modloaders.modpacks.SelfReferencingFuture;
 import com.ashmeet.hyperlauncher.utils.MatrixUtils;
 
 import java.util.concurrent.Future;

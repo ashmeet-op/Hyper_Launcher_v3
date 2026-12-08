@@ -31,43 +31,43 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.edit
 import androidx.fragment.app.Fragment
+import com.ashmeet.hyperbackend.instances.Instance
+import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperbackend.instances.MMCInstanceImporter
+import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.components.dialog.DependencyDialog
 import com.ashmeet.hyperlauncher.components.dialog.MissingDependency
-import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
-import com.ashmeet.hyperlauncher.utils.ModMetadataReader
-import com.ashmeet.hyperlauncher.utils.translation.Translator
-import com.ashmeet.hyperlauncher.utils.translation.translatedText
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.CommonApi
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.CurseForgeService
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.CurseforgeApi
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.HorizonService
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.ModpackApi
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.ModrinthApi
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.ModrinthService
+import com.ashmeet.hyperlauncher.modloaders.modpacks.models.ModItem
 import com.ashmeet.hyperlauncher.screens.installer.ContentInstallerScreen
+import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
+import com.ashmeet.hyperlauncher.theme.PojavTheme
+import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
+import com.ashmeet.hyperlauncher.utils.DownloadUtils
+import com.ashmeet.hyperlauncher.utils.HyperUtils
+import com.ashmeet.hyperlauncher.utils.ModMetadataReader
+import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
 import com.ashmeet.hyperlauncher.utils.installer.ContentInstallerType
 import com.ashmeet.hyperlauncher.utils.installer.ContentSource
 import com.ashmeet.hyperlauncher.utils.installer.ModrinthProject
 import com.ashmeet.hyperlauncher.utils.installer.ModrinthVersion
-import com.ashmeet.hyperlauncher.utils.installer.isMcVersionCompatible
-import com.ashmeet.hyperlauncher.utils.installer.isLoaderCompatible
 import com.ashmeet.hyperlauncher.utils.installer.cleanMcVersion
-import com.ashmeet.hyperlauncher.theme.PojavTheme
+import com.ashmeet.hyperlauncher.utils.installer.isLoaderCompatible
+import com.ashmeet.hyperlauncher.utils.installer.isMcVersionCompatible
+import com.ashmeet.hyperlauncher.utils.translation.Translator
+import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.activity.HyperApplication
-import com.ashmeet.hyperlauncher.utils.HyperUtils
-import com.ashmeet.hyperbackend.instances.Instance
-import com.ashmeet.hyperbackend.instances.Instances
-import com.ashmeet.hyperbackend.instances.MMCInstanceImporter
-import com.ashmeet.hyperbackend.modloaders.modpacks.api.CommonApi
-import com.ashmeet.hyperbackend.modloaders.modpacks.api.CurseForgeService
-import com.ashmeet.hyperbackend.modloaders.modpacks.api.CurseforgeApi
-import com.ashmeet.hyperbackend.modloaders.modpacks.api.HorizonService
-import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModpackApi
-import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModrinthApi
-import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModrinthService
-import com.ashmeet.hyperbackend.modloaders.modpacks.models.ModItem
-import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
-import com.ashmeet.hyperlauncher.utils.DownloadUtils
-import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
 import java.io.File
 import java.io.IOException
 import java.util.zip.ZipEntry
@@ -216,8 +216,7 @@ class ContentInstallerFragment : Fragment() {
                             ContentSource.HORIZON -> HorizonService.search(
                                 searchQuery,
                                 selectedType,
-                                cleanMcVersion(selectedVersion ?: instanceVersion),
-                                selectedLoader ?: instanceLoader
+                                cleanMcVersion(selectedVersion ?: instanceVersion)
                             )
                         }
                         projects = results
@@ -331,14 +330,14 @@ class ContentInstallerFragment : Fragment() {
                                         val modItem = ModItem(
                                             if (selectedSource == ContentSource.MODRINTH) CommonApi.PACK_MODRINTH.toInt() else CommonApi.PACK_CURSEFORGE.toInt(),
                                             true,
-                                            viewingProject?.id,
-                                            viewingProject?.title,
+                                            viewingProject?.id.orEmpty(),
+                                            viewingProject?.title.orEmpty(),
                                             viewingProject?.description,
                                             viewingProject?.iconUrl
                                         )
                                         val modDetail = modpackApi.getModDetails(modItem)
                                         val selectedVersionIndex =
-                                            modDetail.versionUrls.indexOfFirst {
+                                            modDetail?.versionUrls!!.indexOfFirst {
                                                 it == version.downloadUrl || it.contains(version.id)
                                             }
 

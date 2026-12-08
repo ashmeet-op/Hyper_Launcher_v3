@@ -79,7 +79,7 @@ import coil.request.ImageRequest
 import com.ashmeet.hyperbackend.instances.DisplayInstance
 import com.ashmeet.hyperbackend.instances.Instance
 import com.ashmeet.hyperbackend.instances.InstanceIconProvider
-import com.ashmeet.hyperbackend.modloaders.modpacks.api.ModrinthService
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.ModrinthService
 import com.ashmeet.hyperlauncher.components.HyperDropdownMenu
 import com.ashmeet.hyperlauncher.components.switch.DefaultSwitch
 import com.ashmeet.hyperlauncher.theme.PojavTheme

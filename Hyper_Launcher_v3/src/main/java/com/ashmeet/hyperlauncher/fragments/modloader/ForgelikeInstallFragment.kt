@@ -5,12 +5,12 @@ import com.ashmeet.hyperlauncher.screens.modloader.ModloaderVersionGroup
 import com.ashmeet.hyperlauncher.screens.modloader.ModloaderVersionItem
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
 import com.ashmeet.hyperbackend.instances.Instances
-import com.ashmeet.hyperbackend.modloaders.ForgelikeUtils
-import com.ashmeet.hyperbackend.modloaders.ModloaderListenerProxy
+import com.ashmeet.hyperlauncher.modloaders.forge.ForgeUtils
+import com.ashmeet.hyperlauncher.modloaders.common.ModloaderListenerProxy
 import java.io.File
 import java.io.IOException
 
-abstract class ForgelikeInstallFragment(private val mUtils: ForgelikeUtils, mFragmentTag: String) :
+abstract class ForgelikeInstallFragment(private val mUtils: ForgeUtils, mFragmentTag: String) :
     ModVersionListFragment<List<String>>(mFragmentTag) {
 
     @Throws(IOException::class)
@@ -24,7 +24,7 @@ abstract class ForgelikeInstallFragment(private val mUtils: ForgelikeUtils, mFra
 
         for (version in data) {
             if (mUtils.shouldSkipVersion(version)) continue
-            val gameVersion = mUtils.processVersionString(version)
+            val gameVersion = mUtils.processVersionString(version) ?: continue
             val gameVersionIndex = gameVersions.indexOf(gameVersion)
             val versionList: MutableList<String>
             if (gameVersionIndex != -1) {

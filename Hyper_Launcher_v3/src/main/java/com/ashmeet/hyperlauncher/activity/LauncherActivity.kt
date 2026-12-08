@@ -22,7 +22,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.ashmeet.hyperbackend.instances.InstanceInstaller
 import com.ashmeet.hyperbackend.instances.Instances
-import com.ashmeet.hyperbackend.modloaders.modpacks.imagecache.IconCacheJanitor
+import com.ashmeet.hyperlauncher.modloaders.modpacks.cache.IconCacheJanitor
 import com.ashmeet.hyperbackend.tasks.AsyncVersionList
 import com.ashmeet.hyperbackend.tasks.HyperDownloader
 import com.ashmeet.hyperbackend.tasks.HyperExtras

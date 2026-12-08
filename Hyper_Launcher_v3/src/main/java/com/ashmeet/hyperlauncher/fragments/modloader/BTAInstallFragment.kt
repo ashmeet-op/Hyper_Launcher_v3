@@ -1,12 +1,12 @@
 package com.ashmeet.hyperlauncher.fragments.modloader
 
 import android.content.Context
+import com.ashmeet.hyperlauncher.modloaders.bta.BTADownloadTask
+import com.ashmeet.hyperlauncher.modloaders.bta.BTAUtils
+import com.ashmeet.hyperlauncher.modloaders.common.ModloaderListenerProxy
 import com.ashmeet.hyperlauncher.screens.modloader.ModloaderVersionGroup
 import com.ashmeet.hyperlauncher.screens.modloader.ModloaderVersionItem
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperbackend.modloaders.BTADownloadTask
-import com.ashmeet.hyperbackend.modloaders.BTAUtils
-import com.ashmeet.hyperbackend.modloaders.ModloaderListenerProxy
 import java.io.File
 import java.io.IOException
 

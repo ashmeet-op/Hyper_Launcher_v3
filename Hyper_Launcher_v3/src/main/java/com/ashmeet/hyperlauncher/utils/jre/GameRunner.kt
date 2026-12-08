@@ -14,7 +14,7 @@ import com.ashmeet.hyperbackend.game.renderer.def.Renderers
 import com.ashmeet.hyperbackend.game.renderer.impl.GLESRenderSpec
 import com.ashmeet.hyperbackend.instances.Instance
 import com.ashmeet.hyperlauncher.context.LifecycleAwareAlertDialog
-import com.ashmeet.hyperbackend.modloaders.Lwjgl3ifyUtils
+import com.ashmeet.hyperlauncher.modloaders.lwjgl3ify.Lwjgl3ifyUtils
 import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.accounts.Account
 import com.ashmeet.hyperlauncher.authenticator.impl.MicrosoftBackgroundLogin

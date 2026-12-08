@@ -265,7 +265,7 @@ object DownloadUtils {
         }
     }
 
-    interface ParseCallback<T> {
+    fun interface ParseCallback<T> {
         @Throws(ParseException::class)
         fun process(input: String): T
     }

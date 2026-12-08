@@ -15,8 +15,8 @@ import com.ashmeet.hyperlauncher.theme.PojavTheme
 import net.ashmeet.hyperlauncher.R
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.extra.ExtraCore
-import com.ashmeet.hyperbackend.modloaders.ModloaderDownloadListener
-import com.ashmeet.hyperbackend.modloaders.ModloaderListenerProxy
+import com.ashmeet.hyperlauncher.modloaders.common.ModloaderDownloadListener
+import com.ashmeet.hyperlauncher.modloaders.common.ModloaderListenerProxy
 import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
 
 import java.io.File
