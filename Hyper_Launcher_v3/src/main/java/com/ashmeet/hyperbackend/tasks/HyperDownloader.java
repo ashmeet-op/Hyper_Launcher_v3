@@ -117,7 +117,7 @@ public class HyperDownloader extends Downloader {
         for(DependentLibrary dependentLibrary : mAllLibraries.values()) {
 
             if(dependentLibrary.name.startsWith("net.java.dev.jna:jna:") && !dependentLibrary.replaced) {
-                scheduleAarDownload(dependentLibrary);
+                scheduleAarDownload(toVanillaName(dependentLibrary.name));
             }
 
             if(dependentLibrary.downloads != null) processLibraryWithDownloads(dependentLibrary);
@@ -263,18 +263,37 @@ public class HyperDownloader extends Downloader {
     }
 
 
-    private void scheduleAarDownload(DependentLibrary dependentLibrary) throws IOException {
-        String path = MavenNameUtils.mavenNameToAarPath(dependentLibrary.name);
+    private void scheduleAarDownload(String name) throws IOException {
+        String path = MavenNameUtils.mavenNameToAarPath(name);
         String downloadUrl = HyperUtils.MAVEN_CENTRAL + path;
         File targetPath = new File(HyperUtils.DIR_HOME_LIBRARY, path);
         mDeclaredNatives.add(new NativeLibraryExtractable(targetPath, null));
         scheduleDownload(targetPath, DownloadMirror.DOWNLOAD_CLASS_LIBRARIES, downloadUrl, null, -1);
     }
 
+    private static String toVanillaName(String name) {
+        int suffixIndex = name.indexOf("-mojang");
+        if (suffixIndex == -1) return name;
+        String[] parts = name.split(":");
+        if (parts.length >= 3) {
+            int suffix = parts[2].indexOf("-mojang");
+            if (suffix != -1) {
+                parts[2] = parts[2].substring(0, suffix);
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < parts.length; i++) {
+                    if (i > 0) sb.append(':');
+                    sb.append(parts[i]);
+                }
+                return sb.toString();
+            }
+        }
+        return name;
+    }
+
     private void submitBareLibrary(String path, String baseUrl) throws IOException {
         File artifactPath = new File(HyperUtils.DIR_HOME_LIBRARY, path);
         if(!mClassPath.add(artifactPath)) {
-            Log.w("MoJsonDownloader", "Repeated classpath entry "+ path +" skipped");
+            Log.w("Downloader", "Repeated classpath entry "+ path +" skipped");
             return;
         }
         scheduleDownload(artifactPath,
@@ -306,7 +325,7 @@ public class HyperDownloader extends Downloader {
         if(libraryClassifier == null) {
             boolean canIgnore = canIgnoreNatives(library.name);
             if(!canIgnore) throw new IOException("library "+library.name +" does not include native "+mNativeName);
-            Log.i("MoJsonDownloader", "Library "+library.name + " doesn't have an "+mNativeName+" natives-classifier (skipped)");
+            Log.i("Downloader", "Library "+library.name + " doesn't have an "+mNativeName+" natives-classifier (skipped)");
             return;
         }
 
