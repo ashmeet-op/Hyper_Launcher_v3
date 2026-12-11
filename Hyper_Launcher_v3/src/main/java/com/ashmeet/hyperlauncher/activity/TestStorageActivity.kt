@@ -20,6 +20,7 @@ import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import net.ashmeet.hyperlauncher.R
 
+@Suppress("PrivatePropertyName")
 class TestStorageActivity : BaseActivity() {
     private val REQUEST_STORAGE_REQUEST_CODE = 1
     private var mPermsRequired = false
