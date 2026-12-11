@@ -75,7 +75,7 @@ public class InstanceIconProvider {
         BitmapFactory.decodeFile(iconLocation.getAbsolutePath(), opts);
         if (opts.outWidth <= 0 || opts.outHeight <= 0) return null;
 
-        opts.inSampleSize = calculateInSampleSize(opts, 128, 128);
+        opts.inSampleSize = calculateInSampleSize(opts);
         opts.inJustDecodeBounds = false;
         opts.inPreferredConfig = Bitmap.Config.RGB_565;
 
@@ -91,15 +91,15 @@ public class InstanceIconProvider {
         return iconDrawable;
     }
 
-    private static int calculateInSampleSize(BitmapFactory.Options options, int reqWidth, int reqHeight) {
+    private static int calculateInSampleSize(BitmapFactory.Options options) {
         final int height = options.outHeight;
         final int width = options.outWidth;
         int inSampleSize = 1;
 
-        if (height > reqHeight || width > reqWidth) {
+        if (height > 128 || width > 128) {
             final int halfHeight = height / 2;
             final int halfWidth = width / 2;
-            while ((halfHeight / inSampleSize) >= reqHeight || (halfWidth / inSampleSize) >= reqWidth) {
+            while ((halfHeight / inSampleSize) >= 128 || (halfWidth / inSampleSize) >= 128) {
                 inSampleSize *= 2;
             }
         }

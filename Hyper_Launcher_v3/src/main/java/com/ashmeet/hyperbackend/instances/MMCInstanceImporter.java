@@ -69,10 +69,13 @@ public class MMCInstanceImporter {
                         if ("net.minecraft".equals(comp.uid)) {
                             mcVersion = comp.version;
                         } else if ("net.fabricmc.fabric-loader".equals(comp.uid)) {
+                            assert mcVersion != null;
                             loaderInstaller = new FabricLoaderInstaller(FabricUtils.FABRIC_UTILS, mcVersion, comp.version);
                         } else if ("net.minecraftforge".equals(comp.uid)) {
+                            assert mcVersion != null;
                             loaderInstaller = new ForgeLoaderInstaller(ForgeUtils.FORGE_UTILS, mcVersion, comp.version);
                         } else if ("org.quiltmc.quilt-loader".equals(comp.uid)) {
+                            assert mcVersion != null;
                             loaderInstaller = new FabricLoaderInstaller(FabricUtils.QUILT_UTILS, mcVersion, comp.version);
                         }
                     }

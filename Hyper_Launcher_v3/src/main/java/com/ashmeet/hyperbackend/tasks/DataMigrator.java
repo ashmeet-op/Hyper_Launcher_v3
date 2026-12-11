@@ -19,6 +19,7 @@ import com.ashmeet.hyperlauncher.utils.HyperUtils;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Objects;
 
 
 public class DataMigrator {
@@ -44,14 +45,13 @@ public class DataMigrator {
     }
 
     private Uri getFilesUri(Uri uri){
-
-
         String[] projection = {DocumentsContract.Document.COLUMN_DOCUMENT_ID};
         String[] to = {"files"};
-        Cursor cursor = activity.getContentResolver().query(uri, projection, null, to, null);
-        if (cursor == null) throw new IllegalArgumentException();
-        cursor.moveToFirst();
-        return DocumentsContract.buildChildDocumentsUriUsingTree(uri, cursor.getString(0));
+        try (Cursor cursor = activity.getContentResolver().query(uri, projection, null, to, null)) {
+            if (cursor == null) throw new IllegalArgumentException();
+            cursor.moveToFirst();
+            return DocumentsContract.buildChildDocumentsUriUsingTree(uri, cursor.getString(0));
+        }
     }
 
     private void executeMigrate(){
@@ -135,15 +135,12 @@ public class DataMigrator {
         sExecutorService.submit(this::executeMigrate);
     }
 
-
-
-
-
-
-
-
-
-
+    private String sanitizeFilename(String displayName) {
+        if (displayName == null) return "unknown";
+        String[] segments = displayName.split("/");
+        String fileName = segments[segments.length - 1];
+        return fileName.replace("..", "_").replace("/", "_");
+    }
 
     private void copyFileTree(Activity activity, Uri source, File dest, double progressPortion) throws IOException {
         ContentResolver cr = activity.getContentResolver();
@@ -153,7 +150,8 @@ public class DataMigrator {
             double step = progressPortion / (double) count;
             cursor.moveToPosition(-1);
             while (cursor.moveToNext()) {
-                String file = cursor.getString(cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME));
+                String rawFile = cursor.getString(cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME));
+                String file = sanitizeFilename(rawFile);
                 String type = cursor.getString(cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE));
                 String id = cursor.getString(cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID));
                 long size = cursor.getLong(cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_SIZE));
@@ -163,7 +161,9 @@ public class DataMigrator {
 
                     if(destDir.exists() && dest.getName().equals("instances"))
                         continue;
-                    if (!destDir.exists()) destDir.mkdirs();
+                    if (!destDir.exists() && !destDir.mkdirs()) {
+                        throw new IOException("Failed to create directory: " + destDir);
+                    }
                     copyFileTree(activity, child, destDir, step);
                 }
 
@@ -178,7 +178,7 @@ public class DataMigrator {
 
 
                     if(destFile.length() == size) continue;
-                    HyperUtils.write(cr.openInputStream(child), destFile);
+                    HyperUtils.write(Objects.requireNonNull(cr.openInputStream(child)), destFile);
                 }
                 updateProgress(step, file);
             }

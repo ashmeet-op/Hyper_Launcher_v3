@@ -85,7 +85,6 @@ import com.ashmeet.hyperlauncher.context.ContextExecutor
 import com.ashmeet.hyperlauncher.fragments.dialog.EditControlSideDialog
 import com.ashmeet.hyperlauncher.fragments.dialog.QuickSettingSideDialog
 import com.ashmeet.hyperlauncher.fragments.dialog.SideDialogView
-import com.ashmeet.hyperlauncher.utils.recorder.SurfaceRecorderHook
 import com.ashmeet.hyperlauncher.screens.game.LoggerView
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_ENABLE_GYRO
@@ -94,6 +93,7 @@ import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.KeycodeUtils
 import com.ashmeet.hyperlauncher.utils.SideDialogUtils
 import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
+import com.ashmeet.hyperlauncher.utils.recorder.SurfaceRecorderHook
 import net.ashmeet.hyperlauncher.R
 
 @Keep
@@ -498,6 +498,17 @@ open class HorizonActivity : NativeActivity(),
         gameDirFile.mkdirs()
         val absGameDir = gameDirFile.absoluteFile.absolutePath
 
+        try {
+            val optionsFile = java.io.File(gameDirFile, "options.txt")
+            if (optionsFile.exists()) {
+                com.ashmeet.hyperlauncher.utils.MCOptionUtils.load(absGameDir)
+                com.ashmeet.hyperlauncher.utils.MCOptionUtils.set("pauseOnLostFocus", "false")
+                com.ashmeet.hyperlauncher.utils.MCOptionUtils.save()
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to update pauseOnLostFocus in options.txt", e)
+        }
+
         val hostControls = intent?.getBooleanExtra(EXTRA_HOST_CONTROLS, true) ?: true
         val sessionFile = extra(intent, EXTRA_SESSION_FILE)
         val quickPlayWorld = extra(intent, EXTRA_QUICK_PLAY_WORLD)
@@ -522,6 +533,18 @@ open class HorizonActivity : NativeActivity(),
         val accountUuid = extra(intent, EXTRA_ACCOUNT_UUID) ?: "00000000-0000-0000-0000-000000000000"
         val accountToken = extra(intent, EXTRA_ACCOUNT_TOKEN) ?: "0"
         val accountType = extra(intent, EXTRA_ACCOUNT_TYPE) ?: "local"
+
+        java.io.File(homeFile, accountUuid).mkdirs()
+        java.io.File(homeFile, accountName).mkdirs()
+        java.io.File(homeFile, "accounts").mkdirs()
+        java.io.File(homeFile, "accounts/$accountUuid").mkdirs()
+        java.io.File(homeFile, ".minecraft").mkdirs()
+        java.io.File(homeFile, "config").mkdirs()
+
+        java.io.File(gameDirFile, "assets").mkdirs()
+        java.io.File(gameDirFile, "resourcepacks").mkdirs()
+        java.io.File(gameDirFile, "mods").mkdirs()
+        java.io.File(gameDirFile, "saves").mkdirs()
 
         setEnv(ENV_ACCOUNT_NAME, accountName)
         setEnv("HORIZON_PLAYER_NAME", accountName)
@@ -865,14 +888,7 @@ open class HorizonActivity : NativeActivity(),
         }
     }
 
-    private fun ensureUngrabbed() {
-        if (Platform.isGrabbing()) {
-            CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_ESCAPE)
-        }
-    }
-
     private fun openCustomControls() {
-        ensureUngrabbed()
         isInEditor = true
         mainComposeView?.let { view ->
             LauncherComposeHelper.setBaseMainContent(
@@ -892,19 +908,16 @@ open class HorizonActivity : NativeActivity(),
     }
 
     private fun openLogOutput() {
-        ensureUngrabbed()
         loggerView?.visibility = View.VISIBLE
         updateOverlayFocusableState()
     }
 
     private fun dialogSendCustomKey() {
-        ensureUngrabbed()
         SideDialogUtils.show(CustomKeySideDialog(), true)
         updateOverlayFocusableState()
     }
 
     private fun openQuickSettings() {
-        ensureUngrabbed()
         if (quickSettingSideDialog == null) {
             quickSettingSideDialog = object : QuickSettingSideDialog() {
                 override fun onResolutionChanged() {
@@ -945,7 +958,6 @@ open class HorizonActivity : NativeActivity(),
     }
 
     override fun onClickedMenu() {
-        ensureUngrabbed()
         drawerController?.open()
         updateOverlayFocusableState(true)
     }

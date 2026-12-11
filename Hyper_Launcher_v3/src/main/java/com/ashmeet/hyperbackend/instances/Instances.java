@@ -48,6 +48,7 @@ public class Instances {
     }
 
     private static File selectedInstanceLocation() {
+        assert LauncherPreferences.DEFAULT_PREF != null;
         String directoryName = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_INSTANCE, "");
         File instanceRoot = new File(sInstancePath, directoryName);
         if(!metadataLocation(instanceRoot).exists()) return null;

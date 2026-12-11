@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.res.AssetManager;
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
+
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout;
 
 import net.ashmeet.hyperlauncher.R;
@@ -150,7 +152,7 @@ public class InstanceInstaller implements ContextExecutorTask {
     }
 
     @Override
-    public void executeWithActivity(Activity activity) {
+    public void executeWithActivity(@NonNull Activity activity) {
         try {
             ProfileWatcher.installDefaultProfiles(activity.getAssets());
             writeLastInstaller();
@@ -168,7 +170,7 @@ public class InstanceInstaller implements ContextExecutorTask {
     }
 
     @Override
-    public void executeWithApplication(Context context) {
+    public void executeWithApplication(@NonNull Context context) {
         HyperUtils.runOnUiThread(() -> NotificationUtils.sendBasicNotification(context,
                 R.string.modpack_install_notification_title,
                 R.string.modpack_install_notification_success,
