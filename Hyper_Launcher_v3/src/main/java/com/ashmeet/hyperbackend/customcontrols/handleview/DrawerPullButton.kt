@@ -172,12 +172,10 @@ open class DrawerPullButton @JvmOverloads constructor(
         memoryJob = CoroutineScope(Dispatchers.Main).launch {
             while (isActive && showMemory) {
                 val (alloc, free, used) = withContext(Dispatchers.IO) {
-                    val prefAlloc = LauncherPreferences.PREF_RAM_ALLOCATION
                     val totalDevice = HyperUtils.getTotalDeviceMemory(context)
-                    val allocated = if (prefAlloc > 0) prefAlloc else totalDevice
                     val freeMem = HyperUtils.getFreeDeviceMemory(context)
-                    val usedMem = (allocated - freeMem).coerceAtLeast(0)
-                    Triple(allocated, freeMem, usedMem)
+                    val usedMem = (totalDevice - freeMem).coerceAtLeast(0)
+                    Triple(totalDevice, freeMem, usedMem)
                 }
                 allocatedMemoryMb = alloc
                 freeMemoryMb = free
