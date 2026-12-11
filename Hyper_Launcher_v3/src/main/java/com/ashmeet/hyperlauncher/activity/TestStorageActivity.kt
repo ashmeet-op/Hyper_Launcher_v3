@@ -13,12 +13,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.ashmeet.hyperbackend.tasks.AsyncAssetManager
 import com.ashmeet.hyperlauncher.components.dialog.SimpleAlertDialog
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperbackend.tasks.AsyncAssetManager
 
 class TestStorageActivity : BaseActivity() {
     private val REQUEST_STORAGE_REQUEST_CODE = 1
@@ -30,7 +30,7 @@ class TestStorageActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         mPermsDialogShown = false
-        if (Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT < 29 && !isStorageAllowed(this)) {
+        if (Build.VERSION.SDK_INT in 23..<29 && !isStorageAllowed(this)) {
             mPermsRequired = true
             setContentView(ComposeView(this).apply {
                 setContent {

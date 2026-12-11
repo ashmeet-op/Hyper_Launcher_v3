@@ -47,11 +47,29 @@ object HorizonUtils {
         return false
     }
 
+    private fun getHorizonHomeDir(): String {
+        return File(Instances.SHARED_DATA_DIRECTORY, ".local/horizon-client/26.3").absolutePath
+    }
+
     @JvmStatic
     @JvmOverloads
     fun launchHorizon(context: Context, configureIntent: ((Intent) -> Unit)? = null) {
-        val homeDir = File(Instances.SHARED_DATA_DIRECTORY, ".local/horizon-client/26.3").absolutePath
+        val homeDir = getHorizonHomeDir()
         val cacheDir = context.cacheDir.absolutePath
+        val homeFile = File(homeDir)
+        if (!homeFile.isDirectory) {
+            homeFile.mkdirs()
+        }
+
+        val engineDataZip = File(homeFile, "engine-data.zip")
+        if (!engineDataZip.exists()) {
+            try {
+                Log.i(TAG, "engine-data.zip missing from $homeDir, copying from assets...")
+                copyEngineData(context, homeFile)
+            } catch (e: Throwable) {
+                Log.e(TAG, "Failed to copy engine data zip from assets", e)
+            }
+        }
 
         if (HorizonInstaller.isReady(homeDir)) {
             Log.i(TAG, "Horizon engine is ready; launching activity instantly...")
@@ -196,7 +214,7 @@ object HorizonUtils {
         try {
             val intent = Intent(context, HorizonActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                putExtra(HorizonActivity.EXTRA_ENGINE_HOME, Instances.SHARED_DATA_DIRECTORY.absolutePath)
+                putExtra(HorizonActivity.EXTRA_ENGINE_HOME, getHorizonHomeDir())
                 try {
                     val account = Accounts.getCurrent()
                     if (account != null) {
