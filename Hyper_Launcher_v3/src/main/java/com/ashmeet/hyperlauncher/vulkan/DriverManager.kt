@@ -64,10 +64,6 @@ object DriverManager {
         return LauncherPreferences.PREF_VULKAN_DRIVER
     }
 
-    /**
-     * Gets an absolute path to the Vulkan library of the preferred driver
-     * @return A path
-     */
     @JvmStatic
     @Suppress("unused")
     fun getPreferredDriverLibraryPath(): String? {
@@ -77,21 +73,15 @@ object DriverManager {
         val mainLib = driver.mainLibrary ?: return DEFAULT_DRIVER.mainLibrary
         val path = File(packagesPath, "$hash/$mainLib")
         if (path.exists()) return path.absolutePath
-
-        // Invalid driver
         Log.e(TAG, "Unable to resolve Vulkan library: path " + path.absolutePath + " is not a file or does not exist")
         return DEFAULT_DRIVER.mainLibrary
     }
 
-    /**
-     * Gets an absolute path to the root directory of the preferred driver
-     * @return A path
-     */
     @JvmStatic
     @Suppress("unused")
     fun getPreferredDriverRootPath(): String? {
         val driver = getPreferredDriver()
-        if (driver is BuiltinDriver) return null // Already in the library path
+        if (driver is BuiltinDriver) return null
         val hash = driver.hash ?: return null
         val path = File(packagesPath, hash)
         return if (path.exists()) {
@@ -99,10 +89,6 @@ object DriverManager {
         } else null
     }
 
-    /**
-     * Sets the preferred driver
-     * @param driver A driver to set
-     */
     @JvmStatic
     fun setPreferredDriver(driver: Driver?) {
         val targetDriver = if (driver == null || driver is BuiltinDriver) DEFAULT_DRIVER else driver
@@ -128,10 +114,6 @@ object DriverManager {
         }
     }
 
-    /**
-     * Gets a list of hashes of the drivers that are installed in the driver path
-     * @return A list of hashes
-     */
     @JvmStatic
     @Suppress("unused")
     fun getDriverPaths(): List<String> {
@@ -147,10 +129,6 @@ object DriverManager {
         return packages
     }
 
-    /**
-     * Gets a list of the installed drivers + the default (built-in) driver
-     * @return A list of drivers
-     */
     @JvmStatic
     fun getDrivers(): List<Driver> {
         val drivers = ArrayList<Driver>()
@@ -169,21 +147,11 @@ object DriverManager {
         return drivers
     }
 
-    /**
-     * Checks if the driver installed
-     * @param hash A hash of the driver
-     * @return True if the driver is installed
-     */
     @JvmStatic
     fun driverExists(hash: String): Boolean {
         return packagesPath.exists() && File(packagesPath, "$hash/$METADATA_FILENAME").exists()
     }
 
-    /**
-     * Loads a driver from the installed path
-     * @param hash A driver hash
-     * @return Driver if the load succeeded, null otherwise
-     */
     @JvmStatic
     fun loadDriver(hash: String): AdrenoDriver? {
         val metadata = File(packagesPath, "$hash/$METADATA_FILENAME")
@@ -205,11 +173,6 @@ object DriverManager {
         }
     }
 
-    /**
-     * Checks if the driver package is valid by path. The only things checked are zip file consistency and metadata file presence.
-     * @param path A path to a driver package
-     * @return true if the provided zip file is a valid package
-     */
     @JvmStatic
     @Suppress("unused")
     fun validateDriver(path: File): Boolean {
@@ -223,11 +186,6 @@ object DriverManager {
         }
     }
 
-    /**
-     * Checks if the driver package is valid in the provided input stream. The only things checked are zip file consistency and metadata file presence.
-     * @param stream An input stream containing a zip data
-     * @return driver hash if valid or null if invalid
-     */
     @JvmStatic
     fun validateDriver(stream: InputStream): String? {
         try {
@@ -247,12 +205,6 @@ object DriverManager {
         }
     }
 
-    /**
-     * Install a driver from the provided path
-     * @param path A path to a driver package
-     * @param overwrite Whether the driver should be overwritten if it has the same hash. Will return null if the driver exists and overwrite is not requested
-     * @return A driver if the install succeeded, null otherwise
-     */
     @JvmStatic
     @Suppress("unused")
     fun installDriver(path: File, overwrite: Boolean): AdrenoDriver? {
@@ -300,11 +252,6 @@ object DriverManager {
         }
     }
 
-    /**
-     * Removes a driver by its name (hash)
-     * @param name A driver hash
-     * @return true if the remove succeeded, false otherwise
-     */
     @JvmStatic
     fun removeDriver(name: String): Boolean {
         if (!packagesPath.exists())
