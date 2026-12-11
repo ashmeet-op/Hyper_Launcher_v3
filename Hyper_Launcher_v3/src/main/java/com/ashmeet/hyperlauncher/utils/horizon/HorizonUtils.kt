@@ -47,16 +47,12 @@ object HorizonUtils {
         return false
     }
 
-    private fun getHorizonHomeDir(): String {
-        return File(Instances.SHARED_DATA_DIRECTORY, ".local/horizon-client/26.3").absolutePath
-    }
-
     @JvmStatic
     @JvmOverloads
     fun launchHorizon(context: Context, configureIntent: ((Intent) -> Unit)? = null) {
-        val homeDir = getHorizonHomeDir()
+        val homeDir = Instances.SHARED_DATA_DIRECTORY.absolutePath
         val cacheDir = context.cacheDir.absolutePath
-        val homeFile = File(homeDir)
+        val homeFile = Instances.SHARED_DATA_DIRECTORY
         if (!homeFile.isDirectory) {
             homeFile.mkdirs()
         }
@@ -214,7 +210,7 @@ object HorizonUtils {
         try {
             val intent = Intent(context, HorizonActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                putExtra(HorizonActivity.EXTRA_ENGINE_HOME, getHorizonHomeDir())
+                putExtra(HorizonActivity.EXTRA_ENGINE_HOME, Instances.SHARED_DATA_DIRECTORY.absolutePath)
                 try {
                     val account = Accounts.getCurrent()
                     if (account != null) {
