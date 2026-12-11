@@ -1,6 +1,5 @@
-package com.ashmeet.hyperbackend.vulkan.ui
+package com.ashmeet.hyperlauncher.components.dialog
 
-import android.annotation.SuppressLint
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -41,13 +40,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ashmeet.hyperlauncher.components.HyperAlertDialog
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
+import com.ashmeet.hyperlauncher.vulkan.DriverInstaller
+import com.ashmeet.hyperlauncher.vulkan.DriverManager
+import com.ashmeet.hyperlauncher.vulkan.driver.BuiltinDriver
+import com.ashmeet.hyperlauncher.vulkan.driver.DisplayDriver
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperbackend.vulkan.DriverInstaller
-import com.ashmeet.hyperbackend.vulkan.DriverManager
-import com.ashmeet.hyperbackend.vulkan.driver.BuiltinDriver
-import com.ashmeet.hyperbackend.vulkan.driver.DisplayDriver
 
-@SuppressLint("MutableCollectionMutableState")
 @Composable
 fun VulkanDriverDialog(
     onDismiss: () -> Unit,
@@ -164,10 +162,11 @@ fun VulkanDriverDialog(
                                     }
                                 }
 
-                                if (!isBuiltin && driver.hash != null) {
+                                val hash = driver.hash
+                                if (!isBuiltin && hash != null) {
                                     IconButton(
                                         onClick = {
-                                            DriverManager.removeDriver(driver.hash)
+                                            DriverManager.removeDriver(hash)
                                             refreshDrivers()
                                         }
                                     ) {

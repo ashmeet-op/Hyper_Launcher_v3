@@ -2,13 +2,13 @@ package com.ashmeet.hyperlauncher.screens.settings
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material.icons.Icons
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Architecture
 import androidx.compose.material.icons.filled.AspectRatio
@@ -33,6 +33,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.core.net.toUri
+import com.ashmeet.hyperbackend.game.renderer.RendererCache
+import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.components.dialog.VulkanDriverDialog
 import com.ashmeet.hyperlauncher.plugin.renderer.RendererPluginManager
 import com.ashmeet.hyperlauncher.plugin.renderer_v2.RendererV2PluginManager
 import com.ashmeet.hyperlauncher.screens.settings.layouts.CardPosition
@@ -44,14 +47,11 @@ import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsActionItem
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsSwitchItem
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SingleChoiceDialog
 import com.ashmeet.hyperlauncher.utils.HyperUtils
-import com.ashmeet.hyperlauncher.utils.translation.translatedText
-import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperbackend.game.renderer.RendererCache
-import com.ashmeet.hyperbackend.instances.Instances
 import com.ashmeet.hyperlauncher.utils.MCOptionUtils
-import com.ashmeet.hyperbackend.vulkan.DriverInstaller
-import com.ashmeet.hyperbackend.vulkan.DriverManager
-import com.ashmeet.hyperbackend.vulkan.ui.VulkanDriverDialog
+import com.ashmeet.hyperlauncher.utils.translation.translatedText
+import com.ashmeet.hyperlauncher.vulkan.DriverInstaller
+import com.ashmeet.hyperlauncher.vulkan.DriverManager
+import net.ashmeet.hyperlauncher.R
 
 @SuppressLint("LocalContextResourcesRead")
 @Composable
@@ -109,7 +109,7 @@ fun VideoSettingsScreen(
         }
 
         val currentPreferredDriver = remember(driver) { DriverManager.getPreferredDriver() }
-        val driverDisplayName = currentPreferredDriver?.name ?: "Built-in"
+        val driverDisplayName = currentPreferredDriver.name ?: "Built-in"
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SettingsCard(position = CardPosition.TOP, useSurface = true) {
@@ -154,17 +154,19 @@ fun VideoSettingsScreen(
                 }
             }
 
-            SettingsCard(position = CardPosition.MIDDLE, useSurface = true) {
-                SettingsActionItem(
-                    title = translatedText("Vulkan Driver"),
-                    summary = driverDisplayName,
-                    icon = Icons.Default.Architecture,
-                    trailingIcon = Icons.Default.Add,
-                    onTrailingIconClick = {
-                        importLauncher.launch("application/zip")
-                    },
-                    onClick = { showDriverDialog = true }
-                )
+            if (DriverManager.isSupportedByDevice()) {
+                SettingsCard(position = CardPosition.MIDDLE, useSurface = true) {
+                    SettingsActionItem(
+                        title = translatedText("Vulkan Driver"),
+                        summary = driverDisplayName,
+                        icon = Icons.Default.Architecture,
+                        trailingIcon = Icons.Default.Add,
+                        onTrailingIconClick = {
+                            importLauncher.launch("application/zip")
+                        },
+                        onClick = { showDriverDialog = true }
+                    )
+                }
             }
 
             SettingsCard(position = CardPosition.MIDDLE, useSurface = true) {

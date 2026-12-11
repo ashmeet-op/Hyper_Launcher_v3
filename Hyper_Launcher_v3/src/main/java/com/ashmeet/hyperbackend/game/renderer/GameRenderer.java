@@ -12,7 +12,7 @@ import android.system.Os;
 import android.util.Log;
 
 import com.ashmeet.hyperbackend.Logger;
-import com.ashmeet.hyperbackend.vulkan.driver.Driver;
+import com.ashmeet.hyperlauncher.vulkan.driver.Driver;
 import com.ashmeet.hyperlauncher.plugin.natives.NativePlugin;
 import com.ashmeet.hyperlauncher.plugin.natives.NativePluginManager;
 import com.ashmeet.hyperlauncher.plugin.renderer.RendererPlugin;
@@ -26,7 +26,7 @@ import com.ashmeet.hyperlauncher.utils.HyperUtils;
 import com.ashmeet.hyperbackend.game.renderer.impl.FCLRenderSpec;
 import com.ashmeet.hyperbackend.game.renderer.impl.GLESRenderSpec;
 import com.ashmeet.hyperbackend.game.renderer.impl.MesaRenderSpec;
-import com.ashmeet.hyperbackend.vulkan.DriverManager;
+import com.ashmeet.hyperlauncher.vulkan.DriverManager;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;

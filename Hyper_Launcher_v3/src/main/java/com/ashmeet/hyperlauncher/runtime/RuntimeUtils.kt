@@ -2,11 +2,11 @@ package com.ashmeet.hyperlauncher.runtime
 
 import android.system.Os
 import android.util.Log
-import com.ashmeet.hyperlauncher.utils.MathUtils
-import com.ashmeet.hyperlauncher.utils.jre.JavaRunner
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.HyperUtils.NATIVE_LIB_DIR
+import com.ashmeet.hyperlauncher.utils.MathUtils
+import com.ashmeet.hyperlauncher.utils.jre.JavaRunner
 import net.ashmeet.hyperlauncher.R
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
@@ -21,8 +21,6 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.nio.charset.StandardCharsets
-import java.util.ArrayList
-import java.util.HashMap
 import java.util.Objects
 
 object RuntimeUtils {
@@ -65,7 +63,7 @@ object RuntimeUtils {
         val runtimes = getRuntimes()
         val nearestRankedRuntime = MathUtils.findNearestPositive(majorVersion, runtimes) { runtime -> runtime.javaVersion }
             ?: return null
-        val nearestRuntime = nearestRankedRuntime.value ?: return null
+        val nearestRuntime = nearestRankedRuntime.value
         return nearestRuntime.name
     }
 
