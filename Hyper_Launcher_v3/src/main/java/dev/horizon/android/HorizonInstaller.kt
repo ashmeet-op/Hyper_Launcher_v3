@@ -20,10 +20,6 @@ object HorizonInstaller {
         return nativeVerifyEngineData(home)
     }
 
-    fun copyEngineData(home: String?, source: String?): Boolean {
-        return nativeCopyEngineData(home, source)
-    }
-
     fun install(home: String?, cache: String?, listener: Listener?): String? {
         return nativeInstall(home, cache, listener)
     }

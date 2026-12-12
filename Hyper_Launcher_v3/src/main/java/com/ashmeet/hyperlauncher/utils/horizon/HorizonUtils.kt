@@ -50,16 +50,32 @@ object HorizonUtils {
     @JvmOverloads
     fun launchHorizon(context: Context, configureIntent: ((Intent) -> Unit)? = null) {
         val homeDir = Instances.SHARED_DATA_DIRECTORY.absolutePath
-        val cacheDir = context.cacheDir.absolutePath
         val homeFile = Instances.SHARED_DATA_DIRECTORY
         if (!homeFile.isDirectory) {
             homeFile.mkdirs()
         }
 
-        if (HorizonInstaller.isReady(homeDir) && HorizonInstaller.verifyEngineData(homeDir)) {
+        val isVerified = HorizonInstaller.isReady(homeDir) &&
+                HorizonInstaller.verify(homeDir) &&
+                HorizonInstaller.verifyEngineData(homeDir)
+
+        if (isVerified) {
             Log.i(TAG, "Horizon engine & game data verified successfully on startup; launching activity instantly...")
             startHorizonActivity(context, configureIntent)
             return
+        }
+
+        runInstallerDialogAndInstall(context, configureIntent)
+    }
+
+    @JvmStatic
+    @JvmOverloads
+    fun runInstallerDialogAndInstall(context: Context, configureIntent: ((Intent) -> Unit)? = null) {
+        val homeDir = Instances.SHARED_DATA_DIRECTORY.absolutePath
+        val cacheDir = context.cacheDir.absolutePath
+        val homeFile = Instances.SHARED_DATA_DIRECTORY
+        if (!homeFile.isDirectory) {
+            homeFile.mkdirs()
         }
 
         var statusTextState by mutableStateOf("Initializing Horizon verification & repair...")
@@ -106,18 +122,24 @@ object HorizonUtils {
                     throw java.io.IOException("Cannot create $homeDirFile")
                 }
 
-                val zipFile = File(homeDir, "engine-data.zip")
-                if (!zipFile.exists()) {
+                val engineZip = File(homeDir, "engine-data.zip")
+                if (!engineZip.exists() || engineZip.length() == 0L) {
                     try {
+                        val partialFile = File(homeDir, "engine-data.zip.partial")
                         context.assets.open("engine-data.zip").use { input ->
-                            val tempFile = File(cacheDir, "engine-data.zip.tmp")
-                            tempFile.outputStream().use { output ->
+                            partialFile.outputStream().use { output ->
                                 input.copyTo(output)
                             }
-                            HorizonInstaller.copyEngineData(homeDir, tempFile.absolutePath)
-                            tempFile.delete()
                         }
-                    } catch (_: Throwable) {}
+                        if (partialFile.length() > 0L) {
+                            if (engineZip.exists()) engineZip.delete()
+                            partialFile.renameTo(engineZip)
+                        } else {
+                            partialFile.delete()
+                        }
+                    } catch (e: Throwable) {
+                        Log.w(TAG, "Note: engine-data.zip not in APK assets or embedded in native library", e)
+                    }
                 }
 
                 Log.i(TAG, "Horizon engine verification failed; installing/repairing engine resources...")
@@ -130,7 +152,7 @@ object HorizonUtils {
 
                         HyperUtils.runOnUiThread {
                             statusTextState = "$stageName (${(overall * 100).toInt()}%)"
-                            isIndeterminateState = (total <= 0)
+                            isIndeterminateState = false
                             progressState = overall
                         }
                     }
@@ -160,7 +182,6 @@ object HorizonUtils {
             }
         }.start()
     }
-
 
     @JvmStatic
     @JvmOverloads
