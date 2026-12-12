@@ -3,6 +3,7 @@ package com.ashmeet.hyperlauncher.utils
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
 import android.util.Log
+import com.ashmeet.hyperlauncher.context.ContextExecutor
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.WebSockets
@@ -17,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import net.kdt.pojavlaunch.utils.DiscordRPC
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.Closeable
@@ -35,8 +37,10 @@ object DiscordRpcManager {
     private const val DEFAULT_APP_ID = 1557366086293520466L
 
     private var appId: Long = DEFAULT_APP_ID
-    private var currentDetails: String = "Playing Minecraft"
-    private var currentState: String = "HyperLauncher"
+    private var currentDetails: String = "In Launcher"
+    private var currentState: String = "Hyper Launcher"
+    private var currentLargeImage: String = "hyper_logo"
+    private var currentLargeText: String = "Hyper Launcher"
     private var startTimestamp: Long = System.currentTimeMillis()
 
     private var rpcJob: Job? = null
@@ -46,17 +50,39 @@ object DiscordRpcManager {
         appId = id
     }
 
-    fun startRpc(details: String = "Playing Minecraft", state: String = "HyperLauncher") {
+    fun startRpc(
+        details: String = "In Launcher",
+        state: String = "Hyper Launcher",
+        largeImage: String = "hyper_logo",
+        largeText: String = "Hyper Launcher"
+    ) {
         if (!LauncherPreferences.PREF_ENABLE_RPC) return
 
         currentDetails = details
         currentState = state
+        currentLargeImage = largeImage
+        currentLargeText = largeText
         startTimestamp = System.currentTimeMillis()
 
         stopRpc()
 
         isRunning = true
         rpcJob = CoroutineScope(Dispatchers.IO).launch {
+            var activity = ContextExecutor.getActivity()
+            var attempts = 0
+            while (activity == null && isRunning && attempts < 25) {
+                delay(200.milliseconds)
+                activity = ContextExecutor.getActivity()
+                attempts++
+            }
+
+            try {
+                DiscordRPC.init(activity, appId.toString())
+                DiscordRPC.updatePresence(state, details, largeImage, largeText)
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to start native Discord RPC", t)
+            }
+
             val token = LauncherPreferences.PREF_DISCORD_TOKEN ?: ""
             if (token.isNotBlank()) {
                 Log.d(TAG, "Starting Discord Gateway WebSocket RPC (Mobile & Desktop support)")
@@ -72,6 +98,11 @@ object DiscordRpcManager {
         isRunning = false
         rpcJob?.cancel()
         rpcJob = null
+        try {
+            DiscordRPC.clear()
+        } catch (t: Throwable) {
+            Log.w(TAG, "Failed to stop native Discord RPC", t)
+        }
     }
 
     private suspend fun runGatewayWebSocketLoop(token: String) {
@@ -79,7 +110,7 @@ object DiscordRpcManager {
             install(WebSockets)
         }
 
-        try {
+        client.use { client ->
             while (isRunning) {
                 try {
                     client.webSocket("wss://gateway.discord.gg/?v=10&encoding=json") {
@@ -138,8 +169,6 @@ object DiscordRpcManager {
                 if (!isRunning) break
                 delay(5.seconds)
             }
-        } finally {
-            client.close()
         }
     }
 
@@ -155,8 +184,8 @@ object DiscordRpcManager {
                 })
             }
             put("assets", JSONObject().apply {
-                put("large_image", "hyper_logo")
-                put("large_text", "Hyper Launcher")
+                put("large_image", currentLargeImage)
+                put("large_text", currentLargeText)
             })
         }
 
@@ -227,8 +256,8 @@ object DiscordRpcManager {
                                 })
                             }
                             put("assets", JSONObject().apply {
-                                put("large_image", "hyper_logo")
-                                put("large_text", "Hyper Launcher")
+                                put("large_image", currentLargeImage)
+                                put("large_text", currentLargeText)
                             })
                         })
                     })

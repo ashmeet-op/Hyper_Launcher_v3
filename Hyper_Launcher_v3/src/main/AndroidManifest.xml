@@ -172,11 +172,17 @@
             android:value="true" />
     </application>
     <queries>
+        <package android:name="com.discord"/>
+        <package android:name="com.discord.canary"/>
+        <package android:name="com.discord.ptb"/>
         <package android:name="git.mojo.ffmpeg"/>
         <package android:name="git.mojo.angle"/>
         <package android:name="git.mojo.zink"/>
         <package android:name="net.ashmeet.hyperlauncher"/>
         <package android:name="net.ashmeet.hyperlauncher.debug"/>
+        <intent>
+            <action android:name="com.discord.socialsdk.rpc.IDiscordRpcService" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
         </intent>

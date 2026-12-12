@@ -430,7 +430,8 @@ fun InstanceDirectoryContent(
                         onClick = {
                             worldToQuickPlay = null
                             if (HorizonUtils.isHorizonInstance(selectedInstance)) {
-                                HorizonUtils.launchHorizonQuickPlayWorld(context, worldName, instanceRoot?.absolutePath)
+                                val instanceName = selectedInstance?.name ?: selectedInstance?.versionId ?: "Horizon Instance"
+                                HorizonUtils.launchHorizonQuickPlayWorld(context, instanceName, worldName, instanceRoot?.absolutePath)
                             } else {
                                 ExtraCore.setValue(ExtraConstants.QUICK_PLAY_WORLD, targetWorld.name)
                                 ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true)
@@ -703,7 +704,8 @@ fun InstanceDirectoryContent(
                             onQuickPlay = {
                                 if (HorizonUtils.isHorizonInstance(selectedInstance)) {
                                     val worldName = WorldMetadataReader.getMetadata(file)?.worldName ?: file.name
-                                    HorizonUtils.launchHorizonQuickPlayWorld(context, worldName, instanceRoot?.absolutePath)
+                                    val instanceName = selectedInstance?.name ?: selectedInstance?.versionId ?: "Horizon Instance"
+                                    HorizonUtils.launchHorizonQuickPlayWorld(context, instanceName, worldName, instanceRoot?.absolutePath)
                                 } else {
                                     ExtraCore.setValue(ExtraConstants.QUICK_PLAY_WORLD, file.name)
                                     ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true)

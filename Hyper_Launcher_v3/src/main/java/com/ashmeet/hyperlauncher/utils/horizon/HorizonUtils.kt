@@ -19,6 +19,7 @@ import com.ashmeet.hyperlauncher.components.dialog.HorizonInstallerDialog
 import com.ashmeet.hyperlauncher.instances.Instance
 import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.theme.PojavTheme
+import com.ashmeet.hyperlauncher.utils.DiscordRpcManager
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
 import dev.horizon.android.HorizonActivity
@@ -48,7 +49,13 @@ object HorizonUtils {
 
     @JvmStatic
     @JvmOverloads
-    fun launchHorizon(context: Context, configureIntent: ((Intent) -> Unit)? = null) {
+    fun launchHorizon(context: Context, instanceName: String? = null, configureIntent: ((Intent) -> Unit)? = null) {
+        val name = instanceName?.takeIf { it.isNotBlank() } ?: "Horizon Instance"
+        DiscordRpcManager.startRpc(
+            details = name,
+            state = "Horizon Engine"
+        )
+
         val homeDir = Instances.SHARED_DATA_DIRECTORY.absolutePath
         val homeFile = Instances.SHARED_DATA_DIRECTORY
         if (!homeFile.isDirectory) {
@@ -185,8 +192,8 @@ object HorizonUtils {
 
     @JvmStatic
     @JvmOverloads
-    fun launchHorizonQuickPlayWorld(context: Context, worldName: String, gameDir: String? = null) {
-        launchHorizon(context) { intent ->
+    fun launchHorizonQuickPlayWorld(context: Context, instanceName: String?, worldName: String, gameDir: String? = null) {
+        launchHorizon(context, instanceName) { intent ->
             intent.putExtra(HorizonActivity.EXTRA_QUICK_PLAY_WORLD, worldName)
             if (gameDir != null) {
                 intent.putExtra(HorizonActivity.EXTRA_GAME_DIR, gameDir)
@@ -197,8 +204,8 @@ object HorizonUtils {
     @Suppress("unused")
     @JvmStatic
     @JvmOverloads
-    fun launchHorizonQuickPlayServer(context: Context, serverAddress: String, gameDir: String? = null) {
-        launchHorizon(context) { intent ->
+    fun launchHorizonQuickPlayServer(context: Context, instanceName: String?, serverAddress: String, gameDir: String? = null) {
+        launchHorizon(context, instanceName) { intent ->
             intent.putExtra(HorizonActivity.EXTRA_QUICK_PLAY_SERVER, serverAddress)
             if (gameDir != null) {
                 intent.putExtra(HorizonActivity.EXTRA_GAME_DIR, gameDir)

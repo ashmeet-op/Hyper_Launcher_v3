@@ -42,7 +42,6 @@
 -keep class git.artdeell.dnbootstrap.glfw.GLFW { *; }
 -keep class git.mojo.sdl.SDLActivity {
     public static boolean sendMessage(int, int);
-    public static void setOrientation(int, int, boolean, java.lang.String);
     public static void manualBackButton();
     public static boolean showTextInput(int, int, int, int, int);
 }
@@ -86,5 +85,11 @@
 
 # Prevent enum obfuscation for Gson compatibility
 -keepclassmembers enum * { *; }
+
+# Discord Social SDK Java glue + bundled WebRTC classes
+-keep class com.discord.** { *; }
+-dontwarn com.discord.**
+-dontwarn org.webrtc.**
+-keep class net.kdt.pojavlaunch.discord.DiscordSdkBridge { *; }
 
 
