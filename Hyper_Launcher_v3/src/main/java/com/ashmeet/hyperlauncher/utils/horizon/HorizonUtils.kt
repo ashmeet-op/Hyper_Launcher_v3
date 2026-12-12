@@ -58,19 +58,18 @@ object HorizonUtils {
         }
 
         val engineDataZip = File(homeFile, "engine-data.zip")
-        if (!engineDataZip.exists()) {
+        if (!engineDataZip.exists() || !HorizonInstaller.isReady(homeDir)) {
             try {
-                Log.i(TAG, "engine-data.zip missing from $homeDir, copying from assets...")
+                Log.i(TAG, "engine-data.zip missing or engine not ready from $homeDir, copying engine data...")
                 copyEngineData(context, homeFile)
-                File(homeFile, ".horizon_installed").delete()
             } catch (e: Throwable) {
-                Log.e(TAG, "Failed to copy engine data zip from assets", e)
+                Log.e(TAG, "Failed to copy engine data", e)
             }
         }
 
-        val installedMarker = File(homeFile, ".horizon_installed")
-        if (installedMarker.exists() && HorizonInstaller.isReady(homeDir) && HorizonInstaller.verify(homeDir)) {
-            Log.i(TAG, "Horizon engine is ready, installed, and verified; launching activity instantly...")
+        // Verify on each launch
+        if (HorizonInstaller.verify(homeDir)) {
+            Log.i(TAG, "Horizon engine verified successfully; launching activity instantly...")
             startHorizonActivity(context, configureIntent)
             return
         }
@@ -119,13 +118,11 @@ object HorizonUtils {
                 if (!homeFile.isDirectory && !homeFile.mkdirs()) {
                     throw java.io.IOException("Cannot create $homeFile")
                 }
-                val installedMarker = File(homeFile, ".horizon_installed")
-                if (!installedMarker.exists() || !HorizonInstaller.verify(homeDir)) {
+                if (!HorizonInstaller.verify(homeDir)) {
                     Log.i(TAG, "Copying engine data...")
                     copyEngineData(context, homeFile)
-                    installedMarker.delete()
                 }
-                Log.i(TAG, "Horizon engine verification failed or incomplete; installing/repairing engine resources...")
+                Log.i(TAG, "Horizon engine verification failed; installing/repairing engine resources...")
                 val installError = HorizonInstaller.install(homeDir, cacheDir, object : HorizonInstaller.Listener {
                     override fun onProgress(stageIndex: Int, label: String?, done: Long, total: Long) {
                         val stageName = label ?: "Stage ${stageIndex + 1}/${HorizonInstaller.STAGE_COUNT}"
@@ -151,9 +148,6 @@ object HorizonUtils {
                         Toast.makeText(context, "Horizon installation failed: $installError", Toast.LENGTH_LONG).show()
                     } else {
                         Log.i(TAG, "Horizon engine installation completed successfully. Launching Horizon instantly...")
-                        try {
-                            installedMarker.createNewFile()
-                        } catch (_: Throwable) {}
                         startHorizonActivity(context, configureIntent)
                     }
                 }
