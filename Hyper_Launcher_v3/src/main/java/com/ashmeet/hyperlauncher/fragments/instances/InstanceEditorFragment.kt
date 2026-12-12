@@ -15,9 +15,9 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.Fragment
 import com.ashmeet.hyperbackend.game.renderer.RendererCache
-import com.ashmeet.hyperbackend.instances.Instance
-import com.ashmeet.hyperbackend.instances.InstanceIconProvider
-import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.instances.Instance
+import com.ashmeet.hyperlauncher.instances.InstanceIconProvider
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.fragments.dialog.DeleteConfirmDialogFragment

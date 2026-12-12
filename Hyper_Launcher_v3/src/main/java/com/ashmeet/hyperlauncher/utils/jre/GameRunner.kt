@@ -12,13 +12,13 @@ import com.ashmeet.hyperbackend.game.renderer.GameRenderer
 import com.ashmeet.hyperbackend.game.renderer.RenderSpec
 import com.ashmeet.hyperbackend.game.renderer.def.Renderers
 import com.ashmeet.hyperbackend.game.renderer.impl.GLESRenderSpec
-import com.ashmeet.hyperbackend.instances.Instance
 import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.accounts.Account
 import com.ashmeet.hyperlauncher.authenticator.impl.MicrosoftBackgroundLogin
 import com.ashmeet.hyperlauncher.context.LifecycleAwareAlertDialog
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
+import com.ashmeet.hyperlauncher.instances.Instance
 import com.ashmeet.hyperlauncher.modloaders.lwjgl3ify.Lwjgl3ifyUtils
 import com.ashmeet.hyperlauncher.plugin.library.LibraryPlugin
 import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
@@ -259,7 +259,7 @@ object GameRunner {
 
         DiscordRpcManager.startRpc(
             "Playing Minecraft ($versionId)",
-            if (instance.mInstanceRoot != null) instance.mInstanceRoot.name else "HyperLauncher"
+            instance.mInstanceRoot?.name ?: "HyperLauncher"
         )
 
         GameRenderer.releaseCache()
@@ -366,7 +366,7 @@ object GameRunner {
         versionInfo.assets = null
         versionInfo.assetIndex = null
 
-        javaArgList.addAll(JREUtils.parseJavaArguments(instance.getLaunchArgs()))
+        javaArgList.addAll(JREUtils.parseJavaArguments(instance.launchArgs))
 
         val versionEnvMap = versionInfo.environment
 
@@ -376,7 +376,7 @@ object GameRunner {
 
         gameRenderer.setupEnvironment(activity)
         JREUtils.setGameEnvironment(activity, gameRenderer, versionEnvMap)
-        JREUtils.chdir(instance.getGameDirectory().absolutePath)
+        JREUtils.chdir(instance.gameDirectory.absolutePath)
 
         if (!gameRenderer.maybeSetupRenderer()) {
             if (showDialog(activity, R.string.gr_err_renderer_load_Failed)) return
@@ -385,7 +385,7 @@ object GameRunner {
         javaArgList.add("-Dorg.lwjgl.opengl.libname=libGLMojo.so")
         javaArgList.add("-Dorg.lwjgl.freetype.libname=" + HyperUtils.NATIVE_LIB_DIR + "/libfreetype.so")
         javaArgList.add("-DZstdNativePath=" + HyperUtils.NATIVE_LIB_DIR + "/libzstd-jni-1.5.7-6-dhcompat.so")
-        HyperUtils.applyFCLPluginHooks(javaArgList, instance.getGameDirectory())
+        HyperUtils.applyFCLPluginHooks(javaArgList, instance.gameDirectory)
 
         activity.runOnUiThread {
             Toast.makeText(

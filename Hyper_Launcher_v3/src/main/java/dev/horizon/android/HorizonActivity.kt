@@ -79,7 +79,7 @@ import com.ashmeet.hyperbackend.game.GameActivity
 import com.ashmeet.hyperbackend.game.GameView
 import com.ashmeet.hyperbackend.game.platform.Platform
 import com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend
-import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.context.ContextExecutor
 import com.ashmeet.hyperlauncher.fragments.dialog.EditControlSideDialog
 import com.ashmeet.hyperlauncher.fragments.dialog.QuickSettingSideDialog

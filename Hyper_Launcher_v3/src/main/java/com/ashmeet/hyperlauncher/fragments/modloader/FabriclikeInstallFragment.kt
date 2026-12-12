@@ -12,8 +12,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.ashmeet.hyperbackend.instances.Instance
-import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.instances.Instance
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.modloaders.common.ModloaderDownloadListener
 import com.ashmeet.hyperlauncher.modloaders.common.ModloaderListenerProxy

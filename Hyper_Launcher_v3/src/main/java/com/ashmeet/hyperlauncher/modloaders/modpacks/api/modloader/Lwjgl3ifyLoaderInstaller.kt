@@ -1,6 +1,6 @@
 package com.ashmeet.hyperlauncher.modloaders.modpacks.api.modloader
 
-import com.ashmeet.hyperbackend.instances.InstanceInstaller
+import com.ashmeet.hyperlauncher.instances.InstanceInstaller
 import com.ashmeet.hyperlauncher.modloaders.lwjgl3ify.Lwjgl3ifyUtils
 import java.io.File
 import java.io.IOException

@@ -1,6 +1,6 @@
 package com.ashmeet.hyperlauncher.modloaders.modpacks.api.modloader
 
-import com.ashmeet.hyperbackend.instances.InstanceInstaller
+import com.ashmeet.hyperlauncher.instances.InstanceInstaller
 
 class NoneLoaderInstaller(private val mcVersion: String) : LoaderInstaller {
 

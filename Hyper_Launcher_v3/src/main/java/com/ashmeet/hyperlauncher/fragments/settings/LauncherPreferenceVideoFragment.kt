@@ -12,7 +12,7 @@ import com.ashmeet.hyperlauncher.screens.settings.VideoSettingsScreen
 import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.utils.HyperUtils
-import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.utils.GpuUtils
 import com.ashmeet.hyperlauncher.utils.MCOptionUtils
 import java.io.File

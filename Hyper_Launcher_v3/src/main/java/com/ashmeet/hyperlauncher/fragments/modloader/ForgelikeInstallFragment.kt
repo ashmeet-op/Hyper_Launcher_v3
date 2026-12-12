@@ -4,7 +4,7 @@ import android.content.Context
 import com.ashmeet.hyperlauncher.screens.modloader.ModloaderVersionGroup
 import com.ashmeet.hyperlauncher.screens.modloader.ModloaderVersionItem
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
-import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.modloaders.forge.ForgeUtils
 import com.ashmeet.hyperlauncher.modloaders.common.ModloaderListenerProxy
 import java.io.File

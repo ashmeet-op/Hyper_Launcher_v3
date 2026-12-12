@@ -3,7 +3,7 @@ package com.ashmeet.hyperbackend.tasks;
 import com.ashmeet.hyperbackend.JVersionList;
 import com.ashmeet.hyperlauncher.extra.ExtraConstants;
 import com.ashmeet.hyperlauncher.extra.ExtraCore;
-import com.ashmeet.hyperbackend.instances.Instance;
+import com.ashmeet.hyperlauncher.instances.Instance;
 
 import java.io.File;
 

@@ -3,8 +3,8 @@ package com.ashmeet.hyperlauncher.utils
 import android.content.res.AssetManager
 import android.util.Log
 import com.ashmeet.hyperbackend.JVersionList
-import com.ashmeet.hyperbackend.instances.Instances
 import com.ashmeet.hyperbackend.downloader.DownloaderWrapper
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.runtime.Runtime
 import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
@@ -142,7 +142,7 @@ object JavaRuntimeUtil {
 
         val gameRequiredVersion = versionInfo.javaVersion.majorVersion
 
-        val instance = Instances.loadSelectedInstance()
+        val instance = Instances.loadSelectedInstance() ?: return
         val profileRuntime = HyperUtils.getSelectedRuntime(instance) ?: return
         val runtime = RuntimeUtils.read(profileRuntime)
 

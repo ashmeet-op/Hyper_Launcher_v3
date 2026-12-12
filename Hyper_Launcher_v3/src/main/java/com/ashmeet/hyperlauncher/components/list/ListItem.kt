@@ -76,9 +76,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
-import com.ashmeet.hyperbackend.instances.DisplayInstance
-import com.ashmeet.hyperbackend.instances.Instance
-import com.ashmeet.hyperbackend.instances.InstanceIconProvider
+import com.ashmeet.hyperlauncher.instances.DisplayInstance
+import com.ashmeet.hyperlauncher.instances.Instance
+import com.ashmeet.hyperlauncher.instances.InstanceIconProvider
 import com.ashmeet.hyperlauncher.modloaders.modpacks.api.ModrinthService
 import com.ashmeet.hyperlauncher.components.HyperDropdownMenu
 import com.ashmeet.hyperlauncher.components.switch.DefaultSwitch
@@ -544,7 +544,7 @@ fun InstanceListItem(
         InstanceIconProvider.fetchIcon(context.resources, instance)
     }
 
-    val displayName = if (instance.name.isNullOrBlank()) "UNNAMED" else instance.name
+    val displayName = if (instance.name.isNullOrBlank()) "UNNAMED" else instance.name!!
     var menuExpanded by remember { mutableStateOf(value = false) }
 
     val isInPreview = LocalInspectionMode.current
@@ -860,7 +860,7 @@ fun ProfileTypeListItem(
         InstanceIconProvider.fetchIcon(context.resources, instance)
     }
 
-    val displayName = if (instance.name.isNullOrBlank()) "UNNAMED" else instance.name
+    val displayName = if (instance.name.isNullOrBlank()) "UNNAMED" else instance.name!!
 
     val isInPreview = LocalInspectionMode.current
     val animatedAlpha = remember { Animatable(if (isInPreview) 1f else 0f) }

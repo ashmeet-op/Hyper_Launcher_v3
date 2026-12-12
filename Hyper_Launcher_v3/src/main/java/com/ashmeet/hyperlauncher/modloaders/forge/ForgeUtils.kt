@@ -1,7 +1,7 @@
 package com.ashmeet.hyperlauncher.modloaders.forge
 
 import android.util.Log
-import com.ashmeet.hyperbackend.instances.InstanceInstaller
+import com.ashmeet.hyperlauncher.instances.InstanceInstaller
 import com.ashmeet.hyperlauncher.modloaders.common.ComparableVersionString
 import com.ashmeet.hyperlauncher.utils.DownloadUtils
 import com.ashmeet.hyperlauncher.utils.HyperUtils

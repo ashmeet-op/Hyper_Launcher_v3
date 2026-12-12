@@ -23,7 +23,7 @@ import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.filemanager.utils.OpenDocumentWithExtension
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
-import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
 import com.ashmeet.hyperlauncher.utils.FileUtils
 

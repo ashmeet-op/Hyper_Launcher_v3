@@ -2,7 +2,7 @@ package com.ashmeet.hyperlauncher.modloaders.modpacks.api
 
 import android.util.Log
 import com.ashmeet.hyperbackend.downloader.DownloaderWrapper
-import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.modloaders.modpacks.api.modloader.LoaderInstaller
 import com.ashmeet.hyperlauncher.modloaders.modpacks.cache.ModIconCache
 import com.ashmeet.hyperlauncher.modloaders.modpacks.models.ModDetail
@@ -47,7 +47,7 @@ object ModpackInstaller {
 
             Instances.setSelectedInstance(instance)
             if (loaderInstaller.requiresGuiInstallation()) {
-                instance.installer.start()
+                instance.installer?.start()
             }
         } catch (e: IOException) {
             Instances.removeInstance(instance)

@@ -6,8 +6,8 @@ import android.util.Log
 import coil.Coil
 import coil.request.ImageRequest
 import coil.target.Target
-import com.ashmeet.hyperbackend.instances.Instance
-import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.instances.Instance
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.context.ContextExecutor
 import com.ashmeet.hyperlauncher.modloaders.common.ModloaderDownloadListener
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout

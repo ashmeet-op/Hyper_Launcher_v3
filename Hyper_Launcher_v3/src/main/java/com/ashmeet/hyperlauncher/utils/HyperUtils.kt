@@ -64,7 +64,7 @@ import com.ashmeet.hyperlauncher.awt.AWTActivity
 import com.ashmeet.hyperbackend.customcontrols.ControlLayout
 import com.ashmeet.hyperbackend.customcontrols.EditorExitable
 import com.ashmeet.hyperbackend.game.GameActivity
-import com.ashmeet.hyperbackend.instances.Instance
+import com.ashmeet.hyperlauncher.instances.Instance
 import com.ashmeet.hyperlauncher.context.ContextExecutor
 import com.ashmeet.hyperlauncher.context.ContextExecutorTask
 import com.ashmeet.hyperbackend.value.DependentLibrary

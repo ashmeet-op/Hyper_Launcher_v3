@@ -1,6 +1,6 @@
 package com.ashmeet.hyperlauncher.modloaders.optifine
 
-import com.ashmeet.hyperbackend.instances.InstanceInstaller
+import com.ashmeet.hyperlauncher.instances.InstanceInstaller
 import com.ashmeet.hyperlauncher.utils.DownloadUtils
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import java.io.File

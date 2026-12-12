@@ -54,13 +54,13 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.ashmeet.hyperbackend.instances.DisplayInstance
-import com.ashmeet.hyperbackend.instances.Instances
 import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.components.HyperSearchBar
 import com.ashmeet.hyperlauncher.components.button.MineButton
 import com.ashmeet.hyperlauncher.components.layout.ScreenLayout
 import com.ashmeet.hyperlauncher.components.list.InstanceListItem
+import com.ashmeet.hyperlauncher.instances.DisplayInstance
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import com.google.gson.Gson
@@ -171,7 +171,7 @@ private fun InstanceSelectionContent(
             else -> instances
         }
         if (searchQuery.isBlank()) base
-        else base.filter { it.name.contains(searchQuery, ignoreCase = true) }
+        else base.filter { (it.name ?: "").contains(searchQuery, ignoreCase = true) }
     }
 
     ScreenLayout(
@@ -315,7 +315,7 @@ private fun InstanceSelectionContent(
             ) {
                 items(
                     items = filteredInstances,
-                    key = { it.mInstanceRoot.absolutePath }
+                    key = { it.mInstanceRoot?.absolutePath ?: "" }
                 ) { instance ->
                     val actualIndex = instances.indexOf(instance)
                     val isSelected = actualIndex == selectedIndex

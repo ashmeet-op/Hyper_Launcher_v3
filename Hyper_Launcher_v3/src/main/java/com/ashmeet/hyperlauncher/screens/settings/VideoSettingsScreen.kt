@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import com.ashmeet.hyperbackend.game.renderer.RendererCache
-import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.components.dialog.VulkanDriverDialog
 import com.ashmeet.hyperlauncher.plugin.renderer.RendererPluginManager
 import com.ashmeet.hyperlauncher.plugin.renderer_v2.RendererV2PluginManager

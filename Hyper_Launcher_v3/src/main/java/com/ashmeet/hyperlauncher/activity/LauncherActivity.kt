@@ -20,9 +20,6 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import com.ashmeet.hyperbackend.instances.InstanceInstaller
-import com.ashmeet.hyperbackend.instances.Instances
-import com.ashmeet.hyperlauncher.modloaders.modpacks.cache.IconCacheJanitor
 import com.ashmeet.hyperbackend.tasks.AsyncVersionList
 import com.ashmeet.hyperbackend.tasks.HyperDownloader
 import com.ashmeet.hyperbackend.tasks.HyperExtras
@@ -38,6 +35,9 @@ import com.ashmeet.hyperlauncher.fragments.installer.ContentInstallerFragment
 import com.ashmeet.hyperlauncher.fragments.instances.InstanceDirectoryFragment
 import com.ashmeet.hyperlauncher.fragments.recorder.RecordingsGalleryFragment
 import com.ashmeet.hyperlauncher.fragments.settings.LauncherPreferenceFragment
+import com.ashmeet.hyperlauncher.instances.InstanceInstaller
+import com.ashmeet.hyperlauncher.instances.Instances
+import com.ashmeet.hyperlauncher.modloaders.modpacks.cache.IconCacheJanitor
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.tracker.services.TrackerServiceKeeper
 import com.ashmeet.hyperlauncher.tracker.state.TaskCountListener
@@ -147,8 +147,9 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
             return@ExtraListener false
         }
 
-        if (selectedInstance.installer != null) {
-            selectedInstance.installer.start()
+        val installer = selectedInstance.installer
+        if (installer != null) {
+            installer.start()
             return@ExtraListener false
         }
 
@@ -318,7 +319,7 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
                 try {
                     val instances = Instances.loadAllInstances()
                     for (instance in instances) {
-                        if (instance.mInstanceRoot.name == instanceName) {
+                        if (instance.mInstanceRoot?.name == instanceName) {
                             Instances.setSelectedInstance(instance)
                             HyperUtils.runOnUiThread { ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true) }
                             break

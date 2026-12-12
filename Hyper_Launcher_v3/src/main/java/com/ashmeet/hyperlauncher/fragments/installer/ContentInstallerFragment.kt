@@ -31,12 +31,12 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.edit
 import androidx.fragment.app.Fragment
-import com.ashmeet.hyperbackend.instances.Instance
-import com.ashmeet.hyperbackend.instances.Instances
-import com.ashmeet.hyperbackend.instances.MMCInstanceImporter
 import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.components.dialog.DependencyDialog
 import com.ashmeet.hyperlauncher.components.dialog.MissingDependency
+import com.ashmeet.hyperlauncher.instances.Instance
+import com.ashmeet.hyperlauncher.instances.Instances
+import com.ashmeet.hyperlauncher.instances.MMCInstanceImporter
 import com.ashmeet.hyperlauncher.modloaders.modpacks.api.CommonApi
 import com.ashmeet.hyperlauncher.modloaders.modpacks.api.CurseForgeService
 import com.ashmeet.hyperlauncher.modloaders.modpacks.api.CurseforgeApi
@@ -434,7 +434,7 @@ class ContentInstallerFragment : Fragment() {
                                     pendingDownloadVersion?.let { (version, type) ->
                                         performDirectDownload(
                                             version,
-                                            instance,
+                                            instance ?: return@launch,
                                             type,
                                             "download_content"
                                         )
@@ -444,26 +444,28 @@ class ContentInstallerFragment : Fragment() {
                                 }
                             },
                             onConfirm = {
-                                val deps = missingDependencies
-                                val target = pendingDownloadVersion
-                                missingDependencies = emptyList()
-                                pendingDownloadVersion = null
+                                instance?.let { currentInstance ->
+                                    val deps = missingDependencies
+                                    val target = pendingDownloadVersion
+                                    missingDependencies = emptyList()
+                                    pendingDownloadVersion = null
 
-                                scope.launch(Dispatchers.IO) {
-                                    downloadMissingDependencies(
-                                        deps,
-                                        instance,
-                                        selectedSource,
-                                        instanceVersion,
-                                        instanceLoader
-                                    )
-                                    target?.let { (version, type) ->
-                                        performDirectDownload(
-                                            version,
-                                            instance,
-                                            type,
-                                            "download_content"
+                                    scope.launch(Dispatchers.IO) {
+                                        downloadMissingDependencies(
+                                            deps,
+                                            currentInstance,
+                                            selectedSource,
+                                            instanceVersion,
+                                            instanceLoader
                                         )
+                                        target?.let { (version, type) ->
+                                            performDirectDownload(
+                                                version,
+                                                currentInstance,
+                                                type,
+                                                "download_content"
+                                            )
+                                        }
                                     }
                                 }
                             },

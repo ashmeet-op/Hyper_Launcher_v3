@@ -1,7 +1,7 @@
 package com.ashmeet.hyperlauncher.fragments.modloader
 
 import android.content.Context
-import com.ashmeet.hyperbackend.instances.Instances
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.modloaders.common.ModloaderListenerProxy
 import com.ashmeet.hyperlauncher.modloaders.optifine.OptiFineDownloadTask
 import com.ashmeet.hyperlauncher.modloaders.optifine.OptiFineUtils

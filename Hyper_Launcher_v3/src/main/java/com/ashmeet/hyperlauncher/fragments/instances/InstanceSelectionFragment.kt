@@ -13,13 +13,13 @@ import com.ashmeet.hyperlauncher.components.dialog.GenericComposeDialogFragment
 import com.ashmeet.hyperlauncher.components.dialog.SimpleAlertDialog
 import com.ashmeet.hyperlauncher.fragments.installer.ContentInstallerFragment
 import com.ashmeet.hyperlauncher.fragments.selection.ProfileTypeSelectFragment
+import com.ashmeet.hyperlauncher.instances.Instance
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.screens.instances.InstanceSelectionScreen
 import com.ashmeet.hyperlauncher.theme.PojavTheme
-import com.ashmeet.hyperlauncher.utils.ShortcutUtils
 import com.ashmeet.hyperlauncher.utils.HyperUtils
+import com.ashmeet.hyperlauncher.utils.ShortcutUtils
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperbackend.instances.Instance
-import com.ashmeet.hyperbackend.instances.Instances
 
 class InstanceSelectionFragment : Fragment() {
 
@@ -117,7 +117,7 @@ class InstanceSelectionFragment : Fragment() {
         val dialogFragment = GenericComposeDialogFragment {
             DialogTextInput(
                 title = getString(R.string.global_name),
-                initialValue = instance.name,
+                initialValue = instance.name ?: "",
                 onConfirm = { newName ->
                     if (newName.isNotBlank()) {
                         instance.name = newName

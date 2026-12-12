@@ -3,13 +3,13 @@ package com.ashmeet.hyperlauncher.utils
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import com.ashmeet.hyperbackend.game.renderer.GameRenderer
+import com.ashmeet.hyperbackend.game.renderer.impl.FCLRenderSpec
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperbackend.game.renderer.GameRenderer
-import com.ashmeet.hyperbackend.game.renderer.impl.FCLRenderSpec
-import com.ashmeet.hyperbackend.instances.Instances
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -62,7 +62,7 @@ object GeminiCrashAnalyzer {
         val instance = runCatching { Instances.loadSelectedInstance() }.getOrNull()
         if (instance != null) {
             sb.append("=== SELECTED INSTANCE ===\n")
-            sb.append("Instance Name: ").append(instance.mInstanceRoot.name).append("\n")
+            sb.append("Instance Name: ").append(instance.mInstanceRoot?.name ?: "Unknown").append("\n")
             sb.append("Minecraft Version: ").append(instance.versionId ?: "Unknown").append("\n")
             sb.append("Selected Runtime: ").append(instance.selectedRuntime ?: "Auto").append("\n")
             sb.append("Custom JVM Args: ").append(instance.jvmArgs ?: "None").append("\n")

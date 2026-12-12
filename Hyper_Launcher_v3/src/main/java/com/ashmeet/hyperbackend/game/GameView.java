@@ -22,6 +22,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 import net.ashmeet.hyperlauncher.R;
 import com.ashmeet.hyperbackend.CallbackBridge;
+import com.ashmeet.hyperlauncher.instances.Instance;
 import com.ashmeet.hyperlauncher.utils.HyperUtils;
 import com.ashmeet.hyperbackend.customcontrols.ControlLayout;
 import com.ashmeet.hyperbackend.customcontrols.gamepad.Gamepad;
@@ -119,7 +120,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
     public boolean onTouchEvent(MotionEvent e) {
         if (Platform.PLATFORM instanceof com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend) {
             Context context = getContext();
-            com.ashmeet.hyperbackend.instances.Instance inst = null;
+            Instance inst = null;
             if (context instanceof GameActivity) {
                 inst = ((GameActivity) context).instance;
             }

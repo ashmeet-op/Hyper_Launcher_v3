@@ -20,6 +20,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.ashmeet.hyperbackend.CallbackBridge;
+import com.ashmeet.hyperlauncher.instances.Instances;
 
 import net.ashmeet.hyperlauncher.R;
 
@@ -37,7 +38,7 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
     }
     public TouchCharInput(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        mIsHorizonMode = com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils.isHorizonInstance(com.ashmeet.hyperbackend.instances.Instances.loadSelectedInstance());
+        mIsHorizonMode = com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils.isHorizonInstance(Instances.loadSelectedInstance());
         setup();
     }
 

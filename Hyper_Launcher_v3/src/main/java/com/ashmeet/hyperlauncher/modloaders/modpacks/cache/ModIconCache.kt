@@ -2,7 +2,7 @@ package com.ashmeet.hyperlauncher.modloaders.modpacks.cache
 
 import android.graphics.BitmapFactory
 import android.util.Log
-import com.ashmeet.hyperbackend.instances.Instance
+import com.ashmeet.hyperlauncher.instances.Instance
 import com.ashmeet.hyperlauncher.utils.FileUtils
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import java.io.File
