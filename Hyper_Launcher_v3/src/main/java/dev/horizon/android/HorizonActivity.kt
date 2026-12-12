@@ -295,6 +295,7 @@ open class HorizonActivity : NativeActivity(),
         const val EXTRA_CAPE_PATH = "dev.horizon.android.extra.CAPE_PATH"
 
         private const val ENV_HOME = "HYPER_HORIZON_HOME"
+        private const val ENV_ENGINE_DATA_PATH = "HYPER_HORIZON_ENGINE_DATA_PATH"
         private const val ENV_GAME_DIR = "HYPER_HORIZON_GAME_DIR"
         private const val ENV_SESSION = "HYPER_HORIZON_SESSION"
         private const val ENV_QUICK_PLAY_WORLD = "HYPER_HORIZON_QUICK_PLAY_WORLD"
@@ -501,6 +502,8 @@ open class HorizonActivity : NativeActivity(),
         val quickPlayServer = extra(intent, EXTRA_QUICK_PLAY_SERVER)
 
         setEnv(ENV_HOME, absHome)
+        setEnv(ENV_ENGINE_DATA_PATH, absHome)
+        setEnv("HYPER_HORIZON_ENGINE_DATA", absHome)
         setEnv("HOME", absHome)
         setEnv("HORIZON_LAUNCHER_HOME", absHome)
         setEnv("XDG_RUNTIME_DIR", cacheDir?.absolutePath)

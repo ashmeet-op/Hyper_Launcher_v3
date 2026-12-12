@@ -24,7 +24,6 @@ import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
 import dev.horizon.android.HorizonActivity
 import dev.horizon.android.HorizonInstaller
 import java.io.File
-import java.io.FileOutputStream
 
 object HorizonUtils {
     private const val TAG = "HorizonUtils"
@@ -57,19 +56,8 @@ object HorizonUtils {
             homeFile.mkdirs()
         }
 
-        val engineDataZip = File(homeFile, "engine-data.zip")
-        if (!engineDataZip.exists() || !HorizonInstaller.isReady(homeDir)) {
-            try {
-                Log.i(TAG, "engine-data.zip missing or engine not ready from $homeDir, copying engine data...")
-                copyEngineData(context, homeFile)
-            } catch (e: Throwable) {
-                Log.e(TAG, "Failed to copy engine data", e)
-            }
-        }
-
-        // Verify on each launch
-        if (HorizonInstaller.verify(homeDir)) {
-            Log.i(TAG, "Horizon engine verified successfully; launching activity instantly...")
+        if (HorizonInstaller.verifyEngineData(homeDir)) {
+            Log.i(TAG, "Horizon engine data verified successfully on startup; launching activity instantly...")
             startHorizonActivity(context, configureIntent)
             return
         }
@@ -117,10 +105,6 @@ object HorizonUtils {
                 val homeFile = File(homeDir)
                 if (!homeFile.isDirectory && !homeFile.mkdirs()) {
                     throw java.io.IOException("Cannot create $homeFile")
-                }
-                if (!HorizonInstaller.verify(homeDir)) {
-                    Log.i(TAG, "Copying engine data...")
-                    copyEngineData(context, homeFile)
                 }
                 Log.i(TAG, "Horizon engine verification failed; installing/repairing engine resources...")
                 val installError = HorizonInstaller.install(homeDir, cacheDir, object : HorizonInstaller.Listener {
@@ -183,44 +167,6 @@ object HorizonUtils {
             intent.putExtra(HorizonActivity.EXTRA_QUICK_PLAY_SERVER, serverAddress)
             if (gameDir != null) {
                 intent.putExtra(HorizonActivity.EXTRA_GAME_DIR, gameDir)
-            }
-        }
-    }
-
-    private fun copyEngineData(context: Context, home: File) {
-        val engineDataName = "engine-data.zip"
-        val target = File(home, engineDataName)
-        val tempSource = File(context.cacheDir, "temp-$engineDataName")
-
-        context.assets.open(engineDataName).use { input ->
-            FileOutputStream(tempSource).use { output ->
-                val buffer = ByteArray(64 * 1024)
-                var read: Int
-                while (input.read(buffer).also { read = it } != -1) {
-                    output.write(buffer, 0, read)
-                }
-            }
-        }
-
-        val copiedNatively = HorizonInstaller.copyEngineData(home.absolutePath, tempSource.absolutePath)
-        tempSource.delete()
-
-        if (!copiedNatively) {
-            val partial = File(home, "$engineDataName.host-partial")
-            context.assets.open(engineDataName).use { input ->
-                FileOutputStream(partial).use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    var read: Int
-                    while (input.read(buffer).also { read = it } != -1) {
-                        output.write(buffer, 0, read)
-                    }
-                }
-            }
-            if (target.exists() && !target.delete()) {
-                throw java.io.IOException("Cannot replace $target")
-            }
-            if (!partial.renameTo(target)) {
-                throw java.io.IOException("Cannot write $target")
             }
         }
     }

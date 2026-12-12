@@ -16,8 +16,8 @@ object HorizonInstaller {
         return nativeVerify(home)
     }
 
-    fun copyEngineData(home: String?, sourcePath: String?): Boolean {
-        return nativeCopyEngineData(home, sourcePath)
+    fun verifyEngineData(home: String?): Boolean {
+        return nativeVerifyEngineData(home)
     }
 
     fun install(home: String?, cache: String?, listener: Listener?): String? {
@@ -28,7 +28,7 @@ object HorizonInstaller {
 
     private external fun nativeVerify(home: String?): Boolean
 
-    private external fun nativeCopyEngineData(home: String?, sourcePath: String?): Boolean
+    private external fun nativeVerifyEngineData(home: String?): Boolean
 
     private external fun nativeInstall(home: String?, cache: String?, listener: Listener?): String?
 

@@ -22,10 +22,10 @@ import androidx.fragment.app.Fragment
 import coil.Coil
 import coil.request.ImageRequest
 import coil.target.Target
-import com.ashmeet.hyperbackend.imgcropper.BitmapCropBehaviour
-import com.ashmeet.hyperbackend.imgcropper.CropperBehaviour
-import com.ashmeet.hyperbackend.imgcropper.CropperView
-import com.ashmeet.hyperbackend.imgcropper.RegionDecoderCropBehaviour
+import com.ashmeet.hyperlauncher.cropper.BitmapCropBehaviour
+import com.ashmeet.hyperlauncher.cropper.CropperBehaviour
+import com.ashmeet.hyperlauncher.cropper.CropperView
+import com.ashmeet.hyperlauncher.cropper.RegionDecoderCropBehaviour
 import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import net.ashmeet.hyperlauncher.R
