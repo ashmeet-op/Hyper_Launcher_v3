@@ -13,11 +13,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.graphics.drawable.toDrawable
-import com.ashmeet.hyperlauncher.instances.Instance
-import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
 import com.ashmeet.hyperlauncher.components.dialog.HorizonInstallerDialog
+import com.ashmeet.hyperlauncher.instances.Instance
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
@@ -56,8 +56,8 @@ object HorizonUtils {
             homeFile.mkdirs()
         }
 
-        if (HorizonInstaller.verifyEngineData(homeDir)) {
-            Log.i(TAG, "Horizon engine data verified successfully on startup; launching activity instantly...")
+        if (HorizonInstaller.isReady(homeDir) && HorizonInstaller.verifyEngineData(homeDir)) {
+            Log.i(TAG, "Horizon engine & game data verified successfully on startup; launching activity instantly...")
             startHorizonActivity(context, configureIntent)
             return
         }
@@ -101,11 +101,25 @@ object HorizonUtils {
 
         Thread {
             try {
-                android.os.Looper.prepare()
-                val homeFile = File(homeDir)
-                if (!homeFile.isDirectory && !homeFile.mkdirs()) {
-                    throw java.io.IOException("Cannot create $homeFile")
+                val homeDirFile = File(homeDir)
+                if (!homeDirFile.isDirectory && !homeDirFile.mkdirs()) {
+                    throw java.io.IOException("Cannot create $homeDirFile")
                 }
+
+                val zipFile = File(homeDir, "engine-data.zip")
+                if (!zipFile.exists()) {
+                    try {
+                        context.assets.open("engine-data.zip").use { input ->
+                            val tempFile = File(cacheDir, "engine-data.zip.tmp")
+                            tempFile.outputStream().use { output ->
+                                input.copyTo(output)
+                            }
+                            HorizonInstaller.copyEngineData(homeDir, tempFile.absolutePath)
+                            tempFile.delete()
+                        }
+                    } catch (_: Throwable) {}
+                }
+
                 Log.i(TAG, "Horizon engine verification failed; installing/repairing engine resources...")
                 val installError = HorizonInstaller.install(homeDir, cacheDir, object : HorizonInstaller.Listener {
                     override fun onProgress(stageIndex: Int, label: String?, done: Long, total: Long) {
