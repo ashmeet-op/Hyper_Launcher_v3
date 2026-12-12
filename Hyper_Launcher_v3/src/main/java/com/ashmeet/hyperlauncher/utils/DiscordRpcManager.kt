@@ -39,8 +39,8 @@ object DiscordRpcManager {
     private var appId: Long = DEFAULT_APP_ID
     private var currentDetails: String = "In Launcher"
     private var currentState: String = "Hyper Launcher"
-    private var currentLargeImage: String = "hyper_logo"
-    private var currentLargeText: String = "Hyper Launcher"
+    private var currentLargeImage: String? = null
+    private var currentLargeText: String? = null
     private var startTimestamp: Long = System.currentTimeMillis()
 
     private var rpcJob: Job? = null
@@ -53,8 +53,8 @@ object DiscordRpcManager {
     fun startRpc(
         details: String = "In Launcher",
         state: String = "Hyper Launcher",
-        largeImage: String = "hyper_logo",
-        largeText: String = "Hyper Launcher"
+        largeImage: String? = null,
+        largeText: String? = null
     ) {
         if (!LauncherPreferences.PREF_ENABLE_RPC) return
 
@@ -183,10 +183,14 @@ object DiscordRpcManager {
                     put("start", startTimestamp)
                 })
             }
-            put("assets", JSONObject().apply {
-                put("large_image", currentLargeImage)
-                put("large_text", currentLargeText)
-            })
+            if (!currentLargeImage.isNullOrBlank()) {
+                put("assets", JSONObject().apply {
+                    put("large_image", currentLargeImage)
+                    if (!currentLargeText.isNullOrBlank()) {
+                        put("large_text", currentLargeText)
+                    }
+                })
+            }
         }
 
         return JSONObject().apply {
@@ -255,10 +259,14 @@ object DiscordRpcManager {
                                     put("start", startTimestamp / 1000)
                                 })
                             }
-                            put("assets", JSONObject().apply {
-                                put("large_image", currentLargeImage)
-                                put("large_text", currentLargeText)
-                            })
+                            if (!currentLargeImage.isNullOrBlank()) {
+                                put("assets", JSONObject().apply {
+                                    put("large_image", currentLargeImage)
+                                    if (!currentLargeText.isNullOrBlank()) {
+                                        put("large_text", currentLargeText)
+                                    }
+                                })
+                            }
                         })
                     })
                     put("nonce", UUID.randomUUID().toString())
@@ -340,7 +348,7 @@ object DiscordRpcManager {
 
     private class LocalSocketWrapper(private val socket: LocalSocket) : SocketWrapper {
         override val inputStream: InputStream get() = socket.inputStream
-        override val outputStream: OutputStream get() = socket.outputStream
+        override val outputStream: OutputStream get() = socket.getOutputStream()
         override fun close() {
             try { socket.close() } catch (_: Exception) {}
         }

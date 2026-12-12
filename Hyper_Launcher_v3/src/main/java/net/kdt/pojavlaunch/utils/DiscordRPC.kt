@@ -15,6 +15,11 @@ object DiscordRPC {
     const val DEFAULT_APP_ID = "1557366086293520466"
     const val APP_NAME = "Hyper Launcher"
 
+    const val BUTTON1_LABEL = "Join Discord"
+    const val BUTTON1_URL = "https://discord.gg/GxTY8Ckxry"
+    const val BUTTON2_LABEL = "YouTube"
+    const val BUTTON2_URL = "https://www.youtube.com/@Hyper-Launcher"
+
     @Volatile
     private var sInitialized = false
 
@@ -25,10 +30,10 @@ object DiscordRPC {
     private var sDetails: String? = null
 
     @Volatile
-    private var sLargeImage: String = "hyper_logo"
+    private var sLargeImage: String? = null
 
     @Volatile
-    private var sLargeText: String = "Hyper Launcher"
+    private var sLargeText: String? = null
 
     @Volatile
     private var sStartTimestampMs: Long = 0
@@ -82,8 +87,8 @@ object DiscordRPC {
     fun updatePresence(
         state: String?,
         details: String?,
-        largeImage: String = "hyper_logo",
-        largeText: String = "Hyper Launcher"
+        largeImage: String? = null,
+        largeText: String? = null
     ) {
         sState = state
         sDetails = details
@@ -124,8 +129,8 @@ object DiscordRPC {
                 sStartTimestampMs,
                 DiscordSdkBridge.DISPLAY_NAME,
                 null, null,
-                null, null,
-                null, null
+                BUTTON1_LABEL, BUTTON1_URL,
+                BUTTON2_LABEL, BUTTON2_URL
             )
         } catch (t: Throwable) {
             Log.w(TAG, "Discord presence update failed", t)
@@ -142,8 +147,8 @@ object DiscordRPC {
         sInitialized = false
         sState = null
         sDetails = null
-        sLargeImage = "hyper_logo"
-        sLargeText = "Hyper Launcher"
+        sLargeImage = null
+        sLargeText = null
         sStartTimestampMs = 0L
         try {
             DiscordSdkBridge.clearRichPresence()
