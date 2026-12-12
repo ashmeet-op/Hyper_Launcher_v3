@@ -34,9 +34,13 @@
 -keep class com.ashmeet.hyperlauncher.fragments.settings.LauncherPreferenceExperimentalFragment { *; }
 -keep class com.ashmeet.hyperlauncher.fragments.settings.LauncherPreferenceMiscellaneousFragment { *; }
 
-# Minecraft JSON classes (GSON mapping and Reflection)
+# Minecraft and Launcher JSON classes (GSON mapping and Reflection)
 -keep class com.ashmeet.hyperbackend.JVersionList** { *; }
 -keep class com.ashmeet.hyperbackend.modloaders.modpacks.api.** { *; }
+-keep class com.ashmeet.hyperlauncher.instances.** { *; }
+-keep class com.ashmeet.hyperlauncher.authenticator.** { *; }
+-keep class com.ashmeet.hyperlauncher.vulkan.** { *; }
+-keep class com.ashmeet.hyperlauncher.modloaders.** { *; }
 
 # JNI keep rules
 -keep class git.artdeell.dnbootstrap.glfw.GLFW { *; }
