@@ -27,11 +27,25 @@ open class LocaleUtils(base: Context?) : ContextWrapper(base) {
             val locale: Locale = if (forceEnglish) {
                 Locale.ENGLISH
             } else if (prefLang != "system") {
-                if (prefLang.contains("-")) {
-                    val parts = prefLang.split("-")
-                    Locale.Builder().setLanguage(parts[0]).setRegion(parts[1]).build()
-                } else {
-                    Locale.Builder().setLanguage(prefLang).build()
+                try {
+                    val tag = prefLang.replace('_', '-')
+                    val parsed = Locale.forLanguageTag(tag)
+                    if (parsed.language.isNotEmpty()) {
+                        parsed
+                    } else {
+                        Locale.Builder().setLanguage(prefLang).build()
+                    }
+                } catch (_: Throwable) {
+                    if (prefLang.contains("-")) {
+                        val parts = prefLang.split("-")
+                        try {
+                            Locale.Builder().setLanguage(parts[0]).setRegion(parts[1]).build()
+                        } catch (_: Throwable) {
+                            Locale.Builder().setLanguage(parts[0]).build()
+                        }
+                    } else {
+                        Locale.Builder().setLanguage(prefLang).build()
+                    }
                 }
             } else {
                 return LocaleUtils(context)
