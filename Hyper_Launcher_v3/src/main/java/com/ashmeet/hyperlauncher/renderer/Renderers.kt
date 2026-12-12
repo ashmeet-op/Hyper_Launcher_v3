@@ -27,12 +27,6 @@ object Renderers {
      */
     fun getRenderers(): List<RendererInterface> = renderers
 
-    fun addRenderers(vararg renderers: RendererInterface) {
-        renderers.forEach { renderer ->
-            addRenderer(renderer)
-        }
-    }
-
     fun addRenderer(renderer: RendererInterface): Boolean {
         return if (renderers.any { it.getUniqueIdentifier() == renderer.getUniqueIdentifier() }) {
             Log.w(TAG, "The unique identifier of this renderer (${renderer.getRendererName()} - ${renderer.getUniqueIdentifier()}) conflicts with an already loaded renderer. " +
