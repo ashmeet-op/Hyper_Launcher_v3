@@ -28,10 +28,6 @@ public class Instance extends DisplayInstance {
     public String controlLayout;
     public boolean sharedData;
     public String hyperClientVersion;
-    public Float horizonRenderScale;
-    public String horizonOrientation;
-    public String horizonInputHost;
-    public boolean horizonUseHorizonControls;
 
     protected Instance() {
     }
@@ -77,7 +73,7 @@ public class Instance extends DisplayInstance {
     }
 
     public String getLaunchRenderer() {
-        if(HyperUtils.isValidString(renderer)) return renderer;
+        if (HyperUtils.isValidString(renderer)) return renderer;
         return LauncherPreferences.PREF_RENDERER;
     }
 

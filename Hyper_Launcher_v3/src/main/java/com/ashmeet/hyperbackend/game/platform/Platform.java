@@ -9,7 +9,7 @@ import android.view.InputDevice;
 import android.view.Surface;
 import android.view.View;
 
-import com.ashmeet.hyperbackend.awt.AWTBridge;
+import com.ashmeet.hyperlauncher.awt.AWTBridge;
 import com.ashmeet.hyperbackend.game.GameView;
 import com.ashmeet.hyperbackend.game.GameActivity;
 import com.ashmeet.hyperlauncher.utils.HyperUtils;

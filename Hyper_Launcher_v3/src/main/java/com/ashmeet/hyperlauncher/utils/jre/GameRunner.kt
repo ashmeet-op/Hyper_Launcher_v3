@@ -13,18 +13,17 @@ import com.ashmeet.hyperbackend.game.renderer.RenderSpec
 import com.ashmeet.hyperbackend.game.renderer.def.Renderers
 import com.ashmeet.hyperbackend.game.renderer.impl.GLESRenderSpec
 import com.ashmeet.hyperbackend.instances.Instance
-import com.ashmeet.hyperlauncher.context.LifecycleAwareAlertDialog
-import com.ashmeet.hyperlauncher.modloaders.lwjgl3ify.Lwjgl3ifyUtils
 import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.accounts.Account
 import com.ashmeet.hyperlauncher.authenticator.impl.MicrosoftBackgroundLogin
+import com.ashmeet.hyperlauncher.context.LifecycleAwareAlertDialog
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
+import com.ashmeet.hyperlauncher.modloaders.lwjgl3ify.Lwjgl3ifyUtils
 import com.ashmeet.hyperlauncher.plugin.library.LibraryPlugin
 import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_ZINK_PREFER_SYSTEM_DRIVER
-import com.ashmeet.hyperlauncher.utils.skin.SkinManager
 import com.ashmeet.hyperlauncher.utils.Architecture
 import com.ashmeet.hyperlauncher.utils.DateUtils
 import com.ashmeet.hyperlauncher.utils.DiscordRpcManager
@@ -37,6 +36,7 @@ import com.ashmeet.hyperlauncher.utils.JREUtils
 import com.ashmeet.hyperlauncher.utils.JSONUtils
 import com.ashmeet.hyperlauncher.utils.MCOptionUtils
 import com.ashmeet.hyperlauncher.utils.OldVersionsUtils
+import com.ashmeet.hyperlauncher.utils.skin.SkinManager
 import net.ashmeet.hyperlauncher.R
 import java.io.File
 import java.io.IOException
@@ -90,7 +90,27 @@ object GameRunner {
     }
 
     private fun isGl4esCompatible(version: JVersionList.Version): Boolean {
-        return DateUtils.dateBefore(DateUtils.getOriginalReleaseDate(version), 2025, 1, 7)
+        val id = (version.id ?: "").lowercase()
+        val inherits = (version.inheritsFrom ?: "").lowercase()
+        return id.contains("1.12") || inherits.contains("1.12") ||
+                id.contains("1.8") || inherits.contains("1.8") ||
+                id.contains("1.7") || inherits.contains("1.7") ||
+                id.contains("1.16") || inherits.contains("1.16") ||
+                id.contains("1.15") || inherits.contains("1.15") ||
+                id.contains("1.14") || inherits.contains("1.14") ||
+                id.contains("1.13") || inherits.contains("1.13") ||
+                id.contains("1.11") || inherits.contains("1.11") ||
+                id.contains("1.10") || inherits.contains("1.10") ||
+                id.contains("1.9") || inherits.contains("1.9") ||
+                id.contains("1.6") || inherits.contains("1.6") ||
+                id.contains("1.5") || inherits.contains("1.5") ||
+                id.contains("1.4") || inherits.contains("1.4") ||
+                id.contains("1.3") || inherits.contains("1.3") ||
+                id.contains("1.2") || inherits.contains("1.2") ||
+                id.contains("1.1") || inherits.contains("1.1") ||
+                id.contains("1.0") || inherits.contains("1.0") ||
+                id.contains("b1.") || inherits.contains("b1.") ||
+                id.contains("alpha") || inherits.contains("infdev") || inherits.contains("rd-") || DateUtils.dateBefore(DateUtils.getOriginalReleaseDate(version), 2025, 1, 7)
     }
 
     private fun isCompatContext(version: JVersionList.Version): Boolean {
@@ -212,7 +232,7 @@ object GameRunner {
 
         val renderer = gameRenderer.currentRenderer
 
-        if (!versionInfo.disableRendererChecks) {
+        if (!versionInfo.disableRendererChecks && !HyperUtils.isValidString(instance.renderer)) {
             if (isCompatContext(versionInfo) && !hasAngelica(gamedir) && renderer is GLESRenderSpec.LTWRenderSpec) {
                 val gl4es = GameRenderer.getKnownRenderer(Renderers.GL4ES_RENDERER)
                 if (gl4es != null) {

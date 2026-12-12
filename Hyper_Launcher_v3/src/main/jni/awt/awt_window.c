@@ -142,7 +142,7 @@ static void update_dims(jint width, jint height) {
 }
 
 JNIEXPORT void JNICALL
-Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeBeginRendering(JNIEnv *env,
+Java_com_ashmeet_hyperlauncher_awt_AWTBridge_nativeBeginRendering(JNIEnv *env,
                                                                  jobject clazz,
                                                                  jobject surface,
                                                                  jint bridge_width,
@@ -158,7 +158,7 @@ Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeBeginRendering(JNIEnv *env,
 }
 
 JNIEXPORT void JNICALL
-Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeMoveWindow(JNIEnv *env,
+Java_com_ashmeet_hyperlauncher_awt_AWTBridge_nativeMoveWindow(JNIEnv *env,
                                                              jclass clazz, jint xoff,
                                                              jint yoff) {
     if (JNIEnv_InputRuntime == NULL) {
@@ -217,13 +217,13 @@ Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeMoveWindow(JNIEnv *env,
 }
 
 JNIEXPORT void JNICALL
-Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeEndRendering(JNIEnv *env,
+Java_com_ashmeet_hyperlauncher_awt_AWTBridge_nativeEndRendering(JNIEnv *env,
                                                                jclass clazz) {
     render_loop_shutdown();
 }
 
 JNIEXPORT void JNICALL
-Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeResize(JNIEnv *env, jclass clazz,
+Java_com_ashmeet_hyperlauncher_awt_AWTBridge_nativeResize(JNIEnv *env, jclass clazz,
                                                          jint bridge_width,
                                                          jint bridge_height) {
     update_dims(bridge_width, bridge_height);

@@ -60,7 +60,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
 import com.ashmeet.hyperbackend.JVersionList
 import com.ashmeet.hyperbackend.Logger
-import com.ashmeet.hyperbackend.awt.AWTActivity
+import com.ashmeet.hyperlauncher.awt.AWTActivity
 import com.ashmeet.hyperbackend.customcontrols.ControlLayout
 import com.ashmeet.hyperbackend.customcontrols.EditorExitable
 import com.ashmeet.hyperbackend.game.GameActivity

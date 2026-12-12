@@ -4,7 +4,7 @@ package com.ashmeet.hyperbackend.game.platform.backend;
 import android.view.Surface;
 
 import com.ashmeet.hyperbackend.CallbackBridge;
-import com.ashmeet.hyperbackend.awt.AWTBridge;
+import com.ashmeet.hyperlauncher.awt.AWTBridge;
 import com.ashmeet.hyperbackend.game.platform.Platform;
 import com.ashmeet.hyperlauncher.utils.NativeLibraryLoader;
 

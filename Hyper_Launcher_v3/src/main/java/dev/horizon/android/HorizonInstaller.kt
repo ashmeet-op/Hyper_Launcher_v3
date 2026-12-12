@@ -12,14 +12,25 @@ object HorizonInstaller {
         return nativeReady(home)
     }
 
+    fun verify(home: String?): Boolean {
+        return nativeVerify(home)
+    }
+
+    fun copyEngineData(home: String?, sourcePath: String?): Boolean {
+        return nativeCopyEngineData(home, sourcePath)
+    }
+
     fun install(home: String?, cache: String?, listener: Listener?): String? {
         return nativeInstall(home, cache, listener)
     }
 
     private external fun nativeReady(home: String?): Boolean
 
-    private external fun nativeInstall(home: String?, cache: String?, listener: Listener?): String?
+    private external fun nativeVerify(home: String?): Boolean
 
+    private external fun nativeCopyEngineData(home: String?, sourcePath: String?): Boolean
+
+    private external fun nativeInstall(home: String?, cache: String?, listener: Listener?): String?
 
     interface Listener {
         fun onProgress(stageIndex: Int, label: String?, done: Long, total: Long)

@@ -123,9 +123,6 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
             if (context instanceof GameActivity) {
                 inst = ((GameActivity) context).instance;
             }
-            if (inst != null && !inst.horizonUseHorizonControls) {
-                return super.onTouchEvent(e);
-            }
             int pointerIndex = e.getActionIndex();
             int action = e.getActionMasked();
             float x = e.getX(pointerIndex);

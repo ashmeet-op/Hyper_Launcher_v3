@@ -62,18 +62,20 @@ object HorizonUtils {
             try {
                 Log.i(TAG, "engine-data.zip missing from $homeDir, copying from assets...")
                 copyEngineData(context, homeFile)
+                File(homeFile, ".horizon_installed").delete()
             } catch (e: Throwable) {
                 Log.e(TAG, "Failed to copy engine data zip from assets", e)
             }
         }
 
-        if (HorizonInstaller.isReady(homeDir)) {
-            Log.i(TAG, "Horizon engine is ready; launching activity instantly...")
+        val installedMarker = File(homeFile, ".horizon_installed")
+        if (installedMarker.exists() && HorizonInstaller.isReady(homeDir) && HorizonInstaller.verify(homeDir)) {
+            Log.i(TAG, "Horizon engine is ready, installed, and verified; launching activity instantly...")
             startHorizonActivity(context, configureIntent)
             return
         }
 
-        var statusTextState by mutableStateOf("Initializing Horizon installation...")
+        var statusTextState by mutableStateOf("Initializing Horizon verification & repair...")
         var isIndeterminateState by mutableStateOf(true)
         var progressState by mutableFloatStateOf(0f)
         var installerDialog: Dialog? = null
@@ -96,7 +98,8 @@ object HorizonUtils {
                             HorizonInstallerDialog(
                                 statusText = statusTextState,
                                 isIndeterminate = isIndeterminateState,
-                                progress = progressState
+                                progress = progressState,
+                                titleText = "Horizon Engine"
                             )
                         }
                     }
@@ -116,11 +119,13 @@ object HorizonUtils {
                 if (!homeFile.isDirectory && !homeFile.mkdirs()) {
                     throw java.io.IOException("Cannot create $homeFile")
                 }
-                if (!HorizonInstaller.isReady(homeDir)) {
+                val installedMarker = File(homeFile, ".horizon_installed")
+                if (!installedMarker.exists() || !HorizonInstaller.verify(homeDir)) {
                     Log.i(TAG, "Copying engine data...")
                     copyEngineData(context, homeFile)
+                    installedMarker.delete()
                 }
-                Log.i(TAG, "Horizon engine not ready; installing engine resources...")
+                Log.i(TAG, "Horizon engine verification failed or incomplete; installing/repairing engine resources...")
                 val installError = HorizonInstaller.install(homeDir, cacheDir, object : HorizonInstaller.Listener {
                     override fun onProgress(stageIndex: Int, label: String?, done: Long, total: Long) {
                         val stageName = label ?: "Stage ${stageIndex + 1}/${HorizonInstaller.STAGE_COUNT}"
@@ -146,6 +151,9 @@ object HorizonUtils {
                         Toast.makeText(context, "Horizon installation failed: $installError", Toast.LENGTH_LONG).show()
                     } else {
                         Log.i(TAG, "Horizon engine installation completed successfully. Launching Horizon instantly...")
+                        try {
+                            installedMarker.createNewFile()
+                        } catch (_: Throwable) {}
                         startHorizonActivity(context, configureIntent)
                     }
                 }
@@ -188,9 +196,10 @@ object HorizonUtils {
     private fun copyEngineData(context: Context, home: File) {
         val engineDataName = "engine-data.zip"
         val target = File(home, engineDataName)
-        val partial = File(home, "$engineDataName.host-partial")
+        val tempSource = File(context.cacheDir, "temp-$engineDataName")
+
         context.assets.open(engineDataName).use { input ->
-            FileOutputStream(partial).use { output ->
+            FileOutputStream(tempSource).use { output ->
                 val buffer = ByteArray(64 * 1024)
                 var read: Int
                 while (input.read(buffer).also { read = it } != -1) {
@@ -198,11 +207,27 @@ object HorizonUtils {
                 }
             }
         }
-        if (target.exists() && !target.delete()) {
-            throw java.io.IOException("Cannot replace $target")
-        }
-        if (!partial.renameTo(target)) {
-            throw java.io.IOException("Cannot write $target")
+
+        val copiedNatively = HorizonInstaller.copyEngineData(home.absolutePath, tempSource.absolutePath)
+        tempSource.delete()
+
+        if (!copiedNatively) {
+            val partial = File(home, "$engineDataName.host-partial")
+            context.assets.open(engineDataName).use { input ->
+                FileOutputStream(partial).use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var read: Int
+                    while (input.read(buffer).also { read = it } != -1) {
+                        output.write(buffer, 0, read)
+                    }
+                }
+            }
+            if (target.exists() && !target.delete()) {
+                throw java.io.IOException("Cannot replace $target")
+            }
+            if (!partial.renameTo(target)) {
+                throw java.io.IOException("Cannot write $target")
+            }
         }
     }
 

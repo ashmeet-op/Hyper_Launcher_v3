@@ -302,11 +302,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
             if (isHorizon) {
                 setTitle("HorizonLauncher (" + version + ")");
-                if (instance != null && !instance.horizonUseHorizonControls) {
-                    if (mControlLayout != null) {
-                        mControlLayout.setVisibility(View.GONE);
-                    }
-                }
             } else {
                 setTitle("HyperLauncher (" + version + ")");
             }

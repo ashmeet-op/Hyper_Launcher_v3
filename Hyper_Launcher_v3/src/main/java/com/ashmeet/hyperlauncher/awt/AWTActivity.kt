@@ -1,6 +1,4 @@
-@file:Suppress("SameReturnValue")
-
-package com.ashmeet.hyperbackend.awt
+package com.ashmeet.hyperlauncher.awt
 
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
@@ -16,25 +14,28 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import com.ashmeet.hyperlauncher.activity.BaseActivity
-import com.ashmeet.hyperlauncher.activity.HyperApplication
-import com.ashmeet.hyperlauncher.screens.activity.JavaGuiLauncherScreen
-import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
-import com.ashmeet.hyperlauncher.utils.HyperUtils
-import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperbackend.*
+import com.ashmeet.hyperbackend.CallbackBridge
+import com.ashmeet.hyperbackend.Logger
 import com.ashmeet.hyperbackend.customcontrols.keyboard.TouchCharInput
 import com.ashmeet.hyperbackend.game.platform.Platform
 import com.ashmeet.hyperbackend.game.platform.backend.AWTBackend
-import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
+import com.ashmeet.hyperlauncher.activity.BaseActivity
+import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.runtime.Runtime
+import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
+import com.ashmeet.hyperlauncher.screens.activity.JavaGuiLauncherScreen
+import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
+import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.JREUtils
 import com.ashmeet.hyperlauncher.utils.MathUtils
 import com.ashmeet.hyperlauncher.utils.SingleTapConfirm
 import com.ashmeet.hyperlauncher.utils.jre.JavaRunner
+import net.ashmeet.hyperlauncher.R
 import org.apache.commons.io.IOUtils
 import java.io.File
 import java.io.FileOutputStream
@@ -167,6 +168,7 @@ class AWTActivity : BaseActivity() {
         return true
     }
 
+    @Suppress("SameReturnValue")
     private fun handleAwtViewTouch(v: View, event: MotionEvent): Boolean {
         val x = event.x
         val y = event.y

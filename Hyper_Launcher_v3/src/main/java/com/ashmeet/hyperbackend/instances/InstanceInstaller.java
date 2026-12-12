@@ -11,7 +11,7 @@ import androidx.annotation.NonNull;
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout;
 
 import net.ashmeet.hyperlauncher.R;
-import com.ashmeet.hyperbackend.awt.AWTActivity;
+import com.ashmeet.hyperlauncher.awt.AWTActivity;
 import com.ashmeet.hyperlauncher.activity.LauncherActivity;
 import com.ashmeet.hyperlauncher.activity.HyperApplication;
 import com.ashmeet.hyperlauncher.utils.HyperUtils;

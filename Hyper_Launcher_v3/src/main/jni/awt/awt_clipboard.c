@@ -25,7 +25,7 @@ void register_methods_clipboard(JNIEnv *env) {
 }
 
 JNIEXPORT void JNICALL
-Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeClipboardReceived(JNIEnv *env, jclass clazz,
+Java_com_ashmeet_hyperlauncher_awt_AWTBridge_nativeClipboardReceived(JNIEnv *env, jclass clazz,
                                                                     jstring clipboardData,
                                                                     jstring clipboardDataMime) {
     if (method_SystemClipboardDataReceived == NULL || class_CTCClipboard == NULL) return;

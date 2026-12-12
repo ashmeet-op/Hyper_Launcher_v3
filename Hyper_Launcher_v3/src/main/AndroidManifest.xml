@@ -117,7 +117,7 @@
             android:theme="@style/AppTheme" />
         <activity
             android:process=":gui_installer"
-            android:name="com.ashmeet.hyperbackend.awt.AWTActivity"
+            android:name="com.ashmeet.hyperlauncher.awt.AWTActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode"
             android:screenOrientation="sensorLandscape" />
         <activity

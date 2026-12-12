@@ -42,7 +42,7 @@ static void invokeReceiveInput(jint type, jint i1, jint i2, jint i3, jint i4) {
 
 
 JNIEXPORT void JNICALL
-Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeSendCursorPos(JNIEnv *env,
+Java_com_ashmeet_hyperlauncher_awt_AWTBridge_nativeSendCursorPos(JNIEnv *env,
                                                                 jclass clazz, jint x,
                                                                 jint y) {
     invokeReceiveInput(EVENT_TYPE_CURSOR_POS, (jint) ((float) x * inputXRatio),
@@ -50,7 +50,7 @@ Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeSendCursorPos(JNIEnv *env,
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeSendKeyEvent(JNIEnv *env,
+Java_com_ashmeet_hyperlauncher_awt_AWTBridge_nativeSendKeyEvent(JNIEnv *env,
                                                                jclass clazz,
                                                                jint keycode,
                                                                jint state, jint mods,
@@ -62,7 +62,7 @@ Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeSendKeyEvent(JNIEnv *env,
 }
 
 JNIEXPORT void JNICALL
-Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeSendMouseEvent(JNIEnv *env,
+Java_com_ashmeet_hyperlauncher_awt_AWTBridge_nativeSendMouseEvent(JNIEnv *env,
                                                                 jclass clazz,
                                                                 jint button,
                                                                 jint state,
@@ -73,7 +73,7 @@ Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeSendMouseEvent(JNIEnv *env,
 }
 
 JNIEXPORT void JNICALL
-Java_com_ashmeet_hyperbackend_awt_AWTBridge_nativeTypeChars(JNIEnv *env, jclass clazz,
+Java_com_ashmeet_hyperlauncher_awt_AWTBridge_nativeTypeChars(JNIEnv *env, jclass clazz,
                                                             jstring chars) {
     jsize len = (*env)->GetStringLength(env, chars);
     const jchar *nchars = (*env)->GetStringChars(env, chars, NULL);

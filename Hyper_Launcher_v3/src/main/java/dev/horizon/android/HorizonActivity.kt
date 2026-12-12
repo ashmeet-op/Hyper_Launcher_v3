@@ -2,7 +2,6 @@ package dev.horizon.android
 
 import android.app.NativeActivity
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -379,7 +378,6 @@ open class HorizonActivity : NativeActivity(),
         hideSystemUI()
         LauncherPreferences.loadPreferences(this)
         updateWindowSize()
-        updateOrientation()
 
         setupHorizonHandoffEnvironment()
 
@@ -411,18 +409,6 @@ open class HorizonActivity : NativeActivity(),
     fun onGrabStateChanged(grabbing: Boolean) {
         Platform.grabStateChanged(grabbing)
         updateOverlayFocusableState()
-    }
-
-    fun updateOrientation(orientationStr: String? = null) {
-        val orientation = orientationStr ?: instance?.horizonOrientation ?: "sensor_landscape"
-        val reqOrientation = when (orientation) {
-            "sensor_portrait", "portrait" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-            "auto", "unspecified", "full_sensor" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR
-            else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        }
-        if (requestedOrientation != reqOrientation) {
-            requestedOrientation = reqOrientation
-        }
     }
 
     private fun extra(intent: Intent?, key: String): String? {
@@ -759,9 +745,6 @@ open class HorizonActivity : NativeActivity(),
         controlLayout?.post {
             HyperUtils.getDisplayMetrics(this)
             loadControls()
-            if (instance?.horizonUseHorizonControls == true) {
-                controlLayout?.visibility = View.GONE
-            }
         }
     }
 
@@ -1002,7 +985,6 @@ open class HorizonActivity : NativeActivity(),
         super.onResume()
         isActivityActive = true
         LauncherPreferences.loadPreferences(this)
-        updateOrientation()
         val scale4x = LauncherPreferences.PREF_MOUSESCALE * 4f
         weakCursor?.get()?.setCursorScale(scale4x)
         HorizonInput.setMouseScale(scale4x)

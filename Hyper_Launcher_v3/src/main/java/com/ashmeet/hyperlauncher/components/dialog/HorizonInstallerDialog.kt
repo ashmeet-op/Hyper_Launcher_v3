@@ -18,13 +18,14 @@ import androidx.compose.ui.unit.dp
 fun HorizonInstallerDialog(
     statusText: String,
     isIndeterminate: Boolean,
-    progress: Float
+    progress: Float,
+    titleText: String = "Horizon Engine"
 ) {
     AlertDialog(
-        onDismissRequest = { /* Non-cancelable during installation */ },
+        onDismissRequest = { /* Non-cancelable during installation/verification */ },
         title = {
             Text(
-                text = "Setting up Horizon Engine",
+                text = titleText,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
