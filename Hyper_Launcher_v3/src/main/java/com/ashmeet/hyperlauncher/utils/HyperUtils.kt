@@ -60,23 +60,23 @@ import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
 import com.ashmeet.hyperbackend.JVersionList
 import com.ashmeet.hyperbackend.Logger
-import com.ashmeet.hyperlauncher.awt.AWTActivity
 import com.ashmeet.hyperbackend.customcontrols.ControlLayout
 import com.ashmeet.hyperbackend.customcontrols.EditorExitable
 import com.ashmeet.hyperbackend.game.GameActivity
-import com.ashmeet.hyperlauncher.instances.Instance
-import com.ashmeet.hyperlauncher.context.ContextExecutor
-import com.ashmeet.hyperlauncher.context.ContextExecutorTask
 import com.ashmeet.hyperbackend.value.DependentLibrary
 import com.ashmeet.hyperbackend.value.LibraryArtifact
-import com.ashmeet.hyperlauncher.activity.MissingStorageActivity
 import com.ashmeet.hyperlauncher.activity.HyperApplication
+import com.ashmeet.hyperlauncher.activity.MissingStorageActivity
 import com.ashmeet.hyperlauncher.activity.ShowErrorActivity
+import com.ashmeet.hyperlauncher.awt.AWTActivity
 import com.ashmeet.hyperlauncher.components.HyperAlertDialog
 import com.ashmeet.hyperlauncher.components.HyperOutlinedTextField
 import com.ashmeet.hyperlauncher.components.dialog.ControlSelectorDialog
 import com.ashmeet.hyperlauncher.components.dialog.GenericComposeDialogFragment
 import com.ashmeet.hyperlauncher.components.dialog.SimpleAlertDialog
+import com.ashmeet.hyperlauncher.context.ContextExecutor
+import com.ashmeet.hyperlauncher.context.ContextExecutorTask
+import com.ashmeet.hyperlauncher.instances.Instance
 import com.ashmeet.hyperlauncher.plugin.natives.NativePluginManager
 import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
@@ -1121,7 +1121,7 @@ object HyperUtils {
     }
 
     @JvmStatic
-    fun applyFCLPluginHooks(javaArgList: MutableList<String>?, @Suppress("UNUSED_PARAMETER") gameDir: File?) {
+    fun applyFCLPluginHooks(javaArgList: MutableList<String>?) {
         javaArgList?.addAll(NativePluginManager.getJVMEnv())
     }
 

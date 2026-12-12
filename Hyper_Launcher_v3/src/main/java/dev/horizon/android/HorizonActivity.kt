@@ -79,11 +79,11 @@ import com.ashmeet.hyperbackend.game.GameActivity
 import com.ashmeet.hyperbackend.game.GameView
 import com.ashmeet.hyperbackend.game.platform.Platform
 import com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend
-import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.context.ContextExecutor
 import com.ashmeet.hyperlauncher.fragments.dialog.EditControlSideDialog
 import com.ashmeet.hyperlauncher.fragments.dialog.QuickSettingSideDialog
 import com.ashmeet.hyperlauncher.fragments.dialog.SideDialogView
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.screens.game.LoggerView
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_ENABLE_GYRO
@@ -854,14 +854,13 @@ open class HorizonActivity : NativeActivity(),
     private fun onAction(action: Int) {
         if (isInEditor) {
             when (action) {
-                -1 -> {}
+                -1, 6 -> exitEditor()
                 0 -> controlLayout?.addControlButton(ControlData("New"))
                 1 -> controlLayout?.addDrawer(ControlDrawerData())
                 2 -> controlLayout?.addJoystickButton(ControlJoystickData())
                 3 -> controlLayout?.openLoadDialog()
                 4 -> controlLayout?.openSaveDialog(this)
                 5 -> controlLayout?.openSetDefaultDialog()
-                6 -> controlLayout?.openExitDialog(this)
             }
         } else {
             when (action) {
@@ -877,17 +876,12 @@ open class HorizonActivity : NativeActivity(),
     private fun openCustomControls() {
         isInEditor = true
         mainComposeView?.let { view ->
-            LauncherComposeHelper.setBaseMainContent(
+            LauncherComposeHelper.setControlsEditorContent(
                 view,
-                isInEditor,
-                controlLayout!!,
-                loggerView!!,
-                null,
-                true,
-                { updateOverlayFocusableState() },
-                { controller -> drawerController = controller },
-                { action -> onAction(action) }
-            )
+                controlLayout!!
+            ) { action ->
+                onAction(action)
+            }
         }
         controlLayout?.setModifiable(true)
         updateOverlayFocusableState()

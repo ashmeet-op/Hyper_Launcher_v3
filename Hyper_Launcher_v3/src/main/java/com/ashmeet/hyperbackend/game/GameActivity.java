@@ -325,6 +325,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         if (isInEditor) {
             switch (action) {
                 case -1:
+                    mControlLayout.askToExit(this);
                     break;
                 case 0: mControlLayout.addControlButton(new ControlData("New")); break;
                 case 1: mControlLayout.addDrawer(new ControlDrawerData()); break;

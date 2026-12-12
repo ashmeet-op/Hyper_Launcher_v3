@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
 import net.ashmeet.hyperlauncher.R
 
 
-@SuppressLint("LocalContextGetResourceValueCall", "UseKtx")
+@SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun ControlsEditorScreen(
     controlLayout: ControlLayout,

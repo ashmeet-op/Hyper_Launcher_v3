@@ -36,6 +36,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.ashmeet.hyperbackend.customcontrols.ControlLayout
+import com.ashmeet.hyperbackend.game.GameView
 import com.ashmeet.hyperlauncher.components.HyperAlertDialog
 import com.ashmeet.hyperlauncher.components.layout.background.LauncherBackground
 import com.ashmeet.hyperlauncher.components.rail.SideNavigationRail
@@ -44,14 +46,12 @@ import com.ashmeet.hyperlauncher.screens.controls.GameControlsScreen
 import com.ashmeet.hyperlauncher.screens.game.GameBasemainScreen
 import com.ashmeet.hyperlauncher.screens.game.LoggerView
 import com.ashmeet.hyperlauncher.theme.PojavTheme
-import com.ashmeet.hyperlauncher.utils.SideDialogUtils
 import com.ashmeet.hyperlauncher.utils.HyperUtils
+import com.ashmeet.hyperlauncher.utils.KeycodeUtils
+import com.ashmeet.hyperlauncher.utils.SideDialogUtils
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import kotlinx.coroutines.launch
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperbackend.customcontrols.ControlLayout
-import com.ashmeet.hyperbackend.game.GameView
-import com.ashmeet.hyperlauncher.utils.KeycodeUtils
 
 object GameComposeHelper {
 
@@ -75,6 +75,7 @@ object GameComposeHelper {
                 val scope = rememberCoroutineScope()
                 var showForceCloseDialog by remember { mutableStateOf(false) }
                 var showCustomKeyDialog by remember { mutableStateOf(false) }
+                var activeAction by remember { mutableStateOf<Int?>(null) }
 
                 LaunchedEffect(drawerState.currentValue, drawerState.targetValue) {
                     val isVisible = drawerState.currentValue != DrawerValue.Closed || drawerState.targetValue != DrawerValue.Closed
@@ -109,7 +110,10 @@ object GameComposeHelper {
                                                     else -> onAction(action)
                                                 }
                                             } else {
-                                                onAction(action)
+                                                when (action) {
+                                                    3, 4, 5 -> activeAction = action
+                                                    else -> onAction(action)
+                                                }
                                             }
                                             scope.launch { drawerState.close() }
                                         },
@@ -150,7 +154,9 @@ object GameComposeHelper {
                                             ControlsEditorScreen(
                                                 controlLayout = layout,
                                                 drawerState = drawerState,
-                                                hostViews = false
+                                                hostViews = false,
+                                                activeAction = activeAction,
+                                                onActionConsumed = { activeAction = null }
                                             )
                                         }
                                     } else {
