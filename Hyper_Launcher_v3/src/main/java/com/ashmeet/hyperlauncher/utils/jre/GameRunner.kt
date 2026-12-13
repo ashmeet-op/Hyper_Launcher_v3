@@ -261,7 +261,6 @@ object GameRunner {
         DiscordRpcManager.startRpc(
             details = instanceName,
             state = "Minecraft $versionId",
-            largeImage = "hyper_logo",
             largeText = "Hyper Launcher"
         )
 
