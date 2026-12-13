@@ -30,7 +30,7 @@ object DiscordRPC {
     private var sDetails: String? = null
 
     @Volatile
-    private var sLargeImage: String? = "hyper_logo"
+    private var sLargeImage: String? = null
 
     @Volatile
     private var sLargeText: String? = "Hyper Launcher"
@@ -86,7 +86,7 @@ object DiscordRPC {
     fun updatePresence(state: String?, details: String?) {
         sState = state
         sDetails = details
-        sLargeImage = "hyper_logo"
+        sLargeImage = null
         sLargeText = "Hyper Launcher"
         if (sStartTimestampMs == 0L) {
             sStartTimestampMs = System.currentTimeMillis()
@@ -140,7 +140,7 @@ object DiscordRPC {
         sInitialized = false
         sState = null
         sDetails = null
-        sLargeImage = "hyper_logo"
+        sLargeImage = null
         sLargeText = "Hyper Launcher"
         sStartTimestampMs = 0L
         try {

@@ -40,7 +40,7 @@ object DiscordRpcManager {
     private var appId: Long = DEFAULT_APP_ID
     private var currentDetails: String = "In Launcher"
     private var currentState: String = "Hyper Launcher"
-    private var currentLargeImage: String? = "hyper_logo"
+    private var currentLargeImage: String? = null
     private var currentLargeText: String? = "Hyper Launcher"
     private var startTimestamp: Long = System.currentTimeMillis()
 
@@ -54,7 +54,7 @@ object DiscordRpcManager {
     fun startRpc(
         details: String = "In Launcher",
         state: String = "Hyper Launcher",
-        largeImage: String? = "hyper_logo",
+        largeImage: String? = null,
         largeText: String? = "Hyper Launcher"
     ) {
         if (!LauncherPreferences.PREF_ENABLE_RPC) return
@@ -63,8 +63,7 @@ object DiscordRpcManager {
         currentState = state
         currentLargeImage = if (InstanceIconProvider.hasStaticIcon(largeImage) && largeImage != "default") {
             largeImage
-        } else {
-            "hyper_logo"
+        } else { null
         }
         currentLargeText = largeText ?: "Hyper Launcher"
         startTimestamp = System.currentTimeMillis()
