@@ -258,12 +258,11 @@ object GameRunner {
         }
 
         val instanceName = instance.name?.takeIf { it.isNotBlank() } ?: (instance.versionId?.takeIf { it.isNotBlank() } ?: "Minecraft Instance")
-        val iconKey = instance.icon?.takeIf { it.isNotBlank() && it != "default" } ?: "hyper_logo"
         DiscordRpcManager.startRpc(
             details = instanceName,
             state = "Minecraft $versionId",
-            largeImage = iconKey,
-            largeText = instanceName
+            largeImage = "hyper_logo",
+            largeText = "Hyper Launcher"
         )
 
         GameRenderer.releaseCache()

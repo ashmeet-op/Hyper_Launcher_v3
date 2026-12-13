@@ -30,10 +30,10 @@ object DiscordRPC {
     private var sDetails: String? = null
 
     @Volatile
-    private var sLargeImage: String? = null
+    private var sLargeImage: String? = "hyper_logo"
 
     @Volatile
-    private var sLargeText: String? = null
+    private var sLargeText: String? = "Hyper Launcher"
 
     @Volatile
     private var sStartTimestampMs: Long = 0
@@ -83,17 +83,11 @@ object DiscordRPC {
     }
 
     @JvmStatic
-    @JvmOverloads
-    fun updatePresence(
-        state: String?,
-        details: String?,
-        largeImage: String? = null,
-        largeText: String? = null
-    ) {
+    fun updatePresence(state: String?, details: String?) {
         sState = state
         sDetails = details
-        sLargeImage = largeImage
-        sLargeText = largeText
+        sLargeImage = "hyper_logo"
+        sLargeText = "Hyper Launcher"
         if (sStartTimestampMs == 0L) {
             sStartTimestampMs = System.currentTimeMillis()
         }
@@ -101,6 +95,7 @@ object DiscordRPC {
             init(DEFAULT_APP_ID)
         }
         if (!sInitialized || !DiscordSdkBridge.isInitialized) return
+        pushLatest()
         startTicker()
     }
 
@@ -111,9 +106,7 @@ object DiscordRPC {
         sPresenceTicker = Executors.newSingleThreadScheduledExecutor { r ->
             Thread(r, "DiscordRPC-Presence").apply { isDaemon = true }
         }
-        sPresenceTicker?.scheduleWithFixedDelay({ pushLatest() }, 0, 60, TimeUnit.SECONDS)
-        sPresenceTicker?.schedule({ pushLatest() }, 1500, TimeUnit.MILLISECONDS)
-        sPresenceTicker?.schedule({ pushLatest() }, 4000, TimeUnit.MILLISECONDS)
+        sPresenceTicker?.scheduleWithFixedDelay({ pushLatest() }, 30, 30, TimeUnit.SECONDS)
     }
 
     private fun pushLatest() {
@@ -147,8 +140,8 @@ object DiscordRPC {
         sInitialized = false
         sState = null
         sDetails = null
-        sLargeImage = null
-        sLargeText = null
+        sLargeImage = "hyper_logo"
+        sLargeText = "Hyper Launcher"
         sStartTimestampMs = 0L
         try {
             DiscordSdkBridge.clearRichPresence()

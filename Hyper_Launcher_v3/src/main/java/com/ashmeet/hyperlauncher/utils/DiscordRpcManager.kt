@@ -4,6 +4,7 @@ import android.net.LocalSocket
 import android.net.LocalSocketAddress
 import android.util.Log
 import com.ashmeet.hyperlauncher.context.ContextExecutor
+import com.ashmeet.hyperlauncher.instances.InstanceIconProvider
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.WebSockets
@@ -39,8 +40,8 @@ object DiscordRpcManager {
     private var appId: Long = DEFAULT_APP_ID
     private var currentDetails: String = "In Launcher"
     private var currentState: String = "Hyper Launcher"
-    private var currentLargeImage: String? = null
-    private var currentLargeText: String? = null
+    private var currentLargeImage: String? = "hyper_logo"
+    private var currentLargeText: String? = "Hyper Launcher"
     private var startTimestamp: Long = System.currentTimeMillis()
 
     private var rpcJob: Job? = null
@@ -53,15 +54,19 @@ object DiscordRpcManager {
     fun startRpc(
         details: String = "In Launcher",
         state: String = "Hyper Launcher",
-        largeImage: String? = null,
-        largeText: String? = null
+        largeImage: String? = "hyper_logo",
+        largeText: String? = "Hyper Launcher"
     ) {
         if (!LauncherPreferences.PREF_ENABLE_RPC) return
 
         currentDetails = details
         currentState = state
-        currentLargeImage = largeImage
-        currentLargeText = largeText
+        currentLargeImage = if (InstanceIconProvider.hasStaticIcon(largeImage) && largeImage != "default") {
+            largeImage
+        } else {
+            "hyper_logo"
+        }
+        currentLargeText = largeText ?: "Hyper Launcher"
         startTimestamp = System.currentTimeMillis()
 
         stopRpc()
@@ -78,7 +83,7 @@ object DiscordRpcManager {
 
             try {
                 DiscordRPC.init(activity, appId.toString())
-                DiscordRPC.updatePresence(state, details, largeImage, largeText)
+                DiscordRPC.updatePresence(state, details)
             } catch (t: Throwable) {
                 Log.w(TAG, "Failed to start native Discord RPC", t)
             }
