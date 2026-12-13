@@ -30,8 +30,6 @@ object HorizonInstaller {
 
     private external fun nativeVerifyEngineData(home: String?): Boolean
 
-    private external fun nativeCopyEngineData(home: String?, source: String?): Boolean
-
     private external fun nativeInstall(home: String?, cache: String?, listener: Listener?): String?
 
     interface Listener {

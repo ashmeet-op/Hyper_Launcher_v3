@@ -36,7 +36,7 @@
 
 # Minecraft and Launcher JSON classes (GSON mapping and Reflection)
 -keep class com.ashmeet.hyperbackend.JVersionList** { *; }
--keep class com.ashmeet.hyperbackend.modloaders.modpacks.api.** { *; }
+-keep class com.ashmeet.hyperbackend.modloaders.** { *; }
 -keep class com.ashmeet.hyperlauncher.instances.** { *; }
 -keep class com.ashmeet.hyperlauncher.authenticator.** { *; }
 -keep class com.ashmeet.hyperlauncher.vulkan.** { *; }
@@ -95,5 +95,14 @@
 -dontwarn com.discord.**
 -dontwarn org.webrtc.**
 -keep class net.kdt.pojavlaunch.discord.DiscordSdkBridge { *; }
+
+# Horizon Android JNI integration classes and callbacks
+-keep class dev.horizon.android.** {
+    *;
+}
+-keepclassmembers class dev.horizon.android.** {
+    *;
+}
+-dontwarn dev.horizon.android.**
 
 
