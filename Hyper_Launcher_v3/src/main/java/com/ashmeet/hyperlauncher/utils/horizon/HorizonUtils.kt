@@ -56,20 +56,27 @@ object HorizonUtils {
             state = "Horizon Engine"
         )
 
+        val selectedInstance = Instances.loadSelectedInstance()
+        val force = selectedInstance?.forceHorizon == true
+
         val homeDir = Instances.SHARED_DATA_DIRECTORY.absolutePath
         val homeFile = Instances.SHARED_DATA_DIRECTORY
-        if (!homeFile.isDirectory) {
-            homeFile.mkdirs()
-        }
 
-        val isVerified = HorizonInstaller.isReady(homeDir) &&
-                HorizonInstaller.verify(homeDir) &&
-                HorizonInstaller.verifyEngineData(homeDir)
+        val isVerified = HorizonInstaller.verify(homeDir) &&
+                HorizonInstaller.verifyEngineData(homeDir) && HorizonInstaller.isReady(homeDir)
 
-        if (isVerified) {
-            Log.i(TAG, "Horizon engine & game data verified successfully on startup; launching activity instantly...")
+        if (isVerified || force) {
+            if (!isVerified && force) {
+                Log.w(TAG, "Force launching Horizon activity, bypassing failed verification/installer...")
+            } else {
+                Log.i(TAG, "Horizon engine & game data verified successfully on startup; launching activity instantly...")
+            }
             startHorizonActivity(context, configureIntent)
             return
+        }
+
+        if (!homeFile.isDirectory) {
+            homeFile.mkdirs()
         }
 
         runInstallerDialogAndInstall(context, configureIntent)

@@ -84,6 +84,8 @@ fun InstanceEditorScreen(
     instanceIcon: Drawable?,
     onChangeIcon: () -> Unit,
     isHorizon: Boolean = false,
+    forceHorizon: Boolean = false,
+    onForceHorizonChange: (Boolean) -> Unit = {},
     hasChanges: Boolean,
     onSave: () -> Unit,
     onDelete: () -> Unit,
@@ -231,6 +233,20 @@ fun InstanceEditorScreen(
                             summary = jvmArgs.ifEmpty { translatedText(stringResource(R.string.use_global_default)) },
                             icon = Icons.Rounded.Terminal,
                             onClick = { showJvmArgsDialog = true }
+                        )
+                    }
+                }
+            }
+
+            if (isHorizon) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SettingsCard(position = CardPosition.SINGLE, useSurface = true) {
+                        SettingsSwitchItem(
+                            title = translatedText("Force Launch Horizon"),
+                            summary = translatedText("Bypasses Horizon engine verification/installer dialog if it fails and forces launching activity"),
+                            checked = forceHorizon,
+                            onCheckedChange = onForceHorizonChange
                         )
                     }
                 }

@@ -15,12 +15,12 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.Fragment
 import com.ashmeet.hyperbackend.game.renderer.RendererCache
-import com.ashmeet.hyperlauncher.instances.Instance
-import com.ashmeet.hyperlauncher.instances.InstanceIconProvider
-import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.fragments.dialog.DeleteConfirmDialogFragment
+import com.ashmeet.hyperlauncher.instances.Instance
+import com.ashmeet.hyperlauncher.instances.InstanceIconProvider
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.profiles.VersionSelectorDialog
 import com.ashmeet.hyperlauncher.runtime.Runtime
 import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
@@ -43,6 +43,7 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
     private var mSelectedRuntime by mutableStateOf<Runtime?>(null)
     private var mSelectedRenderer by mutableStateOf("")
     private var mInstanceIcon by mutableStateOf<Drawable?>(null)
+    private var mForceHorizon by mutableStateOf(false)
 
     private var mInitialInstanceName = ""
     private var mInitialVersionId = ""
@@ -51,6 +52,7 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
     private var mInitialJvmArgs = ""
     private var mInitialRuntimeName: String? = null
     private var mInitialRenderer: String? = null
+    private var mInitialForceHorizon = false
     private var mIconChanged by mutableStateOf(false)
 
     private var mRuntimes: List<Runtime> = emptyList()
@@ -95,6 +97,7 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
                         mJvmArgs != mInitialJvmArgs ||
                         mSelectedRuntime?.name != mInitialRuntimeName ||
                         mSelectedRenderer != (mInitialRenderer ?: "default") ||
+                        mForceHorizon != mInitialForceHorizon ||
                         mIconChanged
 
                 val isHorizon = HorizonUtils.isHorizonInstance(mInstance) ||
@@ -125,6 +128,8 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
                             CropperUtils.startCropper(mCropperLauncher)
                         },
                         isHorizon = isHorizon,
+                        forceHorizon = mForceHorizon,
+                        onForceHorizonChange = { mForceHorizon = it },
                         hasChanges = hasChanges,
                         onSave = { save() },
                         onDelete = { delete() },
@@ -168,6 +173,7 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
         }
         mSharedData = instance.sharedData
         mJvmArgs = instance.jvmArgs ?: ""
+        mForceHorizon = instance.forceHorizon
 
         mInitialInstanceName = mInstanceName
         mInitialVersionId = mVersionId
@@ -176,6 +182,7 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
         mInitialJvmArgs = mJvmArgs
         mInitialRuntimeName = mSelectedRuntime?.name
         mInitialRenderer = instance.renderer
+        mInitialForceHorizon = mForceHorizon
     }
 
     private fun openVersionSelector() {
@@ -191,6 +198,7 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
         instance.name = mInstanceName
         instance.jvmArgs = mJvmArgs.ifEmpty { null }
         instance.sharedData = mSharedData
+        instance.forceHorizon = mForceHorizon
 
         instance.selectedRuntime = if (mSelectedRuntime?.name == "<Default>" || (mSelectedRuntime?.versionString == null && mSelectedRuntime?.name != "auto")) {
             null
@@ -210,6 +218,7 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
             mInitialJvmArgs = mJvmArgs
             mInitialRuntimeName = instance.selectedRuntime
             mInitialRenderer = instance.renderer
+            mInitialForceHorizon = mForceHorizon
             mIconChanged = false
             mIsNewInstance = false
 

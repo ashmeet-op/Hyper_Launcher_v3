@@ -26,6 +26,8 @@ open class Instance : DisplayInstance {
     var sharedData: Boolean = false
     @JvmField
     var hyperClientVersion: String? = null
+    @JvmField
+    var forceHorizon: Boolean = false
 
     internal constructor() : super()
 
