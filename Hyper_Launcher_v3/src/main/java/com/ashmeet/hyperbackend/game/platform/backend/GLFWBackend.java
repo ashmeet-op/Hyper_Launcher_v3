@@ -93,37 +93,9 @@ public class GLFWBackend implements PlatformBackend {
         GLFW.nativeSurfaceDestroyed();
     }
 
-    private double prevX;
-    private double prevY;
-    private boolean mLastGrabbing = false;
-
     @Override
     public void sendMousePosition() {
-        double x = Platform.cursorX;
-        double y = Platform.cursorY;
-        boolean relative = Platform.isGrabbing();
-        double deltaX, deltaY;
-
-        if (relative != mLastGrabbing) {
-            prevX = x;
-            prevY = y;
-            mLastGrabbing = relative;
-        }
-
-        if (relative) {
-            deltaX = x - prevX;
-            deltaY = y - prevY;
-        } else {
-            deltaX = x;
-            deltaY = y;
-        }
-        prevX = x;
-        prevY = y;
-        GLFW.sendMousePosition0(deltaX, deltaY);
-        if (relative) {
-            Platform.cursorX = 0;
-            Platform.cursorY = 0;
-        }
+        GLFW.sendMousePosition0(Platform.cursorX, Platform.cursorY);
     }
 
     @Override

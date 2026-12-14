@@ -1,12 +1,9 @@
 package com.ashmeet.hyperbackend.customcontrols.mouse;
 
-import android.os.Build;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
-
-import androidx.annotation.RequiresApi;
 
 import com.ashmeet.hyperbackend.CallbackBridge;
 import com.ashmeet.hyperbackend.game.platform.Platform;
@@ -14,7 +11,6 @@ import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreference
 import com.ashmeet.hyperlauncher.utils.HyperUtils;
 
 
-@RequiresApi(api = Build.VERSION_CODES.O)
 public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChangeListener, View.OnCapturedPointerListener, View.OnFocusChangeListener {
     private static final float TOUCHPAD_SCROLL_THRESHOLD = 1;
     private final View mTouchpadView;
