@@ -166,6 +166,11 @@ public class ControlButton extends TextView implements ControlInterface {
     public boolean onTouchEvent(MotionEvent event) {
         ControlData properties = getProperties();
         int action = event.getActionMasked();
+        int pointerIndex = event.getActionIndex();
+        if (pointerIndex < 0 || pointerIndex >= event.getPointerCount()) pointerIndex = 0;
+        float x = event.getX(pointerIndex);
+        float y = event.getY(pointerIndex);
+
         switch (action) {
             case MotionEvent.ACTION_MOVE:
             case MotionEvent.ACTION_UP:
@@ -192,7 +197,9 @@ public class ControlButton extends TextView implements ControlInterface {
         switch (action){
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_POINTER_DOWN:
-                handlePressed();
+                if (x >= 0 && x <= getWidth() && y >= 0 && y <= getHeight()) {
+                    handlePressed();
+                }
                 break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:

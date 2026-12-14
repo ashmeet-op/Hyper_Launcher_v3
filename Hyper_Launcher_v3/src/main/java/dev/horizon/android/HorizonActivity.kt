@@ -1,5 +1,6 @@
 package dev.horizon.android
 
+import android.annotation.SuppressLint
 import android.app.NativeActivity
 import android.content.Intent
 import android.content.res.Configuration
@@ -74,7 +75,6 @@ import com.ashmeet.hyperbackend.customcontrols.handleview.DrawerPullButton
 import com.ashmeet.hyperbackend.customcontrols.keyboard.TouchCharInput
 import com.ashmeet.hyperbackend.customcontrols.mouse.GyroControl
 import com.ashmeet.hyperbackend.customcontrols.mouse.HotbarView
-import com.ashmeet.hyperbackend.customcontrols.mouse.PointerTracker
 import com.ashmeet.hyperbackend.game.GameActivity
 import com.ashmeet.hyperbackend.game.GameView
 import com.ashmeet.hyperbackend.game.platform.Platform
@@ -137,7 +137,8 @@ open class HorizonActivity : NativeActivity(),
     private val lastCameraTouchMap = mutableMapOf<Int, Pair<Float, Float>>()
     private val instance = Instances.loadSelectedInstance()
 
-    private val pointerTracker = PointerTracker()
+    private var lastCursorX = 0f
+    private var lastCursorY = 0f
     private var isDraggingMouse = false
     private val grabStateRunnable = object : Runnable {
         override fun run() {
@@ -562,6 +563,7 @@ open class HorizonActivity : NativeActivity(),
         }
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     protected fun initLayout() {
 
         controlLayout = ControlLayout(this).apply {
@@ -614,6 +616,17 @@ open class HorizonActivity : NativeActivity(),
         HorizonInput.setMouseScale(scale4x)
         HorizonInput.setMenuMouseScale(scale4x)
 
+        // ControlLayout keeps the first finger for itself unless a child takes it.
+        // A view that owns the touch never splits later fingers out to the buttons.
+        val touchCatcher = View(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+            setOnTouchListener { _, _ -> !isInEditor && touchCharInput?.isEnabled != true }
+        }
+
+        controlLayout?.addView(touchCatcher)
         controlLayout?.addView(touchCharInput)
         controlLayout?.addView(hotbarView)
         controlLayout?.addView(cursorView)
@@ -1101,11 +1114,33 @@ open class HorizonActivity : NativeActivity(),
         updateOverlayFocusableState(if (active) true else null)
     }
 
+    private fun releaseCursorFinger(click: Boolean) {
+        if (cursorTouchPointerId == MotionEvent.INVALID_POINTER_ID) return
+        cursorTouchPointerId = MotionEvent.INVALID_POINTER_ID
+        try {
+            if (weakCursor?.get()?.visibility == View.VISIBLE) {
+                HorizonInput.cursor(Platform.cursorX.toFloat(), Platform.cursorY.toFloat())
+                if (click && !isDraggingMouse) CallbackBridge.performClick(MotionEvent.BUTTON_PRIMARY)
+            } else {
+                CallbackBridge.sendMouseButton(MotionEvent.BUTTON_PRIMARY, false)
+            }
+        } catch (e: Throwable) {
+            Log.e(HyperUtils.APP_NAME, "Failed to release touch input", e)
+        }
+        isDraggingMouse = false
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val isGrabbing = Platform.isGrabbing() || HorizonInput.isGrabbed
+        val cursorFingerLifted = ev.actionMasked == MotionEvent.ACTION_CANCEL ||
+                ((ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_POINTER_UP) &&
+                        ev.getPointerId(ev.actionIndex) == cursorTouchPointerId)
+        if (cursorFingerLifted) {
+            releaseCursorFinger(click = !isGrabbing && ev.actionMasked != MotionEvent.ACTION_CANCEL)
+        }
         if (touchCharInput?.isEnabled == true) {
             return super.dispatchTouchEvent(ev)
         }
-        val isGrabbing = Platform.isGrabbing() || HorizonInput.isGrabbed
         if (!isInEditor && SideDialogUtils.activeDialog?.isDisplaying != true && drawerController?.isOpen() != true) {
             CallbackBridge.setModifiers(KeyEvent.KEYCODE_UNKNOWN, false)
             val action = ev.actionMasked
@@ -1155,80 +1190,67 @@ open class HorizonActivity : NativeActivity(),
                 }
             } else {
                 lastCameraTouchMap.clear()
-                for (i in 0 until pointerCount) {
-                    val pointerId = ev.getPointerId(i)
-                    val x = ev.getX(i)
-                    val y = ev.getY(i)
-                    val isControl = isTouchOnControlButton(x, y)
-                    val isDownAction = action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN
-                    val isUpAction = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP
-
-                    if (isDownAction && i == ev.actionIndex) {
-                        if (!isControl) {
-                            activeCameraPointerIds.add(pointerId)
-                        }
-                    }
-
-                    val shouldSend = activeCameraPointerIds.contains(pointerId) || !isControl
-                    if (shouldSend) {
-                        val act = when (action) {
-                            MotionEvent.ACTION_POINTER_DOWN -> if (i == ev.actionIndex) MotionEvent.ACTION_DOWN else MotionEvent.ACTION_MOVE
-                            MotionEvent.ACTION_POINTER_UP -> if (i == ev.actionIndex) MotionEvent.ACTION_UP else MotionEvent.ACTION_MOVE
-                            else -> action
-                        }
-                        try {
-                            val cursorView = weakCursor?.get()
-                            val isMouseOn = cursorView?.visibility == View.VISIBLE
-
-                            if (isMouseOn) {
-                                when (act) {
-                                    MotionEvent.ACTION_DOWN -> {
-                                        pointerTracker.startTracking(ev)
-                                        isDraggingMouse = false
+                val index = ev.actionIndex
+                val isMouseOn = weakCursor?.get()?.visibility == View.VISIBLE
+                try {
+                    when (action) {
+                        MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                            if (action == MotionEvent.ACTION_DOWN) {
+                                activeCameraPointerIds.clear()
+                                cursorTouchPointerId = MotionEvent.INVALID_POINTER_ID
+                            }
+                            val x = ev.getX(index)
+                            val y = ev.getY(index)
+                            // Decide ownership once. A finger that starts on a button never moves the cursor.
+                            if (!isTouchOnControlButton(x, y)) {
+                                activeCameraPointerIds.add(ev.getPointerId(index))
+                                if (cursorTouchPointerId == MotionEvent.INVALID_POINTER_ID) {
+                                    cursorTouchPointerId = ev.getPointerId(index)
+                                    lastCursorX = x
+                                    lastCursorY = y
+                                    isDraggingMouse = false
+                                    if (isMouseOn) {
                                         HorizonInput.cursor(Platform.cursorX.toFloat(), Platform.cursorY.toFloat())
+                                    } else {
+                                        HorizonInput.cursor(x, y)
+                                        CallbackBridge.sendMouseButton(MotionEvent.BUTTON_PRIMARY, true)
                                     }
-                                    MotionEvent.ACTION_MOVE -> {
-                                        pointerTracker.trackEvent(ev)
-                                        val vector = pointerTracker.motionVector
-                                        val dx = vector[0] * mouseSpeed
-                                        val dy = vector[1] * mouseSpeed
-                                        if (kotlin.math.abs(dx) > 0.5f || kotlin.math.abs(dy) > 0.5f) {
-                                            isDraggingMouse = true
-                                        }
-                                        val newX = (Platform.cursorX + dx).coerceIn(0.0, GameView.getWindowWidth().toDouble())
-                                        val newY = (Platform.cursorY + dy).coerceIn(0.0, GameView.getWindowHeight().toDouble())
-                                        Platform.setCursorPosition(newX, newY)
-                                        HorizonInput.cursor(newX.toFloat(), newY.toFloat())
-                                    }
-                                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                                        pointerTracker.cancelTracking()
-                                        HorizonInput.cursor(Platform.cursorX.toFloat(), Platform.cursorY.toFloat())
-                                        if (!isDraggingMouse) {
-                                            CallbackBridge.performClick(MotionEvent.BUTTON_PRIMARY)
-                                        }
-                                        isDraggingMouse = false
-                                    }
-                                }
-                            } else {
-                                HorizonInput.cursor(x, y)
-                                if (act == MotionEvent.ACTION_DOWN) {
-                                    CallbackBridge.sendMouseButton(MotionEvent.BUTTON_PRIMARY, true)
-                                } else if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
-                                    CallbackBridge.sendMouseButton(MotionEvent.BUTTON_PRIMARY, false)
                                 }
                             }
-                        } catch (e: Throwable) {
-                            Log.e(HyperUtils.APP_NAME, "Failed to send touch input", e)
                         }
+                        MotionEvent.ACTION_MOVE -> {
+                            val cursorIndex = ev.findPointerIndex(cursorTouchPointerId)
+                            if (cursorIndex >= 0) {
+                                val x = ev.getX(cursorIndex)
+                                val y = ev.getY(cursorIndex)
+                                if (isMouseOn) {
+                                    val dx = (x - lastCursorX) * mouseSpeed
+                                    val dy = (y - lastCursorY) * mouseSpeed
+                                    if (kotlin.math.abs(dx) > 0.5f || kotlin.math.abs(dy) > 0.5f) {
+                                        isDraggingMouse = true
+                                    }
+                                    val newX = (Platform.cursorX + dx).coerceIn(0.0, GameView.getWindowWidth().toDouble())
+                                    val newY = (Platform.cursorY + dy).coerceIn(0.0, GameView.getWindowHeight().toDouble())
+                                    Platform.setCursorPosition(newX, newY)
+                                    HorizonInput.cursor(newX.toFloat(), newY.toFloat())
+                                } else {
+                                    HorizonInput.cursor(x, y)
+                                }
+                                lastCursorX = x
+                                lastCursorY = y
+                            }
+                        }
+                        MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                            activeCameraPointerIds.remove(ev.getPointerId(index))
+                        }
+                        MotionEvent.ACTION_CANCEL -> activeCameraPointerIds.clear()
                     }
-
-                    if (isUpAction && i == ev.actionIndex) {
-                        activeCameraPointerIds.remove(pointerId)
-                    }
+                } catch (e: Throwable) {
+                    Log.e(HyperUtils.APP_NAME, "Failed to send touch input", e)
                 }
             }
         } else {
-            cursorTouchPointerId = MotionEvent.INVALID_POINTER_ID
+            releaseCursorFinger(click = false)
             activeCameraPointerIds.clear()
             lastCameraTouchMap.clear()
         }

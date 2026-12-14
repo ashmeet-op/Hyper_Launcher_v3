@@ -363,8 +363,10 @@ public class ControlLayout extends FrameLayout {
 	final HashMap<View, ControlInterface> mapTable = new HashMap<>();
 
 	private static boolean eventInViewBounds(MotionEvent event, View view) {
-		float x = event.getX();
-		float y = event.getY();
+		int pointerIndex = event.getActionIndex();
+		if (pointerIndex < 0 || pointerIndex >= event.getPointerCount()) pointerIndex = 0;
+		float x = event.getX(pointerIndex);
+		float y = event.getY(pointerIndex);
 		return x > view.getLeft() && x < view.getRight() && y > view.getTop() && y < view.getBottom();
 	}
 
