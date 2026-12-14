@@ -47,7 +47,7 @@ public class HorizonBackend implements PlatformBackend {
                 mouseBtn = 1;
                 break;
             case 3:
-            case android.view.MotionEvent.BUTTON_TERTIARY:
+            case 4:
                 mouseBtn = 2;
                 break;
             default:

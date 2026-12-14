@@ -1186,7 +1186,6 @@ open class HorizonActivity : NativeActivity(),
                                         pointerTracker.startTracking(ev)
                                         isDraggingMouse = false
                                         HorizonInput.cursor(Platform.cursorX.toFloat(), Platform.cursorY.toFloat())
-                                        CallbackBridge.sendMouseButton(MotionEvent.BUTTON_PRIMARY, true)
                                     }
                                     MotionEvent.ACTION_MOVE -> {
                                         pointerTracker.trackEvent(ev)
@@ -1204,7 +1203,9 @@ open class HorizonActivity : NativeActivity(),
                                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                                         pointerTracker.cancelTracking()
                                         HorizonInput.cursor(Platform.cursorX.toFloat(), Platform.cursorY.toFloat())
-                                        CallbackBridge.sendMouseButton(MotionEvent.BUTTON_PRIMARY, false)
+                                        if (!isDraggingMouse) {
+                                            CallbackBridge.performClick(MotionEvent.BUTTON_PRIMARY)
+                                        }
                                         isDraggingMouse = false
                                     }
                                 }
@@ -1324,6 +1325,24 @@ open class HorizonActivity : NativeActivity(),
                     Platform.setCursorPosition(x.toDouble(), y.toDouble())
                     HorizonInput.cursor(x, y)
                     weakCursor?.get()?.onCursorPosition()
+                    return true
+                }
+                MotionEvent.ACTION_BUTTON_PRESS -> {
+                    val btn = when (event.actionButton) {
+                        MotionEvent.BUTTON_SECONDARY -> MotionEvent.BUTTON_SECONDARY
+                        MotionEvent.BUTTON_TERTIARY, 4 -> MotionEvent.BUTTON_TERTIARY
+                        else -> MotionEvent.BUTTON_PRIMARY
+                    }
+                    CallbackBridge.sendMouseButton(btn, true)
+                    return true
+                }
+                MotionEvent.ACTION_BUTTON_RELEASE -> {
+                    val btn = when (event.actionButton) {
+                        MotionEvent.BUTTON_SECONDARY -> MotionEvent.BUTTON_SECONDARY
+                        MotionEvent.BUTTON_TERTIARY, 4 -> MotionEvent.BUTTON_TERTIARY
+                        else -> MotionEvent.BUTTON_PRIMARY
+                    }
+                    CallbackBridge.sendMouseButton(btn, false)
                     return true
                 }
             }
