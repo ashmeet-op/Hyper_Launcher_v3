@@ -86,7 +86,9 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
         }
 
         // Avoid going through the JNI each time.
-        if(!Platform.isGrabbing()) {
+        if (Platform.PLATFORM instanceof com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend) {
+            com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend.sendMouseMotion(mVector[0], mVector[1]);
+        } else if(!Platform.isGrabbing()) {
             enableTouchpadIfNecessary();
             // Yes, if the user's touchpad is multi-touch we will also receive events for that.
             // So, handle the scrolling gesture ourselves.
@@ -106,16 +108,35 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_MOVE:
                 return true;
-            case MotionEvent.ACTION_BUTTON_PRESS: CallbackBridge.sendMouseButton(event.getActionButton(), true); return true;
-            case MotionEvent.ACTION_BUTTON_RELEASE: CallbackBridge.sendMouseButton(event.getActionButton(), false); return true;
+            case MotionEvent.ACTION_DOWN:
+            case MotionEvent.ACTION_BUTTON_PRESS: {
+                int button = event.getActionButton();
+                if (button == 0) {
+                    int buttonState = event.getButtonState();
+                    if ((buttonState & MotionEvent.BUTTON_SECONDARY) != 0) {
+                        button = MotionEvent.BUTTON_SECONDARY;
+                    } else if ((buttonState & MotionEvent.BUTTON_TERTIARY) != 0) {
+                        button = MotionEvent.BUTTON_TERTIARY;
+                    } else {
+                        button = MotionEvent.BUTTON_PRIMARY;
+                    }
+                }
+                CallbackBridge.sendMouseButton(button, true);
+                return true;
+            }
+            case MotionEvent.ACTION_UP:
+                mPointerTracker.cancelTracking();
+            case MotionEvent.ACTION_BUTTON_RELEASE: {
+                int button = event.getActionButton();
+                if (button == 0) button = MotionEvent.BUTTON_PRIMARY;
+                CallbackBridge.sendMouseButton(button, false);
+                return true;
+            }
             case MotionEvent.ACTION_SCROLL:
                 CallbackBridge.sendScroll(
                         event.getAxisValue(MotionEvent.AXIS_HSCROLL),
                         event.getAxisValue(MotionEvent.AXIS_VSCROLL)
                 );
-                return true;
-            case MotionEvent.ACTION_UP:
-                mPointerTracker.cancelTracking();
                 return true;
             default:
                 return false;

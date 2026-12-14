@@ -119,6 +119,7 @@ public class SDLBackend implements PlatformBackend {
 
     private double prevX;
     private double prevY;
+    private boolean mLastGrabbing = false;
 
     @Override
     public void sendMousePosition() {
@@ -128,22 +129,23 @@ public class SDLBackend implements PlatformBackend {
         double y = Platform.cursorY;
         boolean relative = Platform.isGrabbing();
         double deltaX, deltaY;
-        if(relative) {
+
+        if (relative != mLastGrabbing) {
+            prevX = x;
+            prevY = y;
+            mLastGrabbing = relative;
+        }
+
+        if (relative) {
             deltaX = x - prevX;
             deltaY = y - prevY;
         } else {
             deltaX = x;
             deltaY = y;
         }
-        SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, (float) deltaX, (float) deltaY, relative);
         prevX = x;
         prevY = y;
-        if (relative) {
-            Platform.cursorX = 0;
-            Platform.cursorY = 0;
-            prevX = 0;
-            prevY = 0;
-        }
+        SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, (float) deltaX, (float) deltaY, relative);
     }
 
     @Override

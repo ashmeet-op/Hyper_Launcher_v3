@@ -105,6 +105,50 @@ class Accounts private constructor(val accounts: List<Account>, val selectionInd
 
         @JvmStatic
         fun delete() {
+            val currentAccount = getCurrent()
+            if (currentAccount != null) {
+                delete(currentAccount)
+            } else {
+                val selected = selectedAccountName
+                if (selected.isNotBlank()) {
+                    val file = File(HyperUtils.DIR_ACCOUNT_NEW, selected)
+                    if (file.exists()) {
+                        file.delete()
+                    }
+                }
+                LauncherPreferences.DEFAULT_PREF?.edit {
+                    remove(PROFILE_PREF_FILE)
+                }
+            }
+        }
+
+        @JvmStatic
+        fun delete(account: Account) {
+            try {
+                account.mSaveLocation?.let { file ->
+                    if (file.exists()) {
+                        file.delete()
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w("Accounts", "Failed to delete account file", e)
+            }
+
+            val currentSelected = selectedAccountName
+            if (currentSelected == account.mSaveLocation?.name) {
+                LauncherPreferences.DEFAULT_PREF?.edit {
+                    remove(PROFILE_PREF_FILE)
+                }
+                try {
+                    val accountsDir = File(HyperUtils.DIR_ACCOUNT_NEW ?: "")
+                    val remainingFiles = accountsDir.listFiles()?.filter { it.isFile } ?: emptyList()
+                    if (remainingFiles.isNotEmpty()) {
+                        LauncherPreferences.DEFAULT_PREF?.edit {
+                            putString(PROFILE_PREF_FILE, remainingFiles[0].name)
+                        }
+                    }
+                } catch (_: Exception) {}
+            }
         }
     }
 }

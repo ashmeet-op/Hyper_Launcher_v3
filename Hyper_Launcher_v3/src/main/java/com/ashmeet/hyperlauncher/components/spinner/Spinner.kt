@@ -262,7 +262,7 @@ fun AccountSpinnerCompose(
             text = { Text(translatedText(stringResource(R.string.warning_remove_account))) },
             confirmText = stringResource(R.string.global_delete),
             onConfirm = {
-                Accounts.delete()
+                accountToDelete?.let { Accounts.delete(it) }
                 reloadAccounts(true)
                 showDeleteConfirm = false
                 accountToDelete = null

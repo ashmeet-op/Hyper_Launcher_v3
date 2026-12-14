@@ -51,6 +51,8 @@ import git.artdeell.mojoexec.MojoExec;
 
 import static com.ashmeet.hyperbackend.game.platform.Platform.PLATFORM;
 
+import androidx.annotation.NonNull;
+
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences;
 
 
@@ -140,17 +142,45 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
 
         for (int i = 0; i < e.getPointerCount(); i++) {
             int toolType = e.getToolType(i);
-            if(toolType == MotionEvent.TOOL_TYPE_MOUSE) {
-                if(HyperUtils.isAndroid8OrHigher() &&
-                        mPointerCapture != null) {
+            boolean isMouse = (toolType == MotionEvent.TOOL_TYPE_MOUSE) ||
+                    ((e.getSource() & InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE) ||
+                    ((e.getSource() & InputDevice.SOURCE_MOUSE_RELATIVE) == InputDevice.SOURCE_MOUSE_RELATIVE);
+            if (isMouse) {
+                if (HyperUtils.isAndroid8OrHigher() && mPointerCapture != null) {
                     mPointerCapture.handleAutomaticCapture();
-                    return true;
                 }
-            }else if(toolType != MotionEvent.TOOL_TYPE_STYLUS) continue;
 
+                if (!Platform.isGrabbing()) {
+                    Platform.cursorX = e.getX(i) / cursorRatioX;
+                    Platform.cursorY = e.getY(i) / cursorRatioY;
+                    Platform.sendCursorPosition();
+                }
 
+                int action = e.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_BUTTON_PRESS) {
+                    int button = e.getActionButton();
+                    if (button == 0) {
+                        int buttonState = e.getButtonState();
+                        if ((buttonState & MotionEvent.BUTTON_SECONDARY) != 0) {
+                            button = MotionEvent.BUTTON_SECONDARY;
+                        } else if ((buttonState & MotionEvent.BUTTON_TERTIARY) != 0) {
+                            button = MotionEvent.BUTTON_TERTIARY;
+                        } else {
+                            button = MotionEvent.BUTTON_PRIMARY;
+                        }
+                    }
+                    sendMouseButton(button, true);
+                } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_BUTTON_RELEASE) {
+                    int button = e.getActionButton();
+                    if (button == 0) {
+                        button = MotionEvent.BUTTON_PRIMARY;
+                    }
+                    sendMouseButton(button, false);
+                }
+                return true;
+            } else if (toolType != MotionEvent.TOOL_TYPE_STYLUS) continue;
 
-            if(Platform.isGrabbing()) return false;
+            if (Platform.isGrabbing()) return false;
             Platform.cursorX = e.getX(i) / cursorRatioX;
             Platform.cursorY = e.getY(i) / cursorRatioY;
             Platform.sendCursorPosition();
@@ -214,31 +244,30 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
             case MotionEvent.ACTION_SCROLL:
                 CallbackBridge.sendScroll(event.getAxisValue(MotionEvent.AXIS_HSCROLL), event.getAxisValue(MotionEvent.AXIS_VSCROLL));
                 return true;
-            case MotionEvent.ACTION_BUTTON_PRESS: sendMouseButton(event.getActionButton(),true); return true;
-            case MotionEvent.ACTION_BUTTON_RELEASE: sendMouseButton(event.getActionButton(),false); return true;
+            case MotionEvent.ACTION_BUTTON_PRESS: {
+                int button = event.getActionButton();
+                if (button == 0) button = MotionEvent.BUTTON_PRIMARY;
+                sendMouseButton(button, true);
+                return true;
+            }
+            case MotionEvent.ACTION_BUTTON_RELEASE: {
+                int button = event.getActionButton();
+                if (button == 0) button = MotionEvent.BUTTON_PRIMARY;
+                sendMouseButton(button, false);
+                return true;
+            }
             default:
                 return false;
         }
     }
 
     @SuppressLint("NewApi")
+    @Override
     public boolean dispatchCapturedPointerEvent(MotionEvent event) {
-        float relX = event.getAxisValue(MotionEvent.AXIS_RELATIVE_X);
-        float relY = event.getAxisValue(MotionEvent.AXIS_RELATIVE_Y);
-        if (relX == 0f && relY == 0f) {
-            relX = event.getAxisValue(MotionEvent.AXIS_X);
-            relY = event.getAxisValue(MotionEvent.AXIS_Y);
+        if (mPointerCapture != null) {
+            return mPointerCapture.onCapturedPointer(this, event);
         }
-
-        if (Platform.PLATFORM instanceof com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend) {
-            com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend.sendMouseMotion(relX, relY);
-            return true;
-        }
-
-        Platform.cursorX += relX;
-        Platform.cursorY += relY;
-        Platform.sendCursorPosition();
-        return true;
+        return super.dispatchCapturedPointerEvent(event);
     }
 
 
@@ -392,7 +421,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
     }
 
     @Override
-    public void onSurfaceAvailable(Surface surface) {
+    public void onSurfaceAvailable(@NonNull Surface surface) {
         Platform.updateSurface(surface);
         if(mRefreshOnly) return;
         realStart();

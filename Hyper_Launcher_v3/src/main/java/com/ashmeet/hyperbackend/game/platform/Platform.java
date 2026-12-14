@@ -105,7 +105,12 @@ public class Platform {
         boolean wasGrabbing = isGrabbing;
         isGrabbing = grabbing;
         HyperUtils.runOnUiThread(() -> {
-            if (RESET_CURSOR_UNGRAB && wasGrabbing && !isGrabbing) resetCursorPosition();
+            if (grabbing) {
+                cursorX = 0;
+                cursorY = 0;
+            } else if (RESET_CURSOR_UNGRAB && wasGrabbing && !isGrabbing) {
+                resetCursorPosition();
+            }
             if (mCursorImplementor != null) mCursorImplementor.onGrabState(grabbing);
             for (PlatformGrabListener listener : grabListeners) {
                 listener.onGrabState(grabbing);
@@ -172,8 +177,20 @@ public class Platform {
 
 
     public static void resetCursorPosition() {
-        cursorX = (double) GameView.getWindowWidth() / 2;
-        cursorY = (double) GameView.getWindowHeight() / 2;
+        int width = GameView.getWindowWidth();
+        int height = GameView.getWindowHeight();
+        if (width <= 0 || height <= 0) {
+            if (mHostView != null && mHostView.getContext() instanceof Activity) {
+                android.util.DisplayMetrics dm = HyperUtils.getDisplayMetrics((Activity) mHostView.getContext());
+                if (width <= 0) width = dm.widthPixels;
+                if (height <= 0) height = dm.heightPixels;
+            }
+        }
+        if (width <= 0) width = 1920;
+        if (height <= 0) height = 1080;
+        cursorX = (double) width / 2;
+        cursorY = (double) height / 2;
+        sendCursorPosition();
     }
 
 

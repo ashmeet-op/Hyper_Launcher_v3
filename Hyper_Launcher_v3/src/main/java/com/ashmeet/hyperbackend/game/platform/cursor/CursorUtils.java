@@ -93,9 +93,8 @@ public class CursorUtils {
             if (drawableId != 0) {
                 Drawable drawable = ContextCompat.getDrawable(context, drawableId);
                 if (drawable != null) {
-                    int targetSize = (int) Math.max(HyperUtils.dpToPx(64), 128);
-                    int width = targetSize;
-                    int height = targetSize;
+                    int width = (int) Math.max(HyperUtils.dpToPx(64), 128);
+                    int height = width;
                     if (drawable.getIntrinsicWidth() > 0 && drawable.getIntrinsicHeight() > 0) {
                         float aspect = (float) drawable.getIntrinsicHeight() / drawable.getIntrinsicWidth();
                         height = (int) (width * aspect);

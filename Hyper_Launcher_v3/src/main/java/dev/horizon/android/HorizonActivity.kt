@@ -725,9 +725,7 @@ open class HorizonActivity : NativeActivity(),
         })
 
         ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { _, insets ->
-            val animOverlay = overlayView?.animate()?.setDuration(100)
             if (!insets.isVisible(WindowInsetsCompat.Type.ime())) {
-                animOverlay?.translationY(0f)?.start()
                 GameActivity.mImeHeight = 0
                 mImeHeight = 0
                 HorizonInput.setImeViewportBottomInset(0)
@@ -738,8 +736,6 @@ open class HorizonActivity : NativeActivity(),
                 val imeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
                 GameActivity.mImeHeight = imeHeight
                 mImeHeight = imeHeight
-                val translationY = imeHeight.toFloat()
-                animOverlay?.translationY(-translationY)?.start()
                 HorizonInput.setImeViewportBottomInset(imeHeight)
             }
             insets
@@ -1189,6 +1185,8 @@ open class HorizonActivity : NativeActivity(),
                                     MotionEvent.ACTION_DOWN -> {
                                         pointerTracker.startTracking(ev)
                                         isDraggingMouse = false
+                                        HorizonInput.cursor(Platform.cursorX.toFloat(), Platform.cursorY.toFloat())
+                                        CallbackBridge.sendMouseButton(MotionEvent.BUTTON_PRIMARY, true)
                                     }
                                     MotionEvent.ACTION_MOVE -> {
                                         pointerTracker.trackEvent(ev)
@@ -1205,17 +1203,8 @@ open class HorizonActivity : NativeActivity(),
                                     }
                                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                                         pointerTracker.cancelTracking()
-                                        if (!isDraggingMouse) {
-                                            HorizonInput.cursor(Platform.cursorX.toFloat(), Platform.cursorY.toFloat())
-                                            CallbackBridge.sendMouseButton(MotionEvent.BUTTON_PRIMARY, true)
-                                            controlLayout?.postDelayed({
-                                                try {
-                                                    HorizonInput.cursor(Platform.cursorX.toFloat(), Platform.cursorY.toFloat())
-                                                    CallbackBridge.sendMouseButton(MotionEvent.BUTTON_PRIMARY, false)
-                                                } catch (_: Throwable) {
-                                                }
-                                            }, 50)
-                                        }
+                                        HorizonInput.cursor(Platform.cursorX.toFloat(), Platform.cursorY.toFloat())
+                                        CallbackBridge.sendMouseButton(MotionEvent.BUTTON_PRIMARY, false)
                                         isDraggingMouse = false
                                     }
                                 }
@@ -1285,6 +1274,8 @@ open class HorizonActivity : NativeActivity(),
             return true
         }
         val isDown = event.action == KeyEvent.ACTION_DOWN
+        val glfwKey = HorizonBackend.toGlfwKeycode(event.keyCode)
+        HorizonInput.key(glfwKey, isDown)
         Platform.PLATFORM.sendKeyEvent(event.keyCode, isDown, CallbackBridge.getCurrentMods())
         return super.dispatchKeyEvent(event)
     }
@@ -1293,7 +1284,6 @@ open class HorizonActivity : NativeActivity(),
         return super.dispatchTrackballEvent(ev)
     }
 
-    @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         try {
@@ -1309,6 +1299,7 @@ open class HorizonActivity : NativeActivity(),
         val dx = event.x
         val dy = event.y
         HorizonInput.mouseMotion(dx, dy)
+        weakCursor?.get()?.onCursorPosition()
         return true
     }
 
@@ -1325,6 +1316,14 @@ open class HorizonActivity : NativeActivity(),
                     val scrollX = event.getAxisValue(MotionEvent.AXIS_HSCROLL)
                     val scrollY = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
                     HorizonInput.scroll(scrollX, scrollY)
+                    return true
+                }
+                MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_MOVE -> {
+                    val x = event.x
+                    val y = event.y
+                    Platform.setCursorPosition(x.toDouble(), y.toDouble())
+                    HorizonInput.cursor(x, y)
+                    weakCursor?.get()?.onCursorPosition()
                     return true
                 }
             }
