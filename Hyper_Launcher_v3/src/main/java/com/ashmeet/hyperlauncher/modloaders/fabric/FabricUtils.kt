@@ -3,7 +3,6 @@ package com.ashmeet.hyperlauncher.modloaders.fabric
 import com.ashmeet.hyperlauncher.utils.DownloadUtils
 import com.ashmeet.hyperlauncher.utils.FileUtils
 import com.ashmeet.hyperlauncher.utils.HyperUtils
-import com.google.gson.JsonSyntaxException
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -51,9 +50,22 @@ class FabricUtils private constructor(
 
         private fun deserializeRawVersions(jsonArrayIn: String): Array<FabricVersion> {
             try {
-                return HyperUtils.GLOBAL_GSON.fromJson(jsonArrayIn, Array<FabricVersion>::class.java)
-                    ?: emptyArray()
-            } catch (e: JsonSyntaxException) {
+                val jsonArray = JSONArray(jsonArrayIn)
+                val fabricVersions = arrayOfNulls<FabricVersion>(jsonArray.length())
+                for (i in 0 until jsonArray.length()) {
+                    val jsonObject = jsonArray.getJSONObject(i)
+                    val fabricVersion = FabricVersion()
+                    fabricVersion.version = jsonObject.getString("version")
+                    fabricVersion.stable = if (jsonObject.has("stable")) {
+                        jsonObject.getBoolean("stable")
+                    } else {
+                        val ver = fabricVersion.version.lowercase()
+                        !ver.contains("w") && !ver.contains("pre") && !ver.contains("rc") && !ver.contains("snapshot") && !ver.contains("beta") && !ver.contains("alpha")
+                    }
+                    fabricVersions[i] = fabricVersion
+                }
+                return fabricVersions.filterNotNull().toTypedArray()
+            } catch (e: Exception) {
                 e.printStackTrace()
                 throw DownloadUtils.ParseException(e)
             }
@@ -66,7 +78,8 @@ class FabricUtils private constructor(
                 String.format(GAME_METADATA_URL, mApiUrl),
                 mCachePrefix + "_game_versions"
             ) { json -> deserializeRawVersions(json) }
-        } catch (_: DownloadUtils.ParseException) {
+        } catch (e: Exception) {
+            e.printStackTrace()
             null
         }
     }
@@ -83,7 +96,7 @@ class FabricUtils private constructor(
                     throw DownloadUtils.ParseException(e)
                 }
             }
-        } catch (e: DownloadUtils.ParseException) {
+        } catch (e: Exception) {
             e.printStackTrace()
             null
         }

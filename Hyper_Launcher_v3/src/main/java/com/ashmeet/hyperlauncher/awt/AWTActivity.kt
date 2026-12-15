@@ -43,7 +43,7 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.util.jar.JarFile
 
-@Suppress("DEPRECATION")
+
 class AWTActivity : BaseActivity() {
 
     private var mIsTrusted = false
@@ -92,6 +92,27 @@ class AWTActivity : BaseActivity() {
                 onOpenLogOutput = { isLoggerVisible = true },
                 onToggleVirtualMouse = { enabled ->
                     isMouseEnabled = enabled
+                    if (enabled) {
+                        val textureView = findViewById<View>(R.id.installmod_surfaceview)
+                        if (textureView != null && textureView.width > 0 && textureView.height > 0) {
+                            val location = IntArray(2)
+                            textureView.getLocationOnScreen(location)
+                            val touchpad = findViewById<View>(R.id.main_touchpad)
+                            val touchpadLocation = IntArray(2)
+                            touchpad?.getLocationOnScreen(touchpadLocation) ?: run {
+                                touchpadLocation[0] = 0
+                                touchpadLocation[1] = 0
+                            }
+                            val centerX = (location[0] - touchpadLocation[0]) + textureView.width / 2f
+                            val centerY = (location[1] - touchpadLocation[1]) + textureView.height / 2f
+                            mousePosition = Offset(centerX, centerY)
+                            sendScaledMousePosition(centerX, centerY)
+                        } else {
+                            val dm = resources.displayMetrics
+                            mousePosition = Offset(dm.widthPixels / 2f, dm.heightPixels / 2f)
+                            sendScaledMousePosition(dm.widthPixels / 2f, dm.heightPixels / 2f)
+                        }
+                    }
                     Toast.makeText(this,
                         if (enabled) R.string.control_mouseon else R.string.control_mouseoff,
                         Toast.LENGTH_SHORT).show()
@@ -155,16 +176,19 @@ class AWTActivity : BaseActivity() {
             sendScaledMousePosition(mouseX, mouseY)
             CallbackBridge.performClick(MotionEvent.BUTTON_PRIMARY)
         } else {
-            if (action == MotionEvent.ACTION_MOVE) {
+            if (action == MotionEvent.ACTION_DOWN) {
+                prevX = x
+                prevY = y
+            } else if (action == MotionEvent.ACTION_MOVE) {
                 mouseX = (mouseX + x - prevX).coerceIn(0f, v.width.toFloat())
                 mouseY = (mouseY + y - prevY).coerceIn(0f, v.height.toFloat())
                 mousePosition = Offset(mouseX, mouseY)
                 sendScaledMousePosition(mouseX, mouseY)
+                prevX = x
+                prevY = y
             }
         }
 
-        prevX = x
-        prevY = y
         return true
     }
 
@@ -173,24 +197,46 @@ class AWTActivity : BaseActivity() {
         val x = event.x
         val y = event.y
         if (mGestureDetector.onTouchEvent(event)) {
-            sendScaledMousePosition(x + v.x, y)
+            sendScaledMousePositionDirect(v, x, y)
             CallbackBridge.performClick(MotionEvent.BUTTON_PRIMARY)
             return true
         }
 
         if (event.actionMasked == MotionEvent.ACTION_MOVE) {
-            sendScaledMousePosition(x + v.x, y)
+            sendScaledMousePositionDirect(v, x, y)
         }
         return true
     }
 
-    private fun sendScaledMousePosition(x: Float, y: Float) {
-        val textureView = findViewById<View>(R.id.installmod_surfaceview) ?: return
+    private fun sendScaledMousePositionDirect(textureView: View, x: Float, y: Float) {
         val clampedX = x.coerceIn(0f, textureView.width.toFloat())
         val clampedY = y.coerceIn(0f, textureView.height.toFloat())
 
         Platform.cursorX = MathUtils.map(clampedX, 0f, textureView.width.toFloat(), 0f, CallbackBridge.windowWidth.toFloat()).toDouble()
         Platform.cursorY = MathUtils.map(clampedY, 0f, textureView.height.toFloat(), 0f, CallbackBridge.windowHeight.toFloat()).toDouble()
+        Platform.PLATFORM.sendMousePosition()
+    }
+
+    private fun sendScaledMousePosition(x: Float, y: Float) {
+        val textureView = findViewById<View>(R.id.installmod_surfaceview) ?: return
+        val location = IntArray(2)
+        textureView.getLocationOnScreen(location)
+
+        val touchpad = findViewById<View>(R.id.main_touchpad)
+        val touchpadLocation = IntArray(2)
+        touchpad?.getLocationOnScreen(touchpadLocation) ?: run {
+            touchpadLocation[0] = 0
+            touchpadLocation[1] = 0
+        }
+
+        val textureLeft = (location[0] - touchpadLocation[0]).toFloat()
+        val textureTop = (location[1] - touchpadLocation[1]).toFloat()
+
+        val localX = (x - textureLeft).coerceIn(0f, textureView.width.toFloat())
+        val localY = (y - textureTop).coerceIn(0f, textureView.height.toFloat())
+
+        Platform.cursorX = MathUtils.map(localX, 0f, textureView.width.toFloat(), 0f, CallbackBridge.windowWidth.toFloat()).toDouble()
+        Platform.cursorY = MathUtils.map(localY, 0f, textureView.height.toFloat(), 0f, CallbackBridge.windowHeight.toFloat()).toDouble()
         Platform.PLATFORM.sendMousePosition()
     }
 

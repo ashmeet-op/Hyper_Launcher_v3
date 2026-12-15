@@ -1,5 +1,6 @@
 package com.ashmeet.hyperlauncher.screens.modloader.fabric
 
+import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,18 +33,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import android.content.res.Configuration
-import androidx.compose.ui.platform.LocalConfiguration
 import com.ashmeet.hyperlauncher.components.menu.HyperDropdownTextField
 import com.ashmeet.hyperlauncher.components.switch.DefaultSwitch
+import com.ashmeet.hyperlauncher.modloaders.fabric.FabricVersion
+import com.ashmeet.hyperlauncher.modloaders.modpacks.api.ModrinthService
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.utils.installer.ModrinthVersion
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.modloaders.fabric.FabricVersion
-import com.ashmeet.hyperlauncher.modloaders.modpacks.api.ModrinthService
 
 @Composable
 fun FabriclikeInstallScreen(
@@ -80,11 +80,13 @@ fun FabriclikeInstallScreen(
     }
 
     val filteredGameVersions = remember(gameVersions, onlyStable) {
-        if (onlyStable) gameVersions.filter { it.stable } else gameVersions
+        val filtered = if (onlyStable) gameVersions.filter { it.stable } else gameVersions
+        if (filtered.isEmpty() && gameVersions.isNotEmpty()) gameVersions else filtered
     }
 
     val filteredLoaderVersions = remember(loaderVersions, onlyStable) {
-        if (onlyStable) loaderVersions.filter { it.stable } else loaderVersions
+        val filtered = if (onlyStable) loaderVersions.filter { it.stable } else loaderVersions
+        if (filtered.isEmpty() && loaderVersions.isNotEmpty()) loaderVersions else filtered
     }
 
     LaunchedEffect(filteredGameVersions) {

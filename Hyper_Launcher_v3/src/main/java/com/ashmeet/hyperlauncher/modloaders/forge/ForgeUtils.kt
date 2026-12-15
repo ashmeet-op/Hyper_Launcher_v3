@@ -115,7 +115,7 @@ abstract class ForgeUtils protected constructor(
         "forge",
         $$"%1$s-%2$s",
         "https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml",
-        $$"https://maven.minecraftforge.net/net/minecraftforge/forge/%%1$s/forge-%%1$s-installer.jar",
+        "https://maven.minecraftforge.net/net/minecraftforge/forge/%1\$s/forge-%1\$s-installer.jar",
         false
     ) {
         override fun processVersionString(version: String?): String? {
@@ -133,9 +133,9 @@ abstract class ForgeUtils protected constructor(
         "NeoForge",
         "neoforge",
         "neoforge",
-        $$"%2$s",
+        "%2\$s",
         "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml",
-        $$"https://maven.neoforged.net/releases/net/neoforged/neoforge/%%1$s/neoforge-%%1$s-installer.jar",
+        "https://maven.neoforged.net/releases/net/neoforged/neoforge/%1\$s/neoforge-%1\$s-installer.jar",
         true
     ) {
         override fun processVersionString(version: String?): String? {

@@ -12,9 +12,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.instances.Instance
 import com.ashmeet.hyperlauncher.instances.Instances
-import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.modloaders.common.ModloaderDownloadListener
 import com.ashmeet.hyperlauncher.modloaders.common.ModloaderListenerProxy
 import com.ashmeet.hyperlauncher.modloaders.fabric.FabricUtils
@@ -83,11 +83,16 @@ abstract class FabriclikeInstallFragment(
                 val gv = mFabriclikeUtils.downloadGameVersions()
                 val lv = mFabriclikeUtils.downloadLoaderVersions()
                 withContext(Dispatchers.Main) {
-                    gameVersions = gv?.toList() ?: emptyList()
-                    loaderVersions = lv?.toList() ?: emptyList()
-                    isLoading = false
+                    if (gv == null || lv == null || gv.isEmpty() || lv.isEmpty()) {
+                        isLoading = false
+                        HyperUtils.showError(requireContext(), IOException("Failed to fetch versions for ${mFabriclikeUtils.name}"))
+                    } else {
+                        gameVersions = gv.toList()
+                        loaderVersions = lv.toList()
+                        isLoading = false
+                    }
                 }
-            } catch (e: IOException) {
+            } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     isLoading = false
                     HyperUtils.showError(requireContext(), e)

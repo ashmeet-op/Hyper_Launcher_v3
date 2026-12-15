@@ -15,7 +15,11 @@ abstract class ForgelikeInstallFragment(private val mUtils: ForgeUtils, mFragmen
 
     @Throws(IOException::class)
     override fun loadVersionList(): List<String> {
-        return mUtils.downloadVersions()
+        val versions = mUtils.downloadVersions()
+        if (versions.isEmpty()) {
+            throw IOException("Failed to load versions for ${mUtils.name}")
+        }
+        return versions
     }
 
     override fun mapToGroups(data: List<String>): List<ModloaderVersionGroup<Any>> {
