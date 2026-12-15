@@ -226,6 +226,14 @@ object HorizonUtils {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 putExtra(HorizonActivity.EXTRA_ENGINE_HOME, Instances.SHARED_DATA_DIRECTORY.absolutePath)
                 try {
+                    val selectedInstance = Instances.loadSelectedInstance()
+                    if (selectedInstance != null) {
+                        putExtra(HorizonActivity.EXTRA_RENDERER, selectedInstance.launchRenderer)
+                    }
+                } catch (e: Throwable) {
+                    Log.w(TAG, "Failed to load selected instance renderer for Horizon", e)
+                }
+                try {
                     val account = Accounts.getCurrent()
                     if (account != null) {
                         if (account.username.isNotBlank()) {

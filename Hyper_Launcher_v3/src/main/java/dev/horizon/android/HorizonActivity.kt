@@ -549,7 +549,27 @@ open class HorizonActivity : NativeActivity(),
         val lockDir = java.io.File(cacheDir, "horizon-world-locks")
         lockDir.mkdirs()
         setEnv(ENV_LOCK_DIR, lockDir.absolutePath)
-        setEnv(ENV_RENDERER, extra(intent, EXTRA_RENDERER))
+        val rawRenderer = extra(intent, EXTRA_RENDERER) ?: LauncherPreferences.PREF_RENDERER
+        val lowerRenderer = rawRenderer.lowercase()
+        val (horizonRenderer, horizonApi) = when {
+            lowerRenderer.contains("vulkan") || lowerRenderer.contains("zink") -> {
+                if (lowerRenderer.contains("batching")) {
+                    Pair("vulkan_batching", "vulkan")
+                } else {
+                    Pair("vulkan", "vulkan")
+                }
+            }
+            lowerRenderer.contains("gl") || lowerRenderer.contains("gles") || lowerRenderer.contains("mesa") -> {
+                Pair("opengl", "opengl")
+            }
+            else -> {
+                Pair("vulkan", "vulkan")
+            }
+        }
+        setEnv(ENV_RENDERER, horizonRenderer)
+        setEnv("HYPER_HORIZON_GRAPHICS_API", horizonApi)
+        setEnv("HORIZON_RENDERER", horizonRenderer)
+        setEnv("HORIZON_GRAPHICS_API", horizonApi)
         prepareVulkanDriver(intent)
     }
 
