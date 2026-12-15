@@ -3,6 +3,7 @@ package com.ashmeet.hyperlauncher.awt
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.GestureDetector
@@ -140,7 +141,11 @@ class AWTActivity : BaseActivity() {
         intent.extras?.let { extras ->
             mIsTrusted = extras.getBoolean("trusted", false)
             val javaArgs = extras.getStringArrayList("javaArgs")
-            val resourceUri = extras.getParcelable<Uri>("modUri")
+            val resourceUri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                extras.getParcelable("modUri", Uri::class.java)
+            } else {
+                extras.getParcelable("modUri")
+            }
             val jarPath = extras.getString("modPath")
 
             if (jarPath != null) {
@@ -158,11 +163,7 @@ class AWTActivity : BaseActivity() {
         })
     }
 
-    override fun onResume() {
-        super.onResume()
-        val uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-        window.decorView.systemUiVisibility = uiOptions
-    }
+
 
     private fun handleTouchpadTouch(v: View, event: MotionEvent): Boolean {
         val action = event.actionMasked
