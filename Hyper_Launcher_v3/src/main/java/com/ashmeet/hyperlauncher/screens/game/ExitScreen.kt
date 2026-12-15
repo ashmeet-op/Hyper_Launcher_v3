@@ -1,6 +1,5 @@
 package com.ashmeet.hyperlauncher.screens.game
 
-import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -51,7 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
@@ -60,7 +58,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.edit
 import com.ashmeet.hyperlauncher.components.HyperAlertDialog
+import com.ashmeet.hyperlauncher.components.HyperOutlinedTextField
 import com.ashmeet.hyperlauncher.components.text.MarkdownText
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.theme.PojavTheme
@@ -93,6 +93,7 @@ fun ExitScreen(
     var isAnalyzing by remember { mutableStateOf(value = false) }
     var aiResult by remember { mutableStateOf<String?>(null) }
     var aiError by remember { mutableStateOf<String?>(null) }
+    var showApiKeyDialog by remember { mutableStateOf(value = false) }
     var viewingAiResult by remember { mutableStateOf(value = false) }
 
     val coroutineScope = rememberCoroutineScope()
@@ -110,7 +111,12 @@ fun ExitScreen(
                     viewingAiResult = true
                 },
                 onFailure = { error ->
-                    aiError = error.localizedMessage ?: "Unknown error occurred during AI analysis."
+                    val msg = error.message ?: ""
+                    if (msg == "API_KEY_INVALID" || msg == "API_KEY_MISSING" || (error is IllegalStateException && msg.contains("API_KEY"))) {
+                        showApiKeyDialog = true
+                    } else {
+                        aiError = error.localizedMessage ?: "Unknown error occurred during AI analysis."
+                    }
                 }
             )
         }
@@ -120,7 +126,7 @@ fun ExitScreen(
         Box(
             modifier = modifier
                 .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
+                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 SecondaryTabRow(
@@ -368,6 +374,47 @@ fun ExitScreen(
                 }
             }
         }
+    }
+
+    if (showApiKeyDialog) {
+        var apiKeyText by remember { mutableStateOf(LauncherPreferences.PREF_GEMINI_API_KEY ?: "") }
+        HyperAlertDialog(
+            onDismissRequest = { showApiKeyDialog = false },
+            title = { Text(text = translatedText("Custom Gemini API Key Required")) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = translatedText("The Gemini API key is missing or invalid. Please enter your Google Gemini API key below to enable AI crash inspection (it will also enable and save to Developer Options)."),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    HyperOutlinedTextField(
+                        value = apiKeyText,
+                        onValueChange = { apiKeyText = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(translatedText("Gemini API Key")) },
+                        singleLine = true
+                    )
+                }
+            },
+            confirmText = translatedText("Save & Analyze"),
+            onConfirm = {
+                val trimmed = apiKeyText.trim()
+                LauncherPreferences.PREF_DEVELOPER_OPTIONS = true
+                LauncherPreferences.PREF_GEMINI_API_KEY = trimmed
+                LauncherPreferences.prefs.edit(commit = true) {
+                    putBoolean("developer_options", true)
+                    putString("geminiApiKey", trimmed)
+                }
+                LauncherPreferences.loadPreferences(context)
+                showApiKeyDialog = false
+                if (trimmed.isNotBlank()) {
+                    runAiInspection()
+                }
+            },
+            dismissText = translatedText(stringResource(android.R.string.cancel)),
+            onDismiss = { showApiKeyDialog = false }
+        )
     }
 
     if (aiError != null) {

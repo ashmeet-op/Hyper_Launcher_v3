@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Warning
-import com.ashmeet.hyperlauncher.utils.HyperUtils
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,14 +27,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import coil.compose.rememberAsyncImagePainter
 import com.ashmeet.hyperlauncher.plugin.PluginLoader
-import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.screens.settings.layouts.CardPosition
 import com.ashmeet.hyperlauncher.screens.settings.layouts.SettingsCard
 import com.ashmeet.hyperlauncher.screens.settings.layouts.SettingsScreenWrapper
+import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.screens.settings.preferences.PreferenceCategory
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsActionItem
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsSwitchItem
 import com.ashmeet.hyperlauncher.screens.settings.preferences.TextInputDialog
+import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.translation.Translator
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import net.ashmeet.hyperlauncher.R
@@ -174,8 +174,10 @@ fun DeveloperSettingsScreen(
             title = translatedText("Custom Gemini API Key"),
             initialValue = geminiApiKey,
             onConfirm = { newValue ->
-                geminiApiKey = newValue.trim()
-                LauncherPreferences.prefs.edit { putString("geminiApiKey", geminiApiKey) }
+                val trimmedKey = newValue.trim()
+                geminiApiKey = trimmedKey
+                LauncherPreferences.PREF_GEMINI_API_KEY = trimmedKey
+                LauncherPreferences.prefs.edit(commit = true) { putString("geminiApiKey", trimmedKey) }
                 LauncherPreferences.loadPreferences(context)
                 showGeminiApiKeyDialog = false
             },

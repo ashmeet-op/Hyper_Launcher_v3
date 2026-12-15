@@ -21,11 +21,16 @@ object GeminiCrashAnalyzer {
     private const val TAG = "GeminiCrashAnalyzer"
 
     fun getApiKey(context: Context): String {
-        val customKey = LauncherPreferences.PREF_GEMINI_API_KEY
+        val customKey = LauncherPreferences.PREF_GEMINI_API_KEY.takeIf { !it.isNullOrBlank() }
+            ?: runCatching { LauncherPreferences.prefs.getString("geminiApiKey", null) }.getOrNull()
         if (!customKey.isNullOrBlank()) {
             return customKey.trim()
         }
-        return runCatching { context.getString(R.string.hyper_launcher_api_key) }.getOrDefault("")
+        val defaultKey = runCatching { context.getString(R.string.hyper_launcher_api_key) }.getOrDefault("").trim()
+        if (defaultKey.contains("PLACEHOLDER", ignoreCase = true) || defaultKey.isBlank()) {
+            return ""
+        }
+        return defaultKey
     }
 
     /**
@@ -114,7 +119,7 @@ object GeminiCrashAnalyzer {
      */
     suspend fun analyze(context: Context, logs: String? = null): Result<String> = withContext(Dispatchers.IO) {
         val apiKey = getApiKey(context)
-        if (apiKey.isBlank()) {
+        if (apiKey.isBlank() || apiKey.contains("PLACEHOLDER", ignoreCase = true)) {
             return@withContext Result.failure(IllegalStateException("API_KEY_MISSING"))
         }
 
@@ -194,9 +199,7 @@ object GeminiCrashAnalyzer {
                     }
                     Log.w(TAG, "Model $model returned $responseCode: $errorText")
                     if (responseCode == 400 || responseCode == 401 || responseCode == 403) {
-                        if (errorText.contains("API_KEY_INVALID") || errorText.contains("API key not valid") || responseCode == 401) {
-                            return@withContext Result.failure(IllegalStateException("API_KEY_INVALID"))
-                        }
+                        return@withContext Result.failure(IllegalStateException("API_KEY_INVALID"))
                     }
                 }
             } catch (ex: Exception) {
