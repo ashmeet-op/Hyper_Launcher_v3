@@ -8,35 +8,35 @@ import com.ashmeet.hyperlauncher.value.HyperRule
 @Keep
 @Suppress("unused")
 class JVersionList(
-    var latest: Map<String, String>? = null,
-    var versions: Array<Version>? = null
+    @JvmField var latest: Map<String, String>? = null,
+    @JvmField var versions: Array<Version>? = null
 ) {
     @Keep
     open class FileProperties(
-        var id: String = "",
-        var sha1: String = "",
-        var url: String = "",
-        var size: Long = 0L
+        @JvmField var id: String = "",
+        @JvmField var sha1: String = "",
+        @JvmField var url: String = "",
+        @JvmField var size: Long = 0L
     )
 
     @Keep
     class Version(
-        var arguments: Arguments? = null,
-        var assetIndex: AssetIndex? = null,
-        var assets: String? = null,
-        var disableRendererChecks: Boolean = false,
-        var downloads: Map<String, ClientInfo>? = null,
-        var environment: Map<String, String>? = null,
-        var inheritsFrom: String? = null,
-        var javaVersion: JavaVersionInfo? = null,
-        var libraries: Array<DependentLibrary>? = null,
-        var logging: LoggingConfig? = null,
-        var mainClass: String? = null,
-        var minecraftArguments: String? = null,
-        var minimumLauncherVersion: Int = 0,
-        var releaseTime: String? = null,
-        var time: String? = null,
-        var type: String? = null,
+        @JvmField var arguments: Arguments? = null,
+        @JvmField var assetIndex: AssetIndex? = null,
+        @JvmField var assets: String? = null,
+        @JvmField var disableRendererChecks: Boolean = false,
+        @JvmField var downloads: Map<String, ClientInfo>? = null,
+        @JvmField var environment: Map<String, String>? = null,
+        @JvmField var inheritsFrom: String? = null,
+        @JvmField var javaVersion: JavaVersionInfo? = null,
+        @JvmField var libraries: Array<DependentLibrary>? = null,
+        @JvmField var logging: LoggingConfig? = null,
+        @JvmField var mainClass: String? = null,
+        @JvmField var minecraftArguments: String? = null,
+        @JvmField var minimumLauncherVersion: Int = 0,
+        @JvmField var releaseTime: String? = null,
+        @JvmField var time: String? = null,
+        @JvmField var type: String? = null,
         id: String = "",
         sha1: String = "",
         url: String = "",
@@ -47,39 +47,39 @@ class JVersionList(
 
     @Keep
     class JavaVersionInfo(
-        var component: String? = null,
-        var majorVersion: Int = 0,
-        var version: Int = 0
+        @JvmField var component: String? = null,
+        @JvmField var majorVersion: Int = 0,
+        @JvmField var version: Int = 0
     )
 
     @Keep
     class LoggingConfig(
-        var client: LoggingClientConfig? = null
+        @JvmField var client: LoggingClientConfig? = null
     ) {
         @Keep
         class LoggingClientConfig(
-            var argument: String? = null,
-            var file: FileProperties? = null,
-            var type: String? = null
+            @JvmField var argument: String? = null,
+            @JvmField var file: FileProperties? = null,
+            @JvmField var type: String? = null
         )
     }
 
     @Keep
     class Arguments(
-        var game: Array<Any>? = null,
-        var jvm: Array<Any>? = null
+        @JvmField var game: Array<Any>? = null,
+        @JvmField var jvm: Array<Any>? = null
     ) {
         @Keep
         class ArgValue(
-            var rules: Array<HyperRule>? = null,
-            var value: String? = null,
-            var values: Array<String>? = null
+            @JvmField var rules: Array<HyperRule>? = null,
+            @JvmField var value: String? = null,
+            @JvmField var values: Array<String>? = null
         )
     }
 
     @Keep
     class AssetIndex(
-        var totalSize: Long = 0L,
+        @JvmField var totalSize: Long = 0L,
         id: String = "",
         sha1: String = "",
         url: String = "",

@@ -4,18 +4,19 @@ import androidx.annotation.Keep
 
 @Keep
 open class DependentLibrary(
-    var rules: Array<HyperRule>? = null,
-    var name: String = "",
-    var downloads: LibraryDownloads = LibraryDownloads(),
-    var url: String? = null,
-    @Transient var replaced: Boolean = false,
-    var natives: Map<String, String>? = null,
-    var extract: ExtractSettings? = null
+    @JvmField var rules: Array<HyperRule>? = null,
+    @JvmField var name: String = "",
+    @JvmField var downloads: LibraryDownloads = LibraryDownloads(),
+    @JvmField var url: String? = null,
+    @JvmField @Transient var replaced: Boolean = false,
+    @JvmField var natives: Map<String, String>? = null,
+    @JvmField var extract: ExtractSettings? = null
 ) {
+    @Suppress("unused")
     @Keep
     class LibraryDownloads(
-        var artifact: LibraryArtifact = LibraryArtifact(),
-        var classifiers: LibraryClassifierMap? = null
+        @JvmField var artifact: LibraryArtifact = LibraryArtifact(),
+        @JvmField var classifiers: LibraryClassifierMap? = null
     ) {
         constructor(artifact: LibraryArtifact?) : this(artifact ?: LibraryArtifact(), null)
     }

@@ -10,7 +10,6 @@
 # General optimization settings
 -allowaccessmodification
 -repackageclasses ''
--dontobfuscate
 
 # The "Reverse" Approach: Keep everything outside com.ashmeet.hyperlauncher intact
 # This allows R8 to shrink, optimize, and obfuscate only com.ashmeet.hyperlauncher
@@ -43,7 +42,9 @@
 -keep class com.ashmeet.hyperlauncher.vulkan.** { *; }
 -keep class com.ashmeet.hyperlauncher.modloaders.** { *; }
 -keep class com.ashmeet.hyperlauncher.value.** { *; }
+-keepclassmembers class com.ashmeet.hyperlauncher.value.** { *; }
 -keep class com.ashmeet.hyperlauncher.downloader.metadata.** { *; }
+-keepclassmembers class com.ashmeet.hyperlauncher.downloader.metadata.** { *; }
 -keep class com.ashmeet.hyperlauncher.downloader.** { *; }
 
 # JNI keep rules

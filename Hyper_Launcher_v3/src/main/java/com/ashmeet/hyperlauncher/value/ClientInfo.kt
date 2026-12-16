@@ -4,7 +4,7 @@ import androidx.annotation.Keep
 
 @Keep
 open class ClientInfo(
-    var sha1: String = "",
-    var size: Int = -1,
-    var url: String? = null
+    @JvmField var sha1: String = "",
+    @JvmField var size: Int = -1,
+    @JvmField var url: String? = null
 )
