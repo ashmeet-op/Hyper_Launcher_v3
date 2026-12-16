@@ -7,6 +7,7 @@ import java.io.IOException
 
 open class DisplayInstance {
     @JvmField
+    @Transient
     var mInstanceRoot: File? = null
     @JvmField
     var name: String? = null
