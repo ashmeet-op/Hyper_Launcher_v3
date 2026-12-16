@@ -1,7 +1,7 @@
 package com.ashmeet.hyperlauncher.modloaders.lwjgl3ify
 
-import com.ashmeet.hyperbackend.JVersionList
-import com.ashmeet.hyperbackend.tasks.HyperDownloader
+import com.ashmeet.hyperlauncher.downloader.metadata.JVersionList
+import com.ashmeet.hyperlauncher.tasks.HyperDownloader
 import com.ashmeet.hyperlauncher.utils.FileUtils
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import java.io.File

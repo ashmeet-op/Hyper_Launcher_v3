@@ -20,9 +20,9 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import com.ashmeet.hyperbackend.tasks.AsyncVersionList
-import com.ashmeet.hyperbackend.tasks.HyperDownloader
-import com.ashmeet.hyperbackend.tasks.HyperExtras
+import com.ashmeet.hyperlauncher.tasks.AsyncVersionList
+import com.ashmeet.hyperlauncher.tasks.HyperDownloader
+import com.ashmeet.hyperlauncher.tasks.HyperExtras
 import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
 import com.ashmeet.hyperlauncher.context.ContextAwareDoneListener
 import com.ashmeet.hyperlauncher.context.ContextExecutor

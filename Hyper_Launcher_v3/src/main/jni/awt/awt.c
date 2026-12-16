@@ -25,7 +25,7 @@ JNIEnv *JNIEnv_InputRuntime = NULL;
 jclass ensure_AWTBridge(JNIEnv *env) {
     if (class_AWTBridge != NULL) return class_AWTBridge;
     if (env == NULL) return NULL;
-    jclass localAWTBridge = (*env)->FindClass(env, "com/ashmeet/hyperbackend/awt/AWTBridge");
+    jclass localAWTBridge = (*env)->FindClass(env, "com/ashmeet/hyperlauncher/awt/AWTBridge");
     if ((*env)->ExceptionCheck(env) == JNI_TRUE) {
         (*env)->ExceptionClear(env);
     }

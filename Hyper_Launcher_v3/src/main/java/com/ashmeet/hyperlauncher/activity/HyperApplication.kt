@@ -14,8 +14,8 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.ActivityCompat
 import com.ashmeet.hyperlauncher.context.ContextExecutor
-import com.ashmeet.hyperbackend.tasks.AsyncAssetManager
-import com.ashmeet.hyperbackend.tasks.HyperDownloader
+import com.ashmeet.hyperlauncher.tasks.AsyncAssetManager
+import com.ashmeet.hyperlauncher.tasks.HyperDownloader
 import com.ashmeet.hyperlauncher.utils.FileUtils
 import com.ashmeet.hyperlauncher.utils.LocaleUtils
 import com.ashmeet.hyperlauncher.plugin.PluginLoader

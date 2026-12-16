@@ -8,7 +8,7 @@ import android.widget.BaseExpandableListAdapter
 import android.widget.TextView
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperbackend.JVersionList
+import com.ashmeet.hyperlauncher.downloader.metadata.JVersionList
 import com.ashmeet.hyperlauncher.utils.FilteredSubList
 import java.io.File
 

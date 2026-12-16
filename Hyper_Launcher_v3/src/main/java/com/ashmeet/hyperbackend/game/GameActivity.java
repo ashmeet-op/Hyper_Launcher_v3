@@ -37,6 +37,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+
+import com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend;
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences;
 import com.ashmeet.hyperlauncher.fragments.dialog.EditControlSideDialog;
 import com.ashmeet.hyperlauncher.fragments.dialog.QuickSettingSideDialog;
@@ -66,15 +68,17 @@ import com.ashmeet.hyperlauncher.context.ContextExecutor;
 import com.ashmeet.hyperbackend.game.platform.Platform;
 import com.ashmeet.hyperbackend.game.platform.backend.DummyBackend;
 import com.ashmeet.hyperlauncher.tracker.services.GameService;
-import com.ashmeet.hyperbackend.tasks.AsyncAssetManager;
+import com.ashmeet.hyperlauncher.tasks.AsyncAssetManager;
 import com.ashmeet.hyperlauncher.utils.JREUtils;
 import com.ashmeet.hyperlauncher.utils.MCOptionUtils;
 import com.ashmeet.hyperlauncher.authenticator.accounts.Account;
 import com.ashmeet.hyperbackend.game.renderer.GameRenderer;
 import com.ashmeet.hyperbackend.game.renderer.RendererCache;
+import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils;
 import com.ashmeet.hyperlauncher.utils.jre.GameRunner;
 import java.io.File;
 import java.io.IOException;
+import java.util.Objects;
 import com.ashmeet.hyperlauncher.extra.ExtraConstants;
 import com.ashmeet.hyperlauncher.extra.ExtraCore;
 import java.lang.ref.WeakReference;
@@ -122,9 +126,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             finish();
             return;
         }
-        boolean isHorizon = com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils.isHorizonInstance(instance);
+        boolean isHorizon = HorizonUtils.isHorizonInstance(instance);
         if (isHorizon) {
-            Platform.setPlatformLibrary(new com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend());
+            Platform.setPlatformLibrary(new HorizonBackend());
         } else {
             mGameRenderer = new GameRenderer(instance.getLaunchRenderer());
             if(!PREF_ZINK_PREFER_SYSTEM_DRIVER) {
@@ -141,7 +145,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
         Platform.initialize(this, launcherGLView);
         if (isHorizon) {
-            Platform.setPlatformLibrary(new com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend());
+            Platform.setPlatformLibrary(new HorizonBackend());
         }
 
         mGyroControl = new GyroControl(this);
@@ -187,16 +191,22 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 return insets;
             mImeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
             int translationY;
-
-            if(mForcedPanningHeight == 0) {
-                translationY = HyperUtils.getTranslationFromCursorY(
-                        (int)(Platform.cursorY * launcherGLView.getCursorRatioY() + 100),
-                        launcherGLView.getHeight(),
-                        mImeHeight,
-                        0
-                );
-            } else
-                translationY = mForcedPanningHeight == -1 ? mImeHeight : Math.clamp(mImeHeight - mForcedPanningHeight, 0, mImeHeight);
+            switch (mForcedPanningHeight) {
+                case 0:
+                    translationY = HyperUtils.getTranslationFromCursorY(
+                            (int)(Platform.cursorY * launcherGLView.getCursorRatioY() + 100),
+                            launcherGLView.getHeight(),
+                            mImeHeight,
+                            0
+                    );
+                    break;
+                case -1:
+                    translationY = mImeHeight;
+                    break;
+                default:
+                    translationY = Math.clamp(mImeHeight - mForcedPanningHeight, 0, mImeHeight);
+                    break;
+            }
             animSurface.translationY(-translationY).start();
             animCursor.translationY(-translationY).start();
             return insets;
@@ -262,19 +272,19 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
         try {
             File latestLogFile = new File(HyperUtils.DIR_GAME_HOME, "latestlog.txt");
-            if(!latestLogFile.exists() && !latestLogFile.createNewFile())
-                throw new IOException("Failed to create a new log file");
+            if(!latestLogFile.exists()) {
+                if(!latestLogFile.createNewFile())
+                    throw new IOException("Failed to create a new log file");
+            }
             Logger.begin(latestLogFile.getAbsolutePath());
 
             boolean isHorizon = com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils.isHorizonInstance(instance);
-            String version = "horizon";
+            String version;
             File[] classpath = new File[0];
 
             if (getIntent() != null && getIntent().getExtras() != null) {
                 Bundle extras = getIntent().getExtras();
-                if (extras.containsKey(INTENT_LAUNCH_VERSION)) {
-                    version = extras.getString(INTENT_LAUNCH_VERSION, "horizon");
-                }
+                version = extras.getString(INTENT_LAUNCH_VERSION, "horizon");
                 if (extras.containsKey(INTENT_LAUNCH_CLASSPATH)) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         File[] cp = extras.getSerializable(INTENT_LAUNCH_CLASSPATH, File[].class);
@@ -297,7 +307,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                     }
                 }
             } else if (isHorizon && instance != null) {
-                version = instance.versionId != null ? instance.versionId : "horizon";
+                version = Objects.requireNonNullElse(instance.versionId, "horizon");
+            } else {
+                version = "horizon";
             }
 
             if (isHorizon) {
@@ -509,7 +521,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         super.onPostResume();
         if(mLoadingScreen != null && !(PLATFORM instanceof DummyBackend)) hideLoadingScreen();
         if(launcherGLView != null)
-            HyperUtils.MAIN_HANDLER.postDelayed(() -> launcherGLView.refreshSize(), 500);
+            HyperUtils.MAIN_HANDLER.postDelayed(launcherGLView::refreshSize, 500);
     }
 
     @Override

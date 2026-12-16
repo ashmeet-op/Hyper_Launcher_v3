@@ -1,8 +1,8 @@
 package com.ashmeet.hyperlauncher.modloaders.modpacks.api
 
 import android.util.Log
-import com.ashmeet.hyperbackend.downloader.AcquireableTaskMetadata
-import com.ashmeet.hyperbackend.downloader.Downloader
+import com.ashmeet.hyperlauncher.downloader.AcquireableTaskMetadata
+import com.ashmeet.hyperlauncher.downloader.Downloader
 import com.ashmeet.hyperlauncher.mirrors.DownloadMirror
 import com.ashmeet.hyperlauncher.modloaders.fabric.FabricUtils
 import com.ashmeet.hyperlauncher.modloaders.forge.ForgeUtils

@@ -1,7 +1,7 @@
 package com.ashmeet.hyperlauncher.modloaders.modpacks.api
 
 import android.util.Log
-import com.ashmeet.hyperbackend.downloader.DownloaderWrapper
+import com.ashmeet.hyperlauncher.downloader.DownloaderWrapper
 import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.modloaders.modpacks.api.modloader.LoaderInstaller
 import com.ashmeet.hyperlauncher.modloaders.modpacks.cache.ModIconCache

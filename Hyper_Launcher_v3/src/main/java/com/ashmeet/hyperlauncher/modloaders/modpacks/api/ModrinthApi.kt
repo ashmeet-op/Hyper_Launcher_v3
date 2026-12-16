@@ -1,7 +1,7 @@
 package com.ashmeet.hyperlauncher.modloaders.modpacks.api
 
-import com.ashmeet.hyperbackend.downloader.Downloader
-import com.ashmeet.hyperbackend.downloader.TaskMetadata
+import com.ashmeet.hyperlauncher.downloader.Downloader
+import com.ashmeet.hyperlauncher.downloader.TaskMetadata
 import com.ashmeet.hyperlauncher.mirrors.DownloadMirror
 import com.ashmeet.hyperlauncher.modloaders.fabric.FabricUtils
 import com.ashmeet.hyperlauncher.modloaders.forge.ForgeUtils

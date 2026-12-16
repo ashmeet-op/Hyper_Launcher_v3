@@ -1,7 +1,7 @@
 package com.ashmeet.hyperlauncher.utils
 
 import android.util.Log
-import com.ashmeet.hyperbackend.JVersionList
+import com.ashmeet.hyperlauncher.downloader.metadata.JVersionList
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 

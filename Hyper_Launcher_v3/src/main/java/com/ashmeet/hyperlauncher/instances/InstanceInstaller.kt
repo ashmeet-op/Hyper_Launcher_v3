@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.AssetManager
 import android.os.Bundle
-import com.ashmeet.hyperbackend.downloader.DownloaderWrapper
+import com.ashmeet.hyperlauncher.downloader.DownloaderWrapper
 import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.activity.LauncherActivity
 import com.ashmeet.hyperlauncher.awt.AWTActivity

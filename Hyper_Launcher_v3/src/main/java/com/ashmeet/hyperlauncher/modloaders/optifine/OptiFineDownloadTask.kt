@@ -1,8 +1,8 @@
 package com.ashmeet.hyperlauncher.modloaders.optifine
 
-import com.ashmeet.hyperbackend.JVersionList
-import com.ashmeet.hyperbackend.tasks.HyperDownloader
-import com.ashmeet.hyperbackend.tasks.HyperExtras
+import com.ashmeet.hyperlauncher.downloader.metadata.JVersionList
+import com.ashmeet.hyperlauncher.tasks.HyperDownloader
+import com.ashmeet.hyperlauncher.tasks.HyperExtras
 import okhttp3.internal.notifyAll
 import okhttp3.internal.wait
 import java.io.File

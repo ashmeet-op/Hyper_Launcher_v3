@@ -6,7 +6,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
-import com.ashmeet.hyperbackend.JVersionList
 import com.ashmeet.hyperbackend.Logger
 import com.ashmeet.hyperbackend.game.renderer.GameRenderer
 import com.ashmeet.hyperbackend.game.renderer.RenderSpec
@@ -16,6 +15,7 @@ import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.accounts.Account
 import com.ashmeet.hyperlauncher.authenticator.impl.MicrosoftBackgroundLogin
 import com.ashmeet.hyperlauncher.context.LifecycleAwareAlertDialog
+import com.ashmeet.hyperlauncher.downloader.metadata.JVersionList
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.instances.Instance
@@ -90,7 +90,7 @@ object GameRunner {
     }
 
     private fun isGl4esCompatible(version: JVersionList.Version): Boolean {
-        val id = (version.id ?: "").lowercase()
+        val id = version.id.lowercase()
         val inherits = (version.inheritsFrom ?: "").lowercase()
         return id.contains("1.12") || inherits.contains("1.12") ||
                 id.contains("1.8") || inherits.contains("1.8") ||
@@ -285,7 +285,8 @@ object GameRunner {
         }
 
         var requiredJavaVersion = 8
-        if (versionInfo.javaVersion != null) requiredJavaVersion = versionInfo.javaVersion.majorVersion
+        val javaVer = versionInfo.javaVersion
+        if (javaVer != null) requiredJavaVersion = javaVer.majorVersion
 
         val runtime = RuntimeUtils.forceReread(pickRuntime(instance, requiredJavaVersion))
 
@@ -321,10 +322,13 @@ object GameRunner {
 
         launchClassPath.trimToSize()
 
-        if (versionInfo.logging != null && versionInfo.logging.client != null && versionInfo.logging.client.file != null) {
-            var configFile = HyperUtils.DIR_DATA + "/security/" + versionInfo.logging.client.file.id.replace("client", "log4j-rce-patch")
+        val logging = versionInfo.logging
+        val loggingClient = logging?.client
+        val loggingFile = loggingClient?.file
+        if (logging != null && loggingClient != null && loggingFile != null) {
+            var configFile = HyperUtils.DIR_DATA + "/security/" + loggingFile.id.replace("client", "log4j-rce-patch")
             if (!File(configFile).exists()) {
-                configFile = HyperUtils.DIR_GAME_NEW + "/" + versionInfo.logging.client.file.id
+                configFile = HyperUtils.DIR_GAME_NEW + "/" + loggingFile.id
             }
             javaArgList.add("-Dlog4j.configurationFile=$configFile")
         }
@@ -406,14 +410,15 @@ object GameRunner {
 
         }
 
-        if (!hasLwjgl3ify && versionInfo.mainClass != null && versionInfo.mainClass.contains("lwjgl3ify")) {
+        if (!hasLwjgl3ify && versionInfo.mainClass?.contains("lwjgl3ify") == true) {
             hasLwjgl3ify = true
         }
 
         var mainClass = versionInfo.mainClass
+
         if (hasLwjgl3ify && mioLaunchWrapper.exists()) {
             mainClass = "mio.Wrapper"
-            launchArgs.add(0, versionInfo.mainClass)
+            launchArgs.add(0, versionInfo.mainClass ?: "")
         }
 
         try {
@@ -513,7 +518,9 @@ object GameRunner {
 
     private fun getMoJsonJvmArgs(versionName: String): List<String> {
         val versionInfo = HyperUtils.getVersionInfo(versionName, true)
-        if (versionInfo.arguments == null || versionInfo.arguments.jvm == null) {
+        val args = versionInfo.arguments
+        val jvmArgs = args?.jvm
+        if (args == null || jvmArgs == null) {
             return Collections.emptyList()
         }
 
@@ -524,11 +531,9 @@ object GameRunner {
         varArgMap["natives_directory"] = HyperUtils.NATIVE_LIB_DIR
 
         val clientVmArgs = ArrayList<String>()
-        if (versionInfo.arguments != null) {
-            for (arg in versionInfo.arguments.jvm) {
-                if (arg is String) {
-                    clientVmArgs.add(arg)
-                }
+        for (arg in jvmArgs) {
+            if (arg is String) {
+                clientVmArgs.add(arg)
             }
         }
         return JSONUtils.insertJSONValueList(clientVmArgs, varArgMap)
@@ -536,9 +541,10 @@ object GameRunner {
 
     private fun getMoJsonClientArgs(profile: Account, versionInfo: JVersionList.Version, gameDir: File): ArrayList<String> {
         val username = profile.username
+        val inheritsFrom = versionInfo.inheritsFrom
         var versionName = versionInfo.id
-        if (versionInfo.inheritsFrom != null) {
-            versionName = versionInfo.inheritsFrom
+        if (inheritsFrom != null) {
+            versionName = inheritsFrom
         }
 
         var userType = "mojang"
@@ -567,15 +573,18 @@ object GameRunner {
         varArgMap["version_type"] = versionInfo.type
 
         val clientArgs = ArrayList<String>()
-        if (versionInfo.arguments != null && versionInfo.arguments.game != null) {
-            for (arg in versionInfo.arguments.game) {
+        val args = versionInfo.arguments
+        val gameArgs = args?.game
+        if (args != null && gameArgs != null) {
+            for (arg in gameArgs) {
                 if (arg is String) {
                     clientArgs.add(arg)
                 }
             }
         }
-        if (versionInfo.minecraftArguments != null) {
-            clientArgs.addAll(splitAndFilterEmpty(versionInfo.minecraftArguments))
+        val mcArgs = versionInfo.minecraftArguments
+        if (mcArgs != null) {
+            clientArgs.addAll(splitAndFilterEmpty(mcArgs))
         }
 
         val quickPlayWorld = ExtraCore.consumeValue(ExtraConstants.QUICK_PLAY_WORLD) as String?
@@ -622,18 +631,22 @@ object GameRunner {
 
     private fun isQuickPlaySingleplayerSupported(versionInfo: JVersionList.Version?): Boolean {
         if (versionInfo == null) return false
-        if (versionInfo.arguments != null && versionInfo.arguments.game != null) {
-            for (arg in versionInfo.arguments.game) {
+        val args = versionInfo.arguments
+        val gameArgs = args?.game
+        if (args != null && gameArgs != null) {
+            for (arg in gameArgs) {
                 if (arg is String && (arg.contains("quickPlaySingleplayer") || arg.contains("quickPlay"))) {
                     return true
                 }
                 if (arg is JVersionList.Arguments.ArgValue) {
-                    if (arg.value != null && (arg.value.contains("quickPlaySingleplayer") || arg.value.contains("quickPlay"))) {
+                    val argVal = arg.value
+                    val argVals = arg.values
+                    if (argVal != null && (argVal.contains("quickPlaySingleplayer") || argVal.contains("quickPlay"))) {
                         return true
                     }
-                    if (arg.values != null) {
-                        for (v in arg.values) {
-                            if (v != null && (v.contains("quickPlaySingleplayer") || v.contains("quickPlay"))) return true
+                    if (argVals != null) {
+                        for (v in argVals) {
+                            if (v.contains("quickPlaySingleplayer") || v.contains("quickPlay")) return true
                         }
                     }
                 }
@@ -649,18 +662,22 @@ object GameRunner {
 
     private fun isQuickPlayServerSupported(versionInfo: JVersionList.Version?): Boolean {
         if (versionInfo == null) return false
-        if (versionInfo.arguments != null && versionInfo.arguments.game != null) {
-            for (arg in versionInfo.arguments.game) {
+        val args = versionInfo.arguments
+        val gameArgs = args?.game
+        if (args != null && gameArgs != null) {
+            for (arg in gameArgs) {
                 if (arg is String && (arg.contains("quickPlayMultiplayer") || arg.contains("quickPlayServer") || arg.contains("quickPlay"))) {
                     return true
                 }
                 if (arg is JVersionList.Arguments.ArgValue) {
-                    if (arg.value != null && (arg.value.contains("quickPlayMultiplayer") || arg.value.contains("quickPlayServer") || arg.value.contains("quickPlay"))) {
+                    val argVal = arg.value
+                    val argVals = arg.values
+                    if (argVal != null && (argVal.contains("quickPlayMultiplayer") || argVal.contains("quickPlayServer") || argVal.contains("quickPlay"))) {
                         return true
                     }
-                    if (arg.values != null) {
-                        for (v in arg.values) {
-                            if (v != null && (v.contains("quickPlayMultiplayer") || v.contains("quickPlayServer") || v.contains("quickPlay"))) return true
+                    if (argVals != null) {
+                        for (v in argVals) {
+                            if (v.contains("quickPlayMultiplayer") || v.contains("quickPlayServer") || v.contains("quickPlay")) return true
                         }
                     }
                 }

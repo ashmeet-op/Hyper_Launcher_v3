@@ -7,7 +7,7 @@ import android.os.Process
 import com.ashmeet.hyperbackend.game.GameActivity
 import com.ashmeet.hyperbackend.game.GameActivity.INTENT_LAUNCH_CLASSPATH
 import com.ashmeet.hyperbackend.game.GameActivity.INTENT_LAUNCH_VERSION
-import com.ashmeet.hyperbackend.tasks.HyperExtras
+import com.ashmeet.hyperlauncher.tasks.HyperExtras
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper

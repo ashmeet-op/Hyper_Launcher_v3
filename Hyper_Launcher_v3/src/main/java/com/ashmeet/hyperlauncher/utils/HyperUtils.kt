@@ -58,13 +58,10 @@ import androidx.core.view.WindowCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
-import com.ashmeet.hyperbackend.JVersionList
 import com.ashmeet.hyperbackend.Logger
 import com.ashmeet.hyperbackend.customcontrols.ControlLayout
 import com.ashmeet.hyperbackend.customcontrols.EditorExitable
 import com.ashmeet.hyperbackend.game.GameActivity
-import com.ashmeet.hyperbackend.value.DependentLibrary
-import com.ashmeet.hyperbackend.value.LibraryArtifact
 import com.ashmeet.hyperlauncher.activity.HyperApplication
 import com.ashmeet.hyperlauncher.activity.MissingStorageActivity
 import com.ashmeet.hyperlauncher.activity.ShowErrorActivity
@@ -76,6 +73,7 @@ import com.ashmeet.hyperlauncher.components.dialog.GenericComposeDialogFragment
 import com.ashmeet.hyperlauncher.components.dialog.SimpleAlertDialog
 import com.ashmeet.hyperlauncher.context.ContextExecutor
 import com.ashmeet.hyperlauncher.context.ContextExecutorTask
+import com.ashmeet.hyperlauncher.downloader.metadata.JVersionList
 import com.ashmeet.hyperlauncher.instances.Instance
 import com.ashmeet.hyperlauncher.plugin.natives.NativePluginManager
 import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
@@ -83,6 +81,7 @@ import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreference
 import com.ashmeet.hyperlauncher.utils.drawable.InsetBackground
 import com.ashmeet.hyperlauncher.utils.memory.MemoryHoleFinder
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
+import com.ashmeet.hyperlauncher.value.DependentLibrary
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import net.ashmeet.hyperlauncher.BuildConfig
@@ -572,7 +571,7 @@ object HyperUtils {
             if (libItem.name.startsWith("net.java.dev.jna:jna:")) {
                 if (version.size >= 2 && version[0].toInt() >= 5 && version[1].toInt() >= 13) continue
                 Log.d(APP_NAME, "Library ${libItem.name} has been changed to version 5.13.0")
-                createLibraryInfo(libItem)
+                createLibraryInfo()
                 libItem.name = "net.java.dev.jna:jna:5.13.0"
                 libItem.downloads.artifact.path = "net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar"
                 libItem.downloads.artifact.sha1 = "1200e7ebeedbe0d10062093f32925a912020e747"
@@ -583,7 +582,7 @@ object HyperUtils {
                 if (version.size >= 2 && version[0].toInt() == 6 && version[1].toInt() != 2) continue
                 if (version.size >= 2 && version[0].toInt() == 6 && version[1].toInt() == 2) {
                     Log.d(APP_NAME, "Library ${libItem.name} has been changed to version 6.3.0")
-                    createLibraryInfo(libItem)
+                    createLibraryInfo()
                     libItem.name = "com.github.oshi:oshi-core:6.3.0"
                     libItem.downloads.artifact.path = "com/github/oshi/oshi-core/6.3.0/oshi-core-6.3.0.jar"
                     libItem.downloads.artifact.sha1 = "9e98cf55be371cafdb9c70c35d04ec2a8c2b42ac"
@@ -594,7 +593,7 @@ object HyperUtils {
             } else if (libItem.name.startsWith("org.ow2.asm:asm-all:")) {
                 if (version[0].toInt() >= 5) continue
                 Log.d(APP_NAME, "Library ${libItem.name} has been changed to version 5.0.4")
-                createLibraryInfo(libItem)
+                createLibraryInfo()
                 libItem.name = "org.ow2.asm:asm-all:5.0.4"
                 libItem.url = null
                 libItem.downloads.artifact.path = "org/ow2/asm/asm-all/5.0.4/asm-all-5.0.4.jar"
@@ -714,12 +713,8 @@ object HyperUtils {
                 }
             }
 
-            if (customVer.libraries == null) {
-                customVer.libraries = emptyArray()
-            }
-
             if (skipInheriting || customVer.inheritsFrom == null || customVer.inheritsFrom == customVer.id) {
-                preProcessLibraries(customVer.libraries)
+                preProcessLibraries(customVer.libraries ?: emptyArray())
             } else {
                 val inheritsVer: JVersionList.Version
                 try {
@@ -735,13 +730,13 @@ object HyperUtils {
                     "releaseTime", "time", "type"
                 )
 
-                val inheritLibraryList = ArrayList(inheritsVer.libraries.toList())
+                val inheritLibraryList = ArrayList(inheritsVer.libraries?.toList() ?: emptyList())
                 val iterator = inheritLibraryList.iterator()
                 while (iterator.hasNext()) {
                     val inheritLibrary = iterator.next()
                     val inheritLibName = inheritLibrary.name.substring(0, inheritLibrary.name.lastIndexOf(":"))
 
-                    for (library in customVer.libraries) {
+                    for (library in customVer.libraries ?: emptyArray()) {
                         val libName = library.name.substring(0, library.name.lastIndexOf(":"))
                         if (libName == inheritLibName) {
                             Log.d(
@@ -755,27 +750,29 @@ object HyperUtils {
                     }
                 }
 
-                inheritLibraryList.addAll(customVer.libraries.toList())
+                inheritLibraryList.addAll(customVer.libraries?.toList() ?: emptyList())
                 inheritsVer.libraries = inheritLibraryList.toTypedArray()
-                preProcessLibraries(inheritsVer.libraries)
+                preProcessLibraries(inheritsVer.libraries ?: emptyArray())
 
-                if (inheritsVer.arguments != null && customVer.arguments != null &&
-                    inheritsVer.arguments.game != null && customVer.arguments.game != null
-                ) {
-                    val totalArgList = ArrayList(inheritsVer.arguments.game.toList())
+                val inhArgs = inheritsVer.arguments
+                val custArgs = customVer.arguments
+                val inhGame = inhArgs?.game
+                val custGame = custArgs?.game
+                if (inhArgs != null && custArgs != null && inhGame != null && custGame != null) {
+                    val totalArgList = ArrayList(inhGame.toList())
 
                     var nskip = 0
-                    for (i in customVer.arguments.game.indices) {
+                    for (i in custGame.indices) {
                         if (nskip > 0) {
                             nskip--
                             continue
                         }
 
-                        val perCustomArg = customVer.arguments.game[i]
+                        val perCustomArg = custGame[i]
                         if (perCustomArg is String) {
                             if (perCustomArg.startsWith("--") && totalArgList.contains(perCustomArg)) {
-                                if (i + 1 < customVer.arguments.game.size) {
-                                    val nextArg = customVer.arguments.game[i + 1]
+                                if (i + 1 < custGame.size) {
+                                    val nextArg = custGame[i + 1]
                                     if (nextArg is String && !nextArg.startsWith("--")) {
                                         nskip++
                                     }
@@ -784,18 +781,19 @@ object HyperUtils {
                                 totalArgList.add(perCustomArg)
                             }
                         } else if (!totalArgList.contains(perCustomArg)) {
-                            totalArgList.add(perCustomArg!!)
+                            totalArgList.add(perCustomArg)
                         }
                     }
 
-                    inheritsVer.arguments.game = totalArgList.toTypedArray()
+                    inhArgs.game = totalArgList.toTypedArray()
                 }
 
                 customVer = inheritsVer
             }
 
-            if (customVer.javaVersion != null && customVer.javaVersion.majorVersion == 0) {
-                customVer.javaVersion.majorVersion = customVer.javaVersion.version
+            val javaVer = customVer.javaVersion
+            if (javaVer != null && javaVer.majorVersion == 0) {
+                javaVer.majorVersion = javaVer.version
             }
             customVer
         } catch (e: Exception) {
@@ -853,9 +851,7 @@ object HyperUtils {
     }
 
     @JvmStatic
-    fun createLibraryInfo(library: DependentLibrary) {
-        if (library.downloads == null || library.downloads.artifact == null)
-            library.downloads = DependentLibrary.LibraryDownloads(LibraryArtifact())
+    fun createLibraryInfo() {
     }
 
     interface DownloaderFeedback {

@@ -1,15 +1,16 @@
 package com.ashmeet.hyperlauncher.utils
 
-import com.ashmeet.hyperbackend.JVersionList
+import com.ashmeet.hyperlauncher.downloader.metadata.JVersionList
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.GregorianCalendar
+import java.util.Locale
 
 
 object DateUtils {
     private val DEFAULT_DATE: Date by lazy {
         SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH).parse("2011-11-18")!!
     }
-
 
     @JvmStatic
     fun parseReleaseDate(releaseTime: String?): Date {
@@ -24,22 +25,17 @@ object DateUtils {
         }
     }
 
-
     @JvmStatic
     fun dateBefore(date: Date, year: Int, month: Int, dayOfMonth: Int): Boolean {
         return date.before(GregorianCalendar(year, month, dayOfMonth).time)
     }
 
-
     @JvmStatic
     fun getOriginalReleaseDate(gameVersion: JVersionList.Version): Date {
         return try {
             val actualVersion = if (HyperUtils.isValidString(gameVersion.inheritsFrom)) {
-                HyperUtils.getVersionInfo(gameVersion.inheritsFrom, true)
+                HyperUtils.getVersionInfo(gameVersion.inheritsFrom!!, true)
             } else {
-
-
-
                 HyperUtils.getVersionInfo(gameVersion.id, true)
             }
             parseReleaseDate(actualVersion.releaseTime)

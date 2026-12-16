@@ -10,6 +10,7 @@
 # General optimization settings
 -allowaccessmodification
 -repackageclasses ''
+-dontobfuscate
 
 # The "Reverse" Approach: Keep everything outside com.ashmeet.hyperlauncher intact
 # This allows R8 to shrink, optimize, and obfuscate only com.ashmeet.hyperlauncher
@@ -41,6 +42,9 @@
 -keep class com.ashmeet.hyperlauncher.authenticator.** { *; }
 -keep class com.ashmeet.hyperlauncher.vulkan.** { *; }
 -keep class com.ashmeet.hyperlauncher.modloaders.** { *; }
+-keep class com.ashmeet.hyperlauncher.value.** { *; }
+-keep class com.ashmeet.hyperlauncher.downloader.metadata.** { *; }
+-keep class com.ashmeet.hyperlauncher.downloader.** { *; }
 
 # JNI keep rules
 -keep class git.artdeell.dnbootstrap.glfw.GLFW { *; }
@@ -104,5 +108,9 @@
     *;
 }
 -dontwarn dev.horizon.android.**
+
+# AWT Bridge JNI
+-keep class com.ashmeet.hyperlauncher.awt.AWTBridge { *; }
+
 
 

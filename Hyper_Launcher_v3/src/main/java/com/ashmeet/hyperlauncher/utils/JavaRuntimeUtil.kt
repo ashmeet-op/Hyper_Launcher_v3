@@ -2,8 +2,8 @@ package com.ashmeet.hyperlauncher.utils
 
 import android.content.res.AssetManager
 import android.util.Log
-import com.ashmeet.hyperbackend.JVersionList
-import com.ashmeet.hyperbackend.downloader.DownloaderWrapper
+import com.ashmeet.hyperlauncher.downloader.DownloaderWrapper
+import com.ashmeet.hyperlauncher.downloader.metadata.JVersionList
 import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.runtime.Runtime
 import com.ashmeet.hyperlauncher.runtime.RuntimeUtils
@@ -138,9 +138,10 @@ object JavaRuntimeUtil {
     @JvmStatic
     @Throws(IOException::class, RuntimeSelectionException::class)
     fun installNewJreIfNeeded(assetManager: AssetManager, versionInfo: JVersionList.Version) {
-        if (versionInfo.javaVersion == null || versionInfo.javaVersion.component?.equals("jre-legacy", ignoreCase = true) == true) return
+        val javaVer = versionInfo.javaVersion
+        if (javaVer == null || javaVer.component?.equals("jre-legacy", ignoreCase = true) == true) return
 
-        val gameRequiredVersion = versionInfo.javaVersion.majorVersion
+        val gameRequiredVersion = javaVer.majorVersion
 
         val instance = Instances.loadSelectedInstance() ?: return
         val profileRuntime = HyperUtils.getSelectedRuntime(instance) ?: return

@@ -1,4 +1,4 @@
-package com.ashmeet.hyperbackend.downloader
+package com.ashmeet.hyperlauncher.downloader
 
 import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
 import com.ashmeet.hyperlauncher.utils.HyperUtils
