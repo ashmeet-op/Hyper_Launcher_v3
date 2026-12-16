@@ -139,9 +139,9 @@ abstract class FabriclikeInstallFragment(
                 withContext(Dispatchers.Main) {
                     getListenerProxy()?.onDownloadFinished(null)
                 }
-            } catch (e: IOException) {
+            } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    HyperUtils.showErrorRemote(e)
+                    getListenerProxy()?.onDownloadError(e)
                 }
             }
         }

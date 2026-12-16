@@ -1,12 +1,16 @@
 package com.ashmeet.hyperlauncher.utils
 
-import android.os.Build
 import android.util.Log
 import org.apache.commons.io.IOUtils
-import java.io.*
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import java.nio.charset.StandardCharsets
 import java.util.concurrent.Callable
 
 @Suppress("IOStreamConstructor")
@@ -116,11 +120,7 @@ object DownloadUtils {
         val bos = ByteArrayOutputStream()
         download(url, bos)
         bos.close()
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            bos.toString(StandardCharsets.UTF_8)
-        } else {
-            url
-        }
+        return bos.toString("UTF-8")
     }
 
     @Throws(IOException::class)

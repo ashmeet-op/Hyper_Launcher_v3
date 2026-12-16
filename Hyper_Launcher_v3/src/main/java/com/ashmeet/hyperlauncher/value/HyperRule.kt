@@ -54,7 +54,7 @@ class HyperRule(
                 }
                 if (rule.matches()) {
                     if (rule.action != null) {
-                        action = rule.action!!
+                        action = rule.action
                     }
                 }
                 precedenceLevel = ruleLevel

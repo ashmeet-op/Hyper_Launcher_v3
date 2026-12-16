@@ -1,6 +1,5 @@
 package com.ashmeet.hyperlauncher.downloader
 
-import android.os.Build
 import android.util.Log
 import com.ashmeet.hyperlauncher.mirrors.DownloadMirror
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
@@ -31,15 +30,13 @@ class CompleteMetadataTask(metadata: TaskMetadata, hostDownloader: Downloader) :
         if (!LauncherPreferences.PREF_VERIFY_FILES) return
 
         val path = mMetadata.path
-        if (LauncherPreferences.PREF_RAPID_START && mMetadata.size != -1L && path != null && path.length() == mMetadata.size) return
+        if (LauncherPreferences.PREF_RAPID_START && mMetadata.size != -1L && path.length() == mMetadata.size) return
 
         try {
             val urlStr = mMetadata.url?.toString() ?: return
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                mMetadata.sha1Hash = mDownloader.downloadString(URL("$urlStr.sha1"))
-            }
+            mMetadata.sha1Hash = mDownloader.downloadString(URL("$urlStr.sha1"))
         } catch (e: IOException) {
-            val name = mMetadata.path?.name ?: "unknown"
+            val name = mMetadata.path.name ?: "unknown"
             Log.i("CompleteMetadataTask", "Failed to get server hash for $name: ${e.message}")
         }
     }
@@ -49,10 +46,10 @@ class CompleteMetadataTask(metadata: TaskMetadata, hostDownloader: Downloader) :
         try {
             val url = mMetadata.url ?: return
             mMetadata.size = mDownloader.getFileContentLength(url)
-            val name = mMetadata.path?.name ?: "unknown"
+            val name = mMetadata.path.name ?: "unknown"
             Log.i("CompleteMetadataTask", "Got size: ${mMetadata.size} for $name")
         } catch (e: IOException) {
-            val name = mMetadata.path?.name ?: "unknown"
+            val name = mMetadata.path.name ?: "unknown"
             Log.i("CompleteMetadataTask", "Failed to get size for $name", e)
         }
     }

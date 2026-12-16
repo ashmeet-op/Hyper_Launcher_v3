@@ -29,23 +29,28 @@ class FabricUtils private constructor(
         private const val JSON_DOWNLOAD_URL = "%s/versions/loader/%s/%s/profile/json"
 
         private fun deserializeLoaderVersions(input: String): Array<FabricVersion> {
-            val jsonArray = JSONArray(input)
-            val fabricVersions = arrayOfNulls<FabricVersion>(jsonArray.length())
-            for (i in 0 until jsonArray.length()) {
-                var jsonObject = jsonArray.getJSONObject(i)
-                if (jsonObject.has("loader")) {
-                    jsonObject = jsonObject.getJSONObject("loader")
+            try {
+                val jsonArray = JSONArray(input)
+                val fabricVersions = arrayOfNulls<FabricVersion>(jsonArray.length())
+                for (i in 0 until jsonArray.length()) {
+                    var jsonObject = jsonArray.getJSONObject(i)
+                    if (jsonObject.has("loader")) {
+                        jsonObject = jsonObject.getJSONObject("loader")
+                    }
+                    val fabricVersion = FabricVersion()
+                    fabricVersion.version = jsonObject.getString("version")
+                    fabricVersion.stable = if (jsonObject.has("stable")) {
+                        jsonObject.getBoolean("stable")
+                    } else {
+                        !fabricVersion.version.contains("beta")
+                    }
+                    fabricVersions[i] = fabricVersion
                 }
-                val fabricVersion = FabricVersion()
-                fabricVersion.version = jsonObject.getString("version")
-                fabricVersion.stable = if (jsonObject.has("stable")) {
-                    jsonObject.getBoolean("stable")
-                } else {
-                    !fabricVersion.version.contains("beta")
-                }
-                fabricVersions[i] = fabricVersion
+                return fabricVersions.filterNotNull().toTypedArray()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                throw DownloadUtils.ParseException(e)
             }
-            return fabricVersions.filterNotNull().toTypedArray()
         }
 
         private fun deserializeRawVersions(jsonArrayIn: String): Array<FabricVersion> {

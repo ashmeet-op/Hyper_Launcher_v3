@@ -35,8 +35,10 @@ import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.JREUtils
 import com.ashmeet.hyperlauncher.utils.JSONUtils
 import com.ashmeet.hyperlauncher.utils.MCOptionUtils
+import com.ashmeet.hyperlauncher.utils.MavenNameUtils
 import com.ashmeet.hyperlauncher.utils.OldVersionsUtils
 import com.ashmeet.hyperlauncher.utils.skin.SkinManager
+import com.ashmeet.hyperlauncher.value.HyperRule
 import net.ashmeet.hyperlauncher.R
 import java.io.File
 import java.io.IOException
@@ -227,8 +229,6 @@ object GameRunner {
         val gamedir = instance.gameDirectory
         val versionInfo = HyperUtils.getVersionInfo(versionId)
         requireNotNull(versionInfo)
-        versionInfo.libraries = null
-        versionInfo.downloads = null
 
         val renderer = gameRenderer.currentRenderer
 
@@ -305,19 +305,51 @@ object GameRunner {
             javaArgList.add("-javaagent:" + mioLibPatcher.absolutePath)
         }
 
-        val launchClassPath = ArrayList<String>(classpath.size + 1)
+        val effectiveClasspath = ArrayList<File>()
+        for (f in classpath) {
+            if (f != null) effectiveClasspath.add(f)
+        }
+
+        if (effectiveClasspath.isEmpty()) {
+            val libraries = versionInfo.libraries
+            if (libraries != null) {
+                HyperUtils.preProcessLibraries(libraries)
+                for (lib in libraries) {
+                    val rules = lib.rules
+                    if (rules != null) {
+                        val ruleSetAction = HyperRule.ruleSetCheck(rules)
+                        if (ruleSetAction.isEmpty() || ruleSetAction != "allow") continue
+                    }
+                    val path = lib.downloads.artifact.path.takeIf { it.isNotBlank() } ?: MavenNameUtils.mavenNameToPath(lib.name)
+                    val libFile = File(HyperUtils.DIR_HOME_LIBRARY, path)
+                    if (libFile.exists()) {
+                        effectiveClasspath.add(libFile)
+                    } else {
+                        Log.w("GameRunner", "Library file does not exist: ${libFile.absolutePath}")
+                    }
+                }
+            }
+
+            var clientJar = File(HyperUtils.DIR_HOME_VERSION, "$versionId/$versionId.jar")
+            if (!clientJar.exists() && versionInfo.inheritsFrom != null) {
+                clientJar = File(HyperUtils.DIR_HOME_VERSION, "${versionInfo.inheritsFrom}/${versionInfo.inheritsFrom}.jar")
+            }
+            if (clientJar.exists()) {
+                effectiveClasspath.add(clientJar)
+            }
+        }
+
+        val launchClassPath = ArrayList<String>(effectiveClasspath.size + 1)
         if (mioLaunchWrapper.exists()) {
             launchClassPath.add(mioLaunchWrapper.absolutePath)
         }
 
-        for (i in classpath.indices) {
-            val classpathEntry = classpath[i] ?: continue
+        for (classpathEntry in effectiveClasspath) {
             val entryPath = classpathEntry.absolutePath
             if (!classpathEntry.exists()) {
                 Log.w("GameRunner", "Skipped classpath entry $entryPath because it is missing")
             }
             launchClassPath.add(entryPath)
-            classpath[i] = null
         }
 
         launchClassPath.trimToSize()

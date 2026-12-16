@@ -565,13 +565,14 @@ object HyperUtils {
     @JvmStatic
     fun preProcessLibraries(libraries: Array<DependentLibrary>) {
         for (libItem in libraries) {
+            createLibraryInfo(libItem)
             val parts = libItem.name.split(":")
             if (parts.size < 3) continue
             val version = parts[2].split(".")
             if (libItem.name.startsWith("net.java.dev.jna:jna:")) {
                 if (version.size >= 2 && version[0].toInt() >= 5 && version[1].toInt() >= 13) continue
                 Log.d(APP_NAME, "Library ${libItem.name} has been changed to version 5.13.0")
-                createLibraryInfo()
+                createLibraryInfo(libItem)
                 libItem.name = "net.java.dev.jna:jna:5.13.0"
                 libItem.downloads.artifact.path = "net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar"
                 libItem.downloads.artifact.sha1 = "1200e7ebeedbe0d10062093f32925a912020e747"
@@ -582,7 +583,7 @@ object HyperUtils {
                 if (version.size >= 2 && version[0].toInt() == 6 && version[1].toInt() != 2) continue
                 if (version.size >= 2 && version[0].toInt() == 6 && version[1].toInt() == 2) {
                     Log.d(APP_NAME, "Library ${libItem.name} has been changed to version 6.3.0")
-                    createLibraryInfo()
+                    createLibraryInfo(libItem)
                     libItem.name = "com.github.oshi:oshi-core:6.3.0"
                     libItem.downloads.artifact.path = "com/github/oshi/oshi-core/6.3.0/oshi-core-6.3.0.jar"
                     libItem.downloads.artifact.sha1 = "9e98cf55be371cafdb9c70c35d04ec2a8c2b42ac"
@@ -593,7 +594,7 @@ object HyperUtils {
             } else if (libItem.name.startsWith("org.ow2.asm:asm-all:")) {
                 if (version[0].toInt() >= 5) continue
                 Log.d(APP_NAME, "Library ${libItem.name} has been changed to version 5.0.4")
-                createLibraryInfo()
+                createLibraryInfo(libItem)
                 libItem.name = "org.ow2.asm:asm-all:5.0.4"
                 libItem.url = null
                 libItem.downloads.artifact.path = "org/ow2/asm/asm-all/5.0.4/asm-all-5.0.4.jar"
@@ -851,7 +852,17 @@ object HyperUtils {
     }
 
     @JvmStatic
-    fun createLibraryInfo() {
+    fun createLibraryInfo(library: DependentLibrary) {
+        val downloads = library.downloads
+        val artifact = downloads.artifact
+        if (!isValidString(artifact.path) && isValidString(library.name)) {
+            artifact.path = MavenNameUtils.mavenNameToPath(library.name)
+        }
+        if (!isValidString(artifact.url) && isValidString(library.name)) {
+            var baseUrl = library.url ?: MAVEN_CENTRAL
+            if (!baseUrl.endsWith("/")) baseUrl += "/"
+            artifact.url = baseUrl + artifact.path
+        }
     }
 
     interface DownloaderFeedback {

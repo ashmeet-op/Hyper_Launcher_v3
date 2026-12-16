@@ -82,12 +82,11 @@ class HyperDownloader : Downloader(TrackerLayout.DOWNLOAD_GAME) {
         growDownloadList(downloadLibCount)
         for (dependentLibrary in libs.values) {
             val name = dependentLibrary.name
-            if (name != null && name.startsWith("net.java.dev.jna:jna:") && !dependentLibrary.replaced) {
+            if (name.startsWith("net.java.dev.jna:jna:") && !dependentLibrary.replaced) {
                 scheduleAarDownload(toVanillaName(name))
             }
 
-            if (dependentLibrary.downloads != null) processLibraryWithDownloads(dependentLibrary)
-            else processRawLibrary(dependentLibrary)
+            processLibraryWithDownloads(dependentLibrary)
         }
 
         libs.clear()
@@ -145,14 +144,12 @@ class HyperDownloader : Downloader(TrackerLayout.DOWNLOAD_GAME) {
 
     @Throws(IOException::class, MirrorTamperedException::class)
     private fun downloadGameJson(verInfo: JVersionList.Version): File {
-        val id = verInfo.id ?: throw IOException("Version id is null")
+        val id = verInfo.id
         val targetFile = createGameJsonPath(id)
-        if (verInfo.sha1 == null && targetFile.canRead() && targetFile.isFile)
-            return targetFile
         FileUtils.ensureParentDirectory(targetFile)
         try {
             val sha1Val = if (LauncherPreferences.PREF_VERIFY_MANIFEST) verInfo.sha1 else null
-            val urlVal = verInfo.url ?: throw IOException("Version url is null")
+            val urlVal = verInfo.url
             DownloadUtils.ensureSha1(targetFile, sha1Val) {
                 TrackerLayout.setTracker(
                     TrackerLayout.DOWNLOAD_GAME, 0,
@@ -175,7 +172,7 @@ class HyperDownloader : Downloader(TrackerLayout.DOWNLOAD_GAME) {
         if (assetIndex == null || assetsName == null) return null
         val targetFile = File(HyperUtils.ASSETS_PATH, "indexes" + File.separator + assetsName + ".json")
         FileUtils.ensureParentDirectory(targetFile)
-        val assetIndexUrl = assetIndex.url ?: throw IOException("Asset index url is null")
+        val assetIndexUrl = assetIndex.url
         DownloadUtils.ensureSha1(targetFile, assetIndex.sha1) {
             TrackerLayout.setTracker(
                 TrackerLayout.DOWNLOAD_GAME, 0,
@@ -253,26 +250,11 @@ class HyperDownloader : Downloader(TrackerLayout.DOWNLOAD_GAME) {
     }
 
     @Throws(IOException::class)
-    private fun submitBareLibrary(path: String, baseUrl: String) {
-        val artifactPath = File(HyperUtils.DIR_HOME_LIBRARY, path)
-        val cp = mClassPath
-        if (cp != null && !cp.add(artifactPath)) {
-            Log.w("Downloader", "Repeated classpath entry $path skipped")
-            return
-        }
-        scheduleDownload(
-            artifactPath,
-            DownloadMirror.DOWNLOAD_CLASS_LIBRARIES,
-            baseUrl + path, null, -1
-        )
-    }
-
-    @Throws(IOException::class)
     private fun submitArtifact(artifact: LibraryArtifact, subPath: String): File {
         val artifactPath = File(HyperUtils.DIR_HOME_LIBRARY, subPath)
         val cp = mClassPath
         if (cp != null && !cp.add(artifactPath)) {
-            Log.w("MoJsonDownloader", "Repeated classpath entry ${artifact.path} skipped")
+            Log.w("Downloader", "Repeated classpath entry ${artifact.path} skipped")
             return artifactPath
         }
         val urlStr = artifact.url
@@ -295,13 +277,11 @@ class HyperDownloader : Downloader(TrackerLayout.DOWNLOAD_GAME) {
             return
         }
 
-        val downloads = library.downloads ?: throw IOException("library ${library.name} downloads is null")
+        val downloads = library.downloads
         val classifiers = downloads.classifiers ?: throw IOException("library ${library.name} classifiers is null")
         val artifact = classifiers[libraryClassifier] ?: throw IOException("library ${library.name} is missing required classifier $libraryClassifier")
 
-        var subPath = artifact.path
-        val libName = library.name ?: throw IOException("library name is null")
-        if (subPath == null) subPath = MavenNameUtils.mavenNameToPath(libName, libraryClassifier)
+        val subPath = artifact.path
 
         val artifactPath = submitArtifact(artifact, subPath)
         val extract = library.extract
@@ -312,24 +292,11 @@ class HyperDownloader : Downloader(TrackerLayout.DOWNLOAD_GAME) {
 
     @Throws(IOException::class)
     private fun processLibraryWithDownloads(library: DependentLibrary) {
-        val downloads = library.downloads ?: return
-        if (downloads.artifact != null) {
-            var subPath = downloads.artifact?.path
-            val libName = library.name ?: ""
-            if (subPath == null) subPath = MavenNameUtils.mavenNameToPath(libName)
+        val downloads = library.downloads
+        val subPath = downloads.artifact.path
 
-            downloads.artifact?.let { submitArtifact(it, subPath) }
-        }
+        submitArtifact(downloads.artifact, subPath)
         if (library.natives != null && downloads.classifiers != null) processNatives(library)
-    }
-
-    @Throws(IOException::class)
-    private fun processRawLibrary(library: DependentLibrary) {
-        val libName = library.name ?: return
-        val path = MavenNameUtils.mavenNameToPath(libName)
-        var baseUrl = library.url
-        baseUrl = baseUrl?.replace("http://", "https://") ?: "https://libraries.minecraft.net/"
-        submitBareLibrary(path, baseUrl)
     }
 
     private fun scheduleLibraryDownloads(dependentLibraries: Array<DependentLibrary>) {
@@ -348,7 +315,7 @@ class HyperDownloader : Downloader(TrackerLayout.DOWNLOAD_GAME) {
                 actualLib = substitution
             }
 
-            val libName = actualLib.name ?: continue
+            val libName = actualLib.name
             val libraryTrimmedName = MavenNameUtils.mavenBaseName(libName)
 
             mAllLibraries?.remove(libraryTrimmedName)
@@ -363,7 +330,7 @@ class HyperDownloader : Downloader(TrackerLayout.DOWNLOAD_GAME) {
         growDownloadList(assetNames.size)
         for (asset in assetNames) {
             val assetInfo = assetObjects[asset] ?: continue
-            val hash = assetInfo.hash ?: continue
+            val hash = assetInfo.hash
             val targetFile: File
             val hashedPath = hash.substring(0, 2) + File.separator + hash
             val basePath = if (assets.mapToResources) HyperUtils.OBSOLETE_RESOURCES_PATH else HyperUtils.ASSETS_PATH
@@ -386,7 +353,7 @@ class HyperDownloader : Downloader(TrackerLayout.DOWNLOAD_GAME) {
     private fun scheduleLoggingAssetDownloadIfNeeded(loggingConfig: JVersionList.LoggingConfig) {
         val client = loggingConfig.client ?: return
         val fileProps = client.file ?: return
-        val id = fileProps.id ?: return
+        val id = fileProps.id
         val internalLoggingConfig = File(
             HyperUtils.DIR_DATA + File.separator + "security",
             id.replace("client", "log4j-rce-patch")

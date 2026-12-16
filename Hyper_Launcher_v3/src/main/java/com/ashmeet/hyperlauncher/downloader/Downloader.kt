@@ -1,7 +1,5 @@
 package com.ashmeet.hyperlauncher.downloader
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import com.ashmeet.hyperlauncher.tasks.SpeedCalculator
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
 import com.ashmeet.hyperlauncher.utils.DownloadUtils
@@ -14,7 +12,6 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import java.nio.charset.StandardCharsets
 import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -164,7 +161,6 @@ open class Downloader(private val mProgressKey: String) {
         copy(inputStream, outputStream, listener)
     }
 
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     @Throws(IOException::class)
     fun downloadString(url: URL): String {
         val connection = openConnection(url)
@@ -177,7 +173,7 @@ open class Downloader(private val mProgressKey: String) {
             if (length < 0) length = 32
             ByteArrayOutputStream(length).use { outputStream ->
                 downloadToStream(connection, outputStream, null)
-                return outputStream.toString(StandardCharsets.UTF_8)
+                return outputStream.toString("UTF-8")
             }
         } finally {
             connection.disconnect()
