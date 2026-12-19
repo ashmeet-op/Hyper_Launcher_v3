@@ -44,6 +44,7 @@ import com.ashmeet.hyperlauncher.modloaders.modpacks.api.HorizonService
 import com.ashmeet.hyperlauncher.modloaders.modpacks.api.ModpackApi
 import com.ashmeet.hyperlauncher.modloaders.modpacks.api.ModrinthApi
 import com.ashmeet.hyperlauncher.modloaders.modpacks.api.ModrinthService
+import com.ashmeet.hyperlauncher.modloaders.modpacks.models.ModDetail
 import com.ashmeet.hyperlauncher.modloaders.modpacks.models.ModItem
 import com.ashmeet.hyperlauncher.screens.installer.ContentInstallerScreen
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
@@ -330,31 +331,28 @@ class ContentInstallerFragment : Fragment() {
                                         val modItem = ModItem(
                                             if (selectedSource == ContentSource.MODRINTH) CommonApi.PACK_MODRINTH.toInt() else CommonApi.PACK_CURSEFORGE.toInt(),
                                             true,
-                                            viewingProject?.id.orEmpty(),
-                                            viewingProject?.title.orEmpty(),
+                                            viewingProject?.id ?: version.id,
+                                            viewingProject?.title ?: version.name,
                                             viewingProject?.description,
                                             viewingProject?.iconUrl
                                         )
-                                        val modDetail = modpackApi.getModDetails(modItem)
+                                        val modDetail = modpackApi.getModDetails(modItem) ?: ModDetail(
+                                            modItem,
+                                            arrayOf(version.name),
+                                            arrayOf(version.gameVersions.firstOrNull() ?: ""),
+                                            arrayOf(version.downloadUrl),
+                                            null
+                                        )
                                         val selectedVersionIndex =
-                                            modDetail?.versionUrls!!.indexOfFirst {
+                                            modDetail.versionUrls.indexOfFirst {
                                                 it == version.downloadUrl || it.contains(version.id)
-                                            }
+                                            }.let { if (it != -1) it else 0 }
 
-                                        if (selectedVersionIndex != -1) {
-                                            withContext(Dispatchers.Main) {
-                                                modpackApi.handleModpackInstallation(
-                                                    requireContext(),
-                                                    modDetail,
-                                                    selectedVersionIndex
-                                                )
-                                            }
-                                        } else {
-                                            performDirectDownload(
-                                                version,
-                                                instance,
-                                                selectedType,
-                                                progressKey
+                                        withContext(Dispatchers.Main) {
+                                            modpackApi.handleModpackInstallation(
+                                                requireContext(),
+                                                modDetail,
+                                                selectedVersionIndex
                                             )
                                         }
                                     } catch (e: Exception) {
@@ -431,7 +429,7 @@ class ContentInstallerFragment : Fragment() {
                             dependencies = missingDependencies,
                             onDismiss = {
                                 scope.launch {
-                                    pendingDownloadVersion?.let { (version, type) ->
+                                    pendingDownloadVersion?.let { [version, type] ->
                                         performDirectDownload(
                                             version,
                                             instance ?: return@launch,
@@ -458,7 +456,7 @@ class ContentInstallerFragment : Fragment() {
                                             instanceVersion,
                                             instanceLoader
                                         )
-                                        target?.let { (version, type) ->
+                                        target?.let { [version, type] ->
                                             performDirectDownload(
                                                 version,
                                                 currentInstance,
