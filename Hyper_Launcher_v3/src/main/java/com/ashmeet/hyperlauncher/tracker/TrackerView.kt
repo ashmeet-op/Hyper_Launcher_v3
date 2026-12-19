@@ -21,7 +21,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.ArrowDropUp
-import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -49,10 +51,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ashmeet.hyperlauncher.components.HyperAlertDialog
+import com.ashmeet.hyperlauncher.theme.PojavTheme
+import com.ashmeet.hyperlauncher.tracker.state.TaskCountListener
 import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
 import com.ashmeet.hyperlauncher.tracker.state.TrackerListener
-import com.ashmeet.hyperlauncher.tracker.state.TaskCountListener
-import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import net.ashmeet.hyperlauncher.R
 
@@ -84,6 +87,7 @@ fun TrackerView(
     val activeTaskList by remember {
         derivedStateOf { activeTasks.values.toList() }
     }
+    var showDialog by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val taskCountListener = TaskCountListener { tc ->
@@ -147,17 +151,70 @@ fun TrackerView(
 
         onDispose {
             TrackerKeeper.removeTaskCountListener(taskCountListener)
-            listeners.forEach { (key, listener) ->
-                TrackerKeeper.removeListener(key, listener)
+            for ((first, second) in listeners) {
+                TrackerKeeper.removeListener(first, second)
             }
         }
     }
 
-    TrackerContent(
-        taskCount = taskCount,
-        activeTasks = activeTaskList,
+    AnimatedVisibility(
+        visible = taskCount > 0,
+        enter = fadeIn(),
+        exit = fadeOut(),
         modifier = modifier
-    )
+    ) {
+        IconButton(
+            onClick = { showDialog = true },
+            modifier = Modifier.size(56.dp)
+        ) {
+            BadgedBox(
+                badge = {
+                    Badge(containerColor = MaterialTheme.colorScheme.primary) {
+                        Text("$taskCount")
+                    }
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Schedule,
+                    contentDescription = translatedText("Tasks in Progress"),
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    }
+
+    if (showDialog && taskCount > 0) {
+        HyperAlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = {
+                Text(
+                    text = translatedText(stringResource(R.string.progresslayout_tasks_in_progress, taskCount)),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.Schedule,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    activeTaskList.forEach { task ->
+                        TaskItem(task)
+                    }
+                }
+            },
+            dismissText = "Close",
+            onDismiss = { showDialog = false }
+        )
+    }
 }
 
 @Composable
@@ -199,7 +256,7 @@ fun TrackerContent(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Refresh,
+                            imageVector = Icons.Rounded.Schedule,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
