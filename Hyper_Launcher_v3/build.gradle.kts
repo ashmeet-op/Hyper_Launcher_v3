@@ -49,6 +49,23 @@ fun getDcKey(): String {
     if (prop != null) return prop
     return ""
 }
+fun getSigningProp(name: String): String? =
+    System.getenv(name) ?: localProperties.getProperty(name)
+
+val releaseKeystorePath: String? = getSigningProp("RELEASE_KEYSTORE")
+val hasReleaseSigning: Boolean =
+    releaseKeystorePath != null && file(releaseKeystorePath).isFile &&
+            getSigningProp("RELEASE_STORE_PASSWORD") != null &&
+            getSigningProp("RELEASE_KEY_ALIAS") != null &&
+            getSigningProp("RELEASE_KEY_PASSWORD") != null
+
+if (!hasReleaseSigning) {
+    logger.warn(
+        "WARNING: release signing is not configured (RELEASE_KEYSTORE / RELEASE_STORE_PASSWORD / " +
+                "RELEASE_KEY_ALIAS / RELEASE_KEY_PASSWORD). Release and gplay APKs will be UNSIGNED " +
+                "and cannot be installed."
+    )
+}
 
 configurations {
     create("instrumentedClasspath") {
@@ -83,6 +100,19 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+        }
+
+
+        if (hasReleaseSigning) {
+            create("releaseKey") {
+                storeFile = file(releaseKeystorePath!!)
+                storePassword = getSigningProp("RELEASE_STORE_PASSWORD")
+                keyAlias = getSigningProp("RELEASE_KEY_ALIAS")
+                keyPassword = getSigningProp("RELEASE_KEY_PASSWORD")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
         }
     }
 
@@ -170,6 +200,9 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             resValue("string", "storageProviderAuthorities", "net.ashmeet.hyperlauncher.scoped.gamefolder")
             resValue("string", "application_package", "net.ashmeet.hyperlauncher")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("releaseKey")
+            }
         }
 
         create("gplay") {
@@ -277,9 +310,9 @@ class AssetTaskRegistrar(private val project: Project) {
         project.tasks.matching {
             val name = it.name
             (name.equals("pre${currentVariantName}Build", ignoreCase = true) ||
-             name.equals("preBuild${currentVariantName}", ignoreCase = true) ||
-             name.equals("merge${currentVariantName}Assets", ignoreCase = true) ||
-             name.equals("generate${currentVariantName}Assets", ignoreCase = true)) ||
+                    name.equals("preBuild${currentVariantName}", ignoreCase = true) ||
+                    name.equals("merge${currentVariantName}Assets", ignoreCase = true) ||
+                    name.equals("generate${currentVariantName}Assets", ignoreCase = true)) ||
                     (name.contains("Lint", ignoreCase = true) && name.contains(currentVariantName, ignoreCase = true))
         }.configureEach {
             dependsOn(taskProvider)
