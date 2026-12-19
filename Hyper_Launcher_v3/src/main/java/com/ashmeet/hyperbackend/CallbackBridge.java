@@ -16,6 +16,9 @@ import com.ashmeet.hyperlauncher.context.ContextExecutor;
 import com.ashmeet.hyperbackend.game.platform.Platform;
 
 import java.io.File;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 public class CallbackBridge {
     public static final Choreographer sChoreographer = Choreographer.getInstance();
@@ -25,13 +28,15 @@ public class CallbackBridge {
     public volatile static boolean holdingAlt, holdingCapslock, holdingCtrl,
             holdingNumlock, holdingShift;
 
+    private static final Set<Integer> sPressedMouseButtons = Collections.synchronizedSet(new HashSet<>());
+
     public static void performClick(int button) {
         double ox = Platform.cursorX, oy = Platform.cursorY;
-        PLATFORM.sendMouseEvent(button, 1, CallbackBridge.getCurrentMods());
+        sendMouseButton(button, true);
         sChoreographer.postFrameCallbackDelayed(l -> {
             Platform.cursorX = ox;
             Platform.cursorY = oy;
-            PLATFORM.sendMouseEvent(button, 0, CallbackBridge.getCurrentMods());
+            sendMouseButton(button, false);
         }, 33);
     }
 
@@ -42,7 +47,25 @@ public class CallbackBridge {
     }
 
     public static void sendMouseButton(int button, boolean status) {
+        if (status) {
+            if (!sPressedMouseButtons.add(button)) {
+                return;
+            }
+        } else {
+            if (!sPressedMouseButtons.remove(button)) {
+                return;
+            }
+        }
         CallbackBridge.sendMouseKeycode(button, CallbackBridge.getCurrentMods(), status);
+    }
+
+    public static void resetMouseButtons() {
+        synchronized (sPressedMouseButtons) {
+            for (Integer button : new HashSet<>(sPressedMouseButtons)) {
+                CallbackBridge.sendMouseKeycode(button, CallbackBridge.getCurrentMods(), false);
+            }
+            sPressedMouseButtons.clear();
+        }
     }
 
     public static void sendMouseKeycode(int button, int modifiers, boolean isDown) {
@@ -104,12 +127,12 @@ public class CallbackBridge {
     public static void openLink(String link) {
         ContextExecutor.executeActivity(ctx->{
             try {
-                if(link.startsWith("file:")) {
+                if (link.startsWith("file:")) {
                     int truncLength = 5;
                     if(link.startsWith("file://")) truncLength = 7;
                     String path = link.substring(truncLength);
                     HyperUtils.openPath(ctx, new File(path), false);
-                }else {
+                } else {
                     Intent intent = new Intent(Intent.ACTION_VIEW);
                     intent.setDataAndType(Uri.parse(link), "*/*");
                     ctx.startActivity(intent);

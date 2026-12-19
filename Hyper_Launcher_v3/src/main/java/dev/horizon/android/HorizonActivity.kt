@@ -551,7 +551,7 @@ open class HorizonActivity : NativeActivity(),
         setEnv(ENV_LOCK_DIR, lockDir.absolutePath)
         val rawRenderer = extra(intent, EXTRA_RENDERER) ?: LauncherPreferences.PREF_RENDERER
         val lowerRenderer = rawRenderer.lowercase()
-        val (horizonRenderer, horizonApi) = when {
+        val [horizonRenderer, horizonApi] = when {
             lowerRenderer.contains("vulkan") || lowerRenderer.contains("zink") -> {
                 if (lowerRenderer.contains("batching")) {
                     Pair("vulkan_batching", "vulkan")
@@ -1252,6 +1252,7 @@ open class HorizonActivity : NativeActivity(),
                                     val newX = (Platform.cursorX + dx).coerceIn(0.0, GameView.getWindowWidth().toDouble())
                                     val newY = (Platform.cursorY + dy).coerceIn(0.0, GameView.getWindowHeight().toDouble())
                                     Platform.setCursorPosition(newX, newY)
+                                    Platform.sendCursorPosition()
                                     HorizonInput.cursor(newX.toFloat(), newY.toFloat())
                                 } else {
                                     HorizonInput.cursor(x, y)

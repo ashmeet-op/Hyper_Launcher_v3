@@ -122,6 +122,7 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
             }
             case MotionEvent.ACTION_UP:
                 mPointerTracker.cancelTracking();
+                return true;
             case MotionEvent.ACTION_BUTTON_RELEASE: {
                 int button = event.getActionButton();
                 if (button == 0) button = MotionEvent.BUTTON_PRIMARY;

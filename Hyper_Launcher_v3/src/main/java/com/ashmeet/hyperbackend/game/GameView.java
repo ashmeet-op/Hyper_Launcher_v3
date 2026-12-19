@@ -118,7 +118,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
 
 
     @Override
-    @SuppressWarnings("accessibility")
+    @SuppressWarnings({"accessibility", "ExtractMethodRecommender"})
     public boolean onTouchEvent(MotionEvent e) {
         if (Platform.PLATFORM instanceof com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend) {
             Context context = getContext();

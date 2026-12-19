@@ -391,19 +391,18 @@ androidComponents.onVariants { variant ->
 }
 
 dependencies {
-    val ktorVersion = "3.6.2"
+    val ktorVersion = "3.6.3"
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
     val lwjglVersion = "3.4.3"
     val imguiVersion = "1.92.7.1"
 
     implementation("androidx.compose.foundation:foundation-layout:1.13.1")
     implementation("org.ow2.asm:asm:9.11.1")
-    //noinspection GradleDependency
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.4.0")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
     implementation("javax.annotation:javax.annotation-api:1.3.2")
     implementation("commons-codec:commons-codec:1.23.0")
     implementation("androidx.preference:preference:1.2.1")
-    implementation("androidx.activity:activity:1.13.0")
+    implementation("androidx.activity:activity:1.13.1")
     implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.drawerlayout:drawerlayout:1.2.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
@@ -416,15 +415,10 @@ dependencies {
     implementation("com.github.Mathias-Boulay:ExtendedView:1.0.0")
     implementation("com.github.Mathias-Boulay:android_gamepad_remapper:2.0.3")
     implementation("com.github.Mathias-Boulay:virtual-joystick-android:1.14")
-    implementation("com.tencent:mmkv-kmp:2.4.3")
-    implementation("org.tukaani:xz:1.12")
+    implementation("com.tencent:mmkv-kmp:2.5.0")
+    implementation("org.tukaani:xz:1.13")
     implementation("net.sourceforge.htmlcleaner:htmlcleaner:2.29")
     implementation("com.github.MojoLauncher:alsoft-android-aar:f369161d5f")
-
-    implementation("com.bytedance:bytehook:1.1.2") {
-        exclude(group = "com.bytedance.android", module = "shadowhook")
-    }
-
     implementation("io.ktor:ktor-server-core:$ktorVersion")
     implementation("io.ktor:ktor-server-cio:$ktorVersion")
     implementation("io.ktor:ktor-server-content-negotiation:$ktorVersion")
@@ -435,14 +429,11 @@ dependencies {
     implementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
     implementation("io.ktor:ktor-serialization-kotlinx-json:$ktorVersion")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
-
     implementation(project(":glfw:jni_bindings"))
     implementation(project(":sdl:jni_bindings"))
     implementation(project(":mojoexec:jni_bindings"))
     implementation(project(":ColorPicker"))
-
     implementation(composeBom)
-
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
@@ -453,6 +444,10 @@ dependencies {
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar", "*.aar"))))
+
+    implementation("com.bytedance:bytehook:1.1.2") {
+        exclude(group = "com.bytedance.android", module = "shadowhook")
+    }
 
     compileOnly("org.lwjgl:lwjgl:$lwjglVersion")
     compileOnly("org.lwjgl:lwjgl-glfw:$lwjglVersion")

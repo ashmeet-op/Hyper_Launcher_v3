@@ -1,6 +1,6 @@
 package com.ashmeet.hyperbackend.game.platform;
 
-import android.annotation.SuppressLint;
+
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -30,6 +30,7 @@ import com.ashmeet.hyperbackend.game.platform.input.gamepad.GLFWGamepad;
 import com.ashmeet.hyperbackend.game.platform.input.gamepad.GenericGamepad;
 import com.ashmeet.hyperbackend.game.platform.input.gamepad.SDLGamepad;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,7 +43,6 @@ import git.mojo.sdl.SDLControllerManager;
 
 public class Platform {
 
-    private static final boolean RESET_CURSOR_UNGRAB = true;
     public static PlatformBackend PLATFORM = new DummyBackend();
     public static double cursorX;
     public static double cursorY;
@@ -53,17 +53,16 @@ public class Platform {
     private static PlatformGamepad mPlatformGamepad = null;
     private static PlatformCursor mPlatformCursor = null;
     private static AndroidClipboard mClipboard;
-    @SuppressLint("StaticFieldLeak")
-    private static GameView mHostView;
+    private static WeakReference<GameView> mHostView;
     private static RemapperManager mInputManager;
 
     public static GameView getHostView() {
-        return mHostView;
+        return mHostView != null ? mHostView.get() : null;
     }
 
 
     public static void initialize(Activity activity, GameView view) {
-        Platform.mHostView = view;
+        Platform.mHostView = new WeakReference<>(view);
         Platform.mInputManager = createRemapperManager(view);
         mClipboard = new AndroidClipboard(activity.getApplicationContext());
         GLFW.setInitCallback(() -> onInit(new GLFWBackend()));
@@ -104,12 +103,10 @@ public class Platform {
     public static void grabStateChanged(boolean grabbing) {
         boolean wasGrabbing = isGrabbing;
         isGrabbing = grabbing;
+        com.ashmeet.hyperbackend.CallbackBridge.resetMouseButtons();
         HyperUtils.runOnUiThread(() -> {
-            if (grabbing) {
-                cursorX = 0;
-                cursorY = 0;
-            } else if (RESET_CURSOR_UNGRAB && wasGrabbing && !isGrabbing) {
-                resetCursorPosition();
+            if (wasGrabbing && !isGrabbing) {
+                sendCursorPosition();
             }
             if (mCursorImplementor != null) mCursorImplementor.onGrabState(grabbing);
             for (PlatformGrabListener listener : grabListeners) {
@@ -154,9 +151,10 @@ public class Platform {
 
 
     public static void createGenericGamepad(InputDevice device, View touchpadView){
-        if(mHostView == null || mInputManager == null) return;
+        GameView hostView = getHostView();
+        if(hostView == null || mInputManager == null) return;
         Gamepad gamepad = new Gamepad(device, DefaultDataProvider.INSTANCE, touchpadView);
-        setPlatformGamepad(new GenericGamepad(mHostView.getContext(), mInputManager, gamepad));
+        setPlatformGamepad(new GenericGamepad(hostView.getContext(), mInputManager, gamepad));
     }
 
 
@@ -180,8 +178,9 @@ public class Platform {
         int width = GameView.getWindowWidth();
         int height = GameView.getWindowHeight();
         if (width <= 0 || height <= 0) {
-            if (mHostView != null && mHostView.getContext() instanceof Activity) {
-                android.util.DisplayMetrics dm = HyperUtils.getDisplayMetrics((Activity) mHostView.getContext());
+            GameView hostView = getHostView();
+            if (hostView != null && hostView.getContext() instanceof Activity) {
+                android.util.DisplayMetrics dm = HyperUtils.getDisplayMetrics((Activity) hostView.getContext());
                 if (width <= 0) width = dm.widthPixels;
                 if (height <= 0) height = dm.heightPixels;
             }
