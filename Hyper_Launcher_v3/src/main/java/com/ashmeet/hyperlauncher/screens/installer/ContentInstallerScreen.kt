@@ -163,8 +163,10 @@ fun ContentInstallerScreen(
 
     BackHandler(enabled = (isSearchActive || viewingProject != null), onBack = handleBack)
 
-    val isUnsupported = remember(instanceLoader, selectedType) {
-        (selectedType == ContentInstallerType.MODS || selectedType == ContentInstallerType.MODPACKS) &&
+    val isUnsupported = remember(instanceLoader, selectedType, selectedSource, initialBypassWarning) {
+        val isHorizonSource = selectedSource == ContentSource.HORIZON || initialBypassWarning
+        !isHorizonSource &&
+                (selectedType == ContentInstallerType.MODS || selectedType == ContentInstallerType.MODPACKS) &&
                 (instanceLoader == null || instanceLoader == "optifine")
     }
 
