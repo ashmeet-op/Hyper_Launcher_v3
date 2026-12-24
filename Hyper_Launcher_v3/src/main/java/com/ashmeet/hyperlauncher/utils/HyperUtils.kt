@@ -272,6 +272,7 @@ object HyperUtils {
 
     @JvmStatic
     @RequiresApi(Build.VERSION_CODES.P)
+    @Suppress("DEPRECATION")
     private fun setCutoutMode(window: Window, ignoreNotch: Boolean) {
         val layoutParams = window.attributes
         if (ignoreNotch) {
@@ -281,7 +282,11 @@ object HyperUtils {
                 layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
         } else {
-            layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
+            if (SDK_INT >= 35) {
+                layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            } else {
+                layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
+            }
         }
         window.setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
         window.attributes = layoutParams

@@ -39,6 +39,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import coil.Coil;
 
 import com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend;
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences;
@@ -485,6 +486,26 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         }
         ContextExecutor.clearActivity();
         super.onDestroy();
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        try {
+            if (level >= TRIM_MEMORY_UI_HIDDEN) {
+                try {
+                    coil.memory.MemoryCache cache = Coil.imageLoader(this).getMemoryCache();
+                    if (cache != null) {
+                        cache.clear();
+                    }
+                } catch (Throwable ignored) {}
+                RendererCache.releaseRendererCache();
+            }
+            if (level >= TRIM_MEMORY_RUNNING_LOW) {
+                System.gc();
+            }
+        } catch (Throwable ignored) {}
     }
 
     @SuppressLint("SourceLockedOrientationActivity")

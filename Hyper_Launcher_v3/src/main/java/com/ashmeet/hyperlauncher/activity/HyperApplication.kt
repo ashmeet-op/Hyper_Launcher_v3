@@ -1,5 +1,3 @@
-@file:Suppress("SimplifyBooleanWithConstants")
-
 package com.ashmeet.hyperlauncher.activity
 
 import android.Manifest
@@ -13,16 +11,19 @@ import android.content.res.Configuration
 import android.os.Build
 import android.util.Log
 import androidx.core.app.ActivityCompat
+import coil.Coil
+import coil.ImageLoader
+import coil.memory.MemoryCache
 import com.ashmeet.hyperlauncher.context.ContextExecutor
-import com.ashmeet.hyperlauncher.tasks.AsyncAssetManager
-import com.ashmeet.hyperlauncher.tasks.HyperDownloader
-import com.ashmeet.hyperlauncher.utils.FileUtils
-import com.ashmeet.hyperlauncher.utils.LocaleUtils
 import com.ashmeet.hyperlauncher.plugin.PluginLoader
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
+import com.ashmeet.hyperlauncher.tasks.AsyncAssetManager
+import com.ashmeet.hyperlauncher.tasks.HyperDownloader
 import com.ashmeet.hyperlauncher.utils.Architecture
 import com.ashmeet.hyperlauncher.utils.DiscordRpcManager
+import com.ashmeet.hyperlauncher.utils.FileUtils
 import com.ashmeet.hyperlauncher.utils.HyperUtils
+import com.ashmeet.hyperlauncher.utils.LocaleUtils
 import com.ashmeet.hyperlauncher.utils.LoggerProxy
 import com.ashmeet.hyperlauncher.utils.NativeLibraryLoader
 import com.ashmeet.hyperlauncher.utils.translation.Translator
@@ -69,15 +70,26 @@ class HyperApplication : Application() {
         }
     }
 
-    @SuppressLint("SuspiciousIndentation")
+   
     override fun onCreate() {
         ContextExecutor.setApplication(this)
-
-
-        if (BuildConfig.BUILD_TYPE != "gplay") installFatalErrorHandler()
+        installFatalErrorHandler()
 
         try {
             super.onCreate()
+            try {
+                Coil.setImageLoader(
+                    ImageLoader.Builder(this)
+                        .memoryCache {
+                            MemoryCache.Builder(this)
+                                .maxSizePercent(0.1)
+                                .build()
+                        }
+                        .respectCacheHeaders(false)
+                        .build()
+                )
+            } catch (_: Throwable) {}
+
             if (HyperUtils.checkStorageRoot(this)) {
 
 
@@ -121,6 +133,24 @@ class HyperApplication : Application() {
             ferrorIntent.flags = FLAG_ACTIVITY_NEW_TASK
             startActivity(ferrorIntent)
         }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        try {
+            if (level >= TRIM_MEMORY_UI_HIDDEN) {
+                Coil.imageLoader(this).memoryCache?.clear()
+            }
+        } catch (_: Throwable) {}
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        try {
+            Coil.imageLoader(this).memoryCache?.clear()
+            System.gc()
+        } catch (_: Throwable) {}
     }
 
     override fun onTerminate() {
