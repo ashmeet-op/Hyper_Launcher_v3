@@ -178,7 +178,7 @@ object LauncherPreferences {
     var PREF_FULLSCREEN_LAUNCHER = true
 
     @JvmField
-    var PREF_PORTRAIT_MODE = false
+    var PREF_SCREEN_ORIENTATION = "unspecified"
 
     @JvmField
     var PREF_DEVELOPER_OPTIONS = false
@@ -428,7 +428,7 @@ object LauncherPreferences {
         PREF_RECORD_RESOLUTION_RATIO = pref.getInt("record_resolution_ratio", 100)
         PREF_VSYNC_IN_ZINK = pref.getBoolean("vsync_in_zink", true)
         PREF_FULLSCREEN_LAUNCHER = pref.getBoolean("fullscreen_launcher", true)
-        PREF_PORTRAIT_MODE = pref.getBoolean("portrait_mode", false)
+        PREF_SCREEN_ORIENTATION = pref.getString("screen_orientation", if (pref.getBoolean("portrait_mode", false)) "portrait" else "unspecified") ?: "unspecified"
         PREF_DEVELOPER_OPTIONS = pref.getBoolean("developer_options", false)
         PREF_VERIFY_FILES = pref.getBoolean("checkGameFiles", true)
         PREF_DISABLE_BLOCKLIST = pref.getBoolean("disableServerBlocklist", true)

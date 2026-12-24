@@ -126,6 +126,7 @@ class TrackerLayout : ConstraintLayout, TaskCountListener {
         const val INSTANCE_INSTALL = "instance_install"
         const val DATA_MIGRATION = "data_migration"
         const val DOWNLOAD_TRANSLATIONS = "download_translations"
+        const val HORIZON_INSTALL = "horizon_install"
 
         @JvmStatic
         fun setTracker(progressKey: String, progress: Int) {

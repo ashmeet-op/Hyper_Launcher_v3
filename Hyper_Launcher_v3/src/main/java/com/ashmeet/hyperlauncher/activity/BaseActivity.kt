@@ -46,10 +46,10 @@ abstract class BaseActivity : AppCompatActivity() {
 
 
     open fun updateOrientation() {
-        requestedOrientation = if (com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_PORTRAIT_MODE) {
-            ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
-        } else {
-            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        requestedOrientation = when (com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_SCREEN_ORIENTATION) {
+            "portrait" -> ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
+            "landscape" -> ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+            else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
     }
 

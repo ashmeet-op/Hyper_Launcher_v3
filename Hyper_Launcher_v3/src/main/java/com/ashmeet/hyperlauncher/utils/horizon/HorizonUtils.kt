@@ -1,27 +1,16 @@
 package com.ashmeet.hyperlauncher.utils.horizon
 
-import android.app.Dialog
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.util.Log
-import android.view.ViewGroup
 import android.widget.Toast
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.ComposeView
-import androidx.core.graphics.drawable.toDrawable
 import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
-import com.ashmeet.hyperlauncher.components.dialog.HorizonInstallerDialog
 import com.ashmeet.hyperlauncher.instances.Instance
 import com.ashmeet.hyperlauncher.instances.Instances
-import com.ashmeet.hyperlauncher.theme.PojavTheme
+import com.ashmeet.hyperlauncher.tracker.TrackerLayout
 import com.ashmeet.hyperlauncher.utils.DiscordRpcManager
 import com.ashmeet.hyperlauncher.utils.HyperUtils
-import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
 import dev.horizon.android.HorizonActivity
 import dev.horizon.android.HorizonInstaller
 import java.io.File
@@ -92,42 +81,7 @@ object HorizonUtils {
             homeFile.mkdirs()
         }
 
-        var statusTextState by mutableStateOf("Initializing Horizon verification & repair...")
-        var isIndeterminateState by mutableStateOf(true)
-        var progressState by mutableFloatStateOf(0f)
-        var installerDialog: Dialog? = null
-
-        HyperUtils.runOnUiThread {
-            try {
-                val dialog = Dialog(context).apply {
-                    setCancelable(false)
-                    setCanceledOnTouchOutside(false)
-                    window?.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
-                }
-                val composeView = ComposeView(context).apply {
-                    layoutParams = ViewGroup.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT
-                    )
-                    LauncherComposeHelper.ensureViewTreeOwners(this)
-                    setContent {
-                        PojavTheme {
-                            HorizonInstallerDialog(
-                                statusText = statusTextState,
-                                isIndeterminate = isIndeterminateState,
-                                progress = progressState,
-                                titleText = "Horizon Engine"
-                            )
-                        }
-                    }
-                }
-                dialog.setContentView(composeView)
-                dialog.show()
-                installerDialog = dialog
-            } catch (e: Throwable) {
-                Log.e(TAG, "Failed to create installer dialog", e)
-            }
-        }
+        TrackerLayout.setTracker(TrackerLayout.HORIZON_INSTALL, 0, "Initializing Horizon verification & repair...")
 
         Thread {
             try {
@@ -164,19 +118,13 @@ object HorizonUtils {
                         val stageRatio = if (total > 0) (done.toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f
                         val overall = ((stageIndex.toFloat() + stageRatio) / HorizonInstaller.STAGE_COUNT.toFloat()).coerceIn(0f, 1f)
 
-                        HyperUtils.runOnUiThread {
-                            statusTextState = "$stageName (${(overall * 100).toInt()}%)"
-                            isIndeterminateState = false
-                            progressState = overall
-                        }
+                        TrackerLayout.setTracker(TrackerLayout.HORIZON_INSTALL, (overall * 100).toInt(), "$stageName (${(overall * 100).toInt()}%)")
                     }
                 })
 
-                HyperUtils.runOnUiThread {
-                    try {
-                        installerDialog?.dismiss()
-                    } catch (_: Throwable) {}
+                TrackerLayout.clearTracker(TrackerLayout.HORIZON_INSTALL)
 
+                HyperUtils.runOnUiThread {
                     if (installError != null) {
                         Log.e(TAG, "Horizon engine installation failed: $installError")
                         Toast.makeText(context, "Horizon installation failed: $installError", Toast.LENGTH_LONG).show()
@@ -187,10 +135,8 @@ object HorizonUtils {
                 }
             } catch (e: Throwable) {
                 Log.e(TAG, "Error installing/launching Horizon instance", e)
+                TrackerLayout.clearTracker(TrackerLayout.HORIZON_INSTALL)
                 HyperUtils.runOnUiThread {
-                    try {
-                        installerDialog?.dismiss()
-                    } catch (_: Throwable) {}
                     Toast.makeText(context, "Failed to initialize Horizon engine: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }

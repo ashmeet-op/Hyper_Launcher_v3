@@ -59,10 +59,10 @@ class AWTActivity : BaseActivity() {
     private var prevY = 0f
 
     override fun updateOrientation() {
-        requestedOrientation = if (LauncherPreferences.PREF_PORTRAIT_MODE) {
-            ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
-        } else {
-            ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+        requestedOrientation = when (LauncherPreferences.PREF_SCREEN_ORIENTATION) {
+            "portrait" -> ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
+            "landscape" -> ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+            else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
     }
 

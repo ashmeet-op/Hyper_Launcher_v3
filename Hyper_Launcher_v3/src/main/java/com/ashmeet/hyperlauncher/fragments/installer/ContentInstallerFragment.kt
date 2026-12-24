@@ -217,7 +217,7 @@ class ContentInstallerFragment : Fragment() {
                             ContentSource.HORIZON -> HorizonService.search(
                                 searchQuery,
                                 selectedType,
-                                cleanMcVersion(selectedVersion ?: instanceVersion)
+                                selectedVersion?.let { cleanMcVersion(it) }
                             )
                         }
                         projects = results

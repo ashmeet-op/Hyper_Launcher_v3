@@ -71,11 +71,13 @@ object HorizonService {
                 }
             }
 
-            if (!mcVersion.isNullOrEmpty() && p.has("versions")) {
+            val effectiveMcVersion = if (mcVersion == "horizon" || mcVersion?.startsWith("26.") == true) null else mcVersion
+
+            if (!effectiveMcVersion.isNullOrEmpty() && p.has("versions")) {
                 val versions = p.getAsJsonArray("versions")
                 val matchesGame = versions.any { v ->
                     val game = v.asJsonObject.get("game")?.asString
-                    game == null || game == mcVersion || game.contains(mcVersion)
+                    game == null || game == effectiveMcVersion || game.contains(effectiveMcVersion)
                 }
                 if (!matchesGame) continue
             }
