@@ -9,16 +9,10 @@ import com.ashmeet.hyperbackend.game.platform.Platform
 
 class HyperBackend : PlatformBackend {
 
-    @Volatile
-    private var isLoaded = false
-
     override fun surfaceCreated(surface: Surface) {
         try {
             System.loadLibrary("horizon_android")
-            isLoaded = true
-        } catch (e: Throwable) {
-            Log.e(TAG, "Failed to load horizon_android native library", e)
-            isLoaded = false
+        } catch (_: Throwable) {
         }
         Log.i(TAG, "surfaceCreated")
     }
@@ -32,16 +26,10 @@ class HyperBackend : PlatformBackend {
     }
 
     override fun sendMousePosition() {
-        if (!isLoaded) return
-        try {
-            nativeSendMousePosition(Platform.cursorX, Platform.cursorY)
-        } catch (e: Throwable) {
-            Log.e(TAG, "Error sending mouse position", e)
-        }
+        nativeSendMousePosition(Platform.cursorX, Platform.cursorY)
     }
 
     override fun sendMouseEvent(button: Int, state: Int, mods: Int) {
-        if (!isLoaded) return
         val glfwButton = when (button) {
             MotionEvent.BUTTON_PRIMARY, 0 -> 0
             MotionEvent.BUTTON_SECONDARY, 1 -> 1
@@ -50,11 +38,7 @@ class HyperBackend : PlatformBackend {
             MotionEvent.BUTTON_FORWARD, 4 -> 4
             else -> button
         }
-        try {
-            nativeSendMouseEvent(glfwButton, state, mods)
-        } catch (e: Throwable) {
-            Log.e(TAG, "Error sending mouse event", e)
-        }
+        nativeSendMouseEvent(glfwButton, state, mods)
     }
 
     // Physical keys arrive here, always as Android key codes
@@ -68,31 +52,17 @@ class HyperBackend : PlatformBackend {
         sendGlfwKey(eitherToGlfw(key), if (state) 1 else 0, mods, '\u0000')
 
     private fun sendGlfwKey(glfwKey: Int, state: Int, mods: Int, codepoint: Char): Boolean {
-        if (glfwKey == 0 || !isLoaded) return false
-        return try {
-            nativeSendRawKeyEvent(glfwKey, state, mods, codepoint) != 0.toByte()
-        } catch (e: Throwable) {
-            Log.e(TAG, "Error sending raw key event", e)
-            false
-        }
+        if (glfwKey == 0) return false
+        return nativeSendRawKeyEvent(glfwKey, state, mods, codepoint) != 0.toByte()
     }
 
     override fun sendScrollEvent(x: Double, y: Double) {
-        if (!isLoaded) return
-        try {
-            nativeSendScrollEvent(x, y)
-        } catch (e: Throwable) {
-            Log.e(TAG, "Error sending scroll event", e)
-        }
+        nativeSendScrollEvent(x, y)
     }
 
     override fun sendBulkUnicodeEvent(text: String?, mods: Int) {
-        if (!text.isNullOrEmpty() && isLoaded) {
-            try {
-                nativeSendBulkUnicodeEvent(text, mods)
-            } catch (e: Throwable) {
-                Log.e(TAG, "Error sending bulk unicode event", e)
-            }
+        if (!text.isNullOrEmpty()) {
+            nativeSendBulkUnicodeEvent(text, mods)
         }
     }
 
@@ -133,11 +103,7 @@ class HyperBackend : PlatformBackend {
         fun sendMouseMotion(dx: Float, dy: Float) {
             Platform.cursorX += dx.toDouble()
             Platform.cursorY += dy.toDouble()
-            try {
-                nativeSendMouseMotion(dx, dy)
-            } catch (e: Throwable) {
-                Log.e(TAG, "Error sending mouse motion", e)
-            }
+            nativeSendMouseMotion(dx, dy)
         }
 
         /** Android codes, except 256..349 which are GLFW special keys (Enter, Backspace, etc). */
@@ -145,7 +111,6 @@ class HyperBackend : PlatformBackend {
             if (key in 256..<350) key else androidToGlfw(key)
 
         /** For callers that may already pass a GLFW code. */
-        @Suppress("unused")
         @JvmStatic
         fun toGlfwKeycode(key: Int): Int =
             if (key in 32..<350) key else androidToGlfw(key)

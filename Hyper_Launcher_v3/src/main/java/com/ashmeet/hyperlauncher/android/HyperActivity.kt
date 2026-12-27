@@ -134,20 +134,9 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
-        try {
-            HorizonEnvironment.apply(this, intent)
-        } catch (e: Throwable) {
-            Log.e(TAG, "Error applying Horizon environment", e)
-        }
+        HorizonEnvironment.apply(this, intent)
 
-        try {
-            loadGame(this)
-        } catch (e: Throwable) {
-            Log.e(TAG, "Failed to load Horizon native game library", e)
-            Toast.makeText(this, "Horizon engine native library failed to load: ${e.message}", Toast.LENGTH_LONG).show()
-            finish()
-            return
-        }
+        loadGame(this)
 
         try {
 
@@ -175,7 +164,7 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
 
         LauncherPreferences.loadPreferences(this)
         LauncherPreferences.PREF_SHOW_FPS = false
-        LauncherPreferences.prefs.edit {putBoolean("show_fps", false)}
+        LauncherPreferences.prefs.edit { putBoolean("show_fps", false) }
         updateWindowSize()
 
         startLogger()
