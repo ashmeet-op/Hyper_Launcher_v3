@@ -11,7 +11,6 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
-import android.text.InputType
 import android.util.Log
 import android.view.InputDevice
 import android.view.KeyEvent
@@ -19,7 +18,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.annotation.Keep
@@ -62,7 +60,7 @@ import com.ashmeet.hyperbackend.customcontrols.CustomControls
 import com.ashmeet.hyperbackend.customcontrols.EditorExitable
 import com.ashmeet.hyperbackend.customcontrols.buttons.ControlInterface
 import com.ashmeet.hyperbackend.customcontrols.handleview.DrawerPullButton
-import com.ashmeet.hyperbackend.customcontrols.keyboard.TouchCharInput
+import com.ashmeet.hyperbackend.customcontrols.keyboard.HyperTouchCharInput
 import com.ashmeet.hyperbackend.customcontrols.mouse.GyroControl
 import com.ashmeet.hyperbackend.customcontrols.mouse.HotbarView
 import com.ashmeet.hyperbackend.game.GameActivity
@@ -100,7 +98,7 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
     @JvmField
     var controlLayout: ControlLayout? = null
     private var loggerView: LoggerView? = null
-    private var charInput: TouchCharInput? = null
+    private var charInput: HyperTouchCharInput? = null
     private var hotbarView: HotbarView? = null
     private var gyroControl: GyroControl? = null
     private var mainComposeView: ComposeView? = null
@@ -110,7 +108,6 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
     private var editControlDialog: EditControlSideDialog? = null
     private var mServiceBinder: GameService.LocalBinder? = null
     private var isInEditor = false
-
     private var textMirror: TextMirror? = null
     private val backend = HyperBackend()
     private val instance = Instances.loadSelectedInstance()
@@ -356,22 +353,14 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
 
     @SuppressLint("ClickableViewAccessibility")
     private fun addInputViews(layout: ControlLayout) {
-        val input = TouchCharInput(this).apply {
+        val input = HyperTouchCharInput(this).apply {
             id = R.id.mainTouchCharInput
-            isHorizonMode = true
             layoutParams = FrameLayout.LayoutParams(
                 HyperUtils.dpToPx(1f).toInt(),
                 HyperUtils.dpToPx(1f).toInt(),
             )
-            imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN or EditorInfo.IME_FLAG_NO_EXTRACT_UI or
-                    EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
-            inputType = InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or
-                    InputType.TYPE_TEXT_FLAG_IME_MULTI_LINE or
-                    InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE or
-                    InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
         }
         charInput = input
-        GameActivity.touchCharInput = input
         touchCharInput = input
 
         val hotbar = HotbarView(this).apply {
@@ -724,7 +713,6 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
             }
         }
         if (touchCharInput === charInput) touchCharInput = null
-        if (GameActivity.touchCharInput === charInput) GameActivity.touchCharInput = null
         ContextExecutor.clearActivity()
         super.onDestroy()
     }
@@ -998,13 +986,7 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
             return true
         }
         if ((event.flags and KeyEvent.FLAG_SOFT_KEYBOARD) != 0) {
-            if (code != KeyEvent.KEYCODE_ENTER) {
-                charInput?.dispatchKeyEvent(event)
-            } else if (event.action == KeyEvent.ACTION_DOWN) {
-                charInput?.let { input ->
-                    if (input.text?.endsWith("\n") == false) input.append("\n")
-                }
-            }
+            charInput?.dispatchKeyEvent(event)
             return true
         }
         val action = event.action
@@ -1138,7 +1120,7 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
         const val EXTRA_CAPE_PATH = "dev.horizon.android.extra.CAPE_PATH"
 
         @JvmField
-        var touchCharInput: TouchCharInput? = null
+        var touchCharInput: HyperTouchCharInput? = null
 
         @JvmStatic
         var isActivityActive: Boolean = false
