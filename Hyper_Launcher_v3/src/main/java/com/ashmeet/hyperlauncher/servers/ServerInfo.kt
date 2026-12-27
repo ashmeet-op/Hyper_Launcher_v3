@@ -7,13 +7,10 @@ import android.util.Log
 import com.ashmeet.hyperlauncher.instances.DisplayInstance
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.NBTUtils
-import java.io.DataOutputStream
 import java.io.File
 import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
-import java.util.zip.GZIPOutputStream
 
 data class ServerData(
     val name: String,
@@ -66,49 +63,6 @@ object ServerListManager {
         }
 
         return loaded.ifEmpty { emptyList() }
-    }
-
-    fun saveServer(instance: DisplayInstance?, newServer: ServerData) {
-        val currentServers = loadServers(instance).toMutableList()
-        currentServers.removeAll { it.address.equals(newServer.address, ignoreCase = true) }
-        currentServers.add(newServer)
-        writeServersDat(getServersFile(instance), currentServers)
-    }
-
-    private fun writeServersDat(file: File, servers: List<ServerData>) {
-        try {
-            DataOutputStream(GZIPOutputStream(FileOutputStream(file))).use { dos ->
-                dos.writeByte(NBTUtils.TAG_COMPOUND)
-                dos.writeUTF("") // root tag name
-
-                dos.writeByte(NBTUtils.TAG_LIST)
-                dos.writeUTF("servers")
-                dos.writeByte(NBTUtils.TAG_COMPOUND)
-                dos.writeInt(servers.size)
-
-                for ((name, address, iconBase64) in servers) {
-                    dos.writeByte(NBTUtils.TAG_STRING)
-                    dos.writeUTF("name")
-                    dos.writeUTF(name)
-
-                    dos.writeByte(NBTUtils.TAG_STRING)
-                    dos.writeUTF("ip")
-                    dos.writeUTF(address)
-
-                    iconBase64?.let { icon ->
-                        dos.writeByte(NBTUtils.TAG_STRING)
-                        dos.writeUTF("icon")
-                        dos.writeUTF(icon)
-                    }
-
-                    dos.writeByte(NBTUtils.TAG_END)
-                }
-
-                dos.writeByte(NBTUtils.TAG_END)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error writing servers.dat", e)
-        }
     }
 
     fun pingServer(address: String): ServerData {

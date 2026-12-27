@@ -346,15 +346,17 @@ fun MainMenuFragmentCompose(
 }
 
 private suspend fun fetchPartneredServerData(): List<ServerData> =
-    ServerUtils.fetchPartneredServers().map { p ->
-        ServerData(
-            name = p.name,
-            address = p.address,
-            iconUrl = p.iconUrl,
-            isOnline = p.isOnline,
-            pingMs = p.pingMs
-        )
-    }
+    ServerUtils.fetchPartneredServers()
+        .filter { it.homescreen }
+        .map { p ->
+            ServerData(
+                name = p.name,
+                address = p.address,
+                iconUrl = p.iconUrl,
+                isOnline = p.isOnline,
+                pingMs = p.pingMs
+            )
+        }
 @Composable
 private fun ServerListingContent(
     selectedInstance: DisplayInstance?,
@@ -375,7 +377,7 @@ private fun ServerListingContent(
             return@LaunchedEffect
         }
         val initialList = withContext(Dispatchers.IO) {
-            fetchPartneredServerData() + ServerListManager.loadServers(selectedInstance)
+            fetchPartneredServerData()
         }
         servers = initialList
         isLoading = false
