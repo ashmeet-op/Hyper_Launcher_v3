@@ -8,6 +8,7 @@ import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.hardware.input.InputManager
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -83,6 +84,7 @@ import com.ashmeet.hyperlauncher.utils.KeycodeUtils
 import com.ashmeet.hyperlauncher.utils.SideDialogUtils
 import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
 import com.ashmeet.hyperlauncher.utils.horizon.HorizonEnvironment
+import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
 import net.ashmeet.hyperlauncher.R
 import java.io.File
 import java.io.IOException
@@ -189,6 +191,64 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
         ContextCompat.startForegroundService(this, gameServiceIntent)
         bindService(gameServiceIntent, this, 0)
 
+        if (HorizonUtils.isHorizonInstance(instance) || intent.hasExtra(EXTRA_ENGINE_HOME)) {
+            val inputManager = getSystemService(INPUT_SERVICE) as InputManager
+
+            inputManager.registerInputDeviceListener(object : InputManager.InputDeviceListener {
+                override fun onInputDeviceAdded(deviceId: Int) {
+                    val device = inputManager.getInputDevice(deviceId)
+                    if (device != null && isMouseDevice(device)) {
+                        runOnUiThread {
+                            showMouseForExternalMouse()
+                        }
+                    }
+                }
+                override fun onInputDeviceRemoved(deviceId: Int) {}
+                override fun onInputDeviceChanged(deviceId: Int) {}
+            }, null)
+
+            if (hasExternalMouse(inputManager)) {
+                controlLayout?.post {
+                    showMouseForExternalMouse()
+                }
+            }
+        }
+    }
+
+    private fun isMouseDevice(device: InputDevice): Boolean {
+        val sources = device.sources
+        val isMouse = (sources and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE ||
+                      (sources and InputDevice.SOURCE_MOUSE_RELATIVE) == InputDevice.SOURCE_MOUSE_RELATIVE
+        return isMouse && !device.isVirtual
+    }
+
+    private fun hasExternalMouse(inputManager: InputManager): Boolean {
+        for (id in inputManager.inputDeviceIds) {
+            val device = inputManager.getInputDevice(id)
+            if (device != null && isMouseDevice(device)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun showMouseForExternalMouse() {
+        val cursor = weakCursor?.get() ?: return
+        if (cursor.visibility != View.VISIBLE) {
+            cursor.visibility = View.VISIBLE
+            Toast.makeText(this, R.string.control_mouseon, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun getMouseButton(ev: MotionEvent): Int {
+        val actionButton = ev.actionButton
+        if (actionButton != 0) return actionButton
+        val buttonState = ev.buttonState
+        return when {
+            (buttonState and MotionEvent.BUTTON_SECONDARY) != 0 -> MotionEvent.BUTTON_SECONDARY
+            (buttonState and MotionEvent.BUTTON_TERTIARY) != 0 -> MotionEvent.BUTTON_TERTIARY
+            else -> MotionEvent.BUTTON_PRIMARY
+        }
     }
 
     private fun startLogger() {
@@ -826,38 +886,33 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
             val speed = LauncherPreferences.PREF_MOUSESPEED.let { if (it <= 0) 1f else it }
             when (action) {
                 MotionEvent.ACTION_DOWN, MotionEvent.ACTION_BUTTON_PRESS -> {
-                    val buttonState = ev.buttonState
-                    val button = when {
-                        (buttonState and MotionEvent.BUTTON_SECONDARY) != 0 -> MotionEvent.BUTTON_SECONDARY
-                        (buttonState and MotionEvent.BUTTON_TERTIARY) != 0 -> MotionEvent.BUTTON_TERTIARY
-                        else -> MotionEvent.BUTTON_PRIMARY
-                    }
+                    val button = getMouseButton(ev)
                     CallbackBridge.sendMouseButton(button, true)
                     return true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_BUTTON_RELEASE -> {
-                    CallbackBridge.sendMouseButton(MotionEvent.BUTTON_PRIMARY, false)
-                    CallbackBridge.sendMouseButton(MotionEvent.BUTTON_SECONDARY, false)
-                    CallbackBridge.sendMouseButton(MotionEvent.BUTTON_TERTIARY, false)
+                    val button = getMouseButton(ev)
+                    CallbackBridge.sendMouseButton(button, false)
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    if (Platform.isGrabbing()) {
-                        val index = ev.actionIndex
-                        val x = ev.getX(index)
-                        val y = ev.getY(index)
-                        if (lastCursorX != 0f || lastCursorY != 0f) {
-                            val dx = (x - lastCursorX) * speed
-                            val dy = (y - lastCursorY) * speed
-                            if (dx != 0f || dy != 0f) HyperBackend.sendMouseMotion(dx, dy)
+                    val index = ev.actionIndex
+                    val x = ev.getX(index)
+                    val y = ev.getY(index)
+                    if (lastCursorX != 0f || lastCursorY != 0f) {
+                        val dx = (x - lastCursorX) * speed
+                        val dy = (y - lastCursorY) * speed
+                        if (dx != 0f || dy != 0f) {
+                            HyperBackend.sendMouseMotion(dx, dy)
+                            weakCursor?.get()?.onCursorPosition()
                         }
-                        lastCursorX = x
-                        lastCursorY = y
                     } else {
-                        Platform.setCursorPosition(ev.x.toDouble(), ev.y.toDouble())
+                        Platform.setCursorPosition(x.toDouble(), y.toDouble())
                         Platform.sendCursorPosition()
                         weakCursor?.get()?.onCursorPosition()
                     }
+                    lastCursorX = x
+                    lastCursorY = y
                     return true
                 }
             }
@@ -1058,24 +1113,23 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
                 return true
             }
             MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_MOVE -> {
-                if (Platform.isGrabbing()) {
-                    val speed = LauncherPreferences.PREF_MOUSESPEED.let { if (it <= 0) 1f else it }
-                    val x = event.x
-                    val y = event.y
-                    if (lastGenericX != 0f || lastGenericY != 0f) {
-                        val dx = (x - lastGenericX) * speed
-                        val dy = (y - lastGenericY) * speed
-                        if (dx != 0f || dy != 0f) HyperBackend.sendMouseMotion(dx, dy)
+                val speed = LauncherPreferences.PREF_MOUSESPEED.let { if (it <= 0) 1f else it }
+                val x = event.x
+                val y = event.y
+                if (lastGenericX != 0f || lastGenericY != 0f) {
+                    val dx = (x - lastGenericX) * speed
+                    val dy = (y - lastGenericY) * speed
+                    if (dx != 0f || dy != 0f) {
+                        HyperBackend.sendMouseMotion(dx, dy)
+                        weakCursor?.get()?.onCursorPosition()
                     }
-                    lastGenericX = x
-                    lastGenericY = y
                 } else {
-                    lastGenericX = 0f
-                    lastGenericY = 0f
                     Platform.setCursorPosition(event.x.toDouble(), event.y.toDouble())
                     Platform.sendCursorPosition()
                     weakCursor?.get()?.onCursorPosition()
                 }
+                lastGenericX = x
+                lastGenericY = y
                 return true
             }
             MotionEvent.ACTION_HOVER_EXIT, MotionEvent.ACTION_CANCEL -> {
@@ -1084,12 +1138,7 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
                 return false
             }
             MotionEvent.ACTION_BUTTON_PRESS, MotionEvent.ACTION_BUTTON_RELEASE -> {
-                val buttonState = event.buttonState
-                val button = when {
-                    (buttonState and MotionEvent.BUTTON_SECONDARY) != 0 -> MotionEvent.BUTTON_SECONDARY
-                    (buttonState and MotionEvent.BUTTON_TERTIARY) != 0 -> MotionEvent.BUTTON_TERTIARY
-                    else -> if (event.actionButton != 0) event.actionButton else MotionEvent.BUTTON_PRIMARY
-                }
+                val button = getMouseButton(event)
                 CallbackBridge.sendMouseButton(button, event.actionMasked == MotionEvent.ACTION_BUTTON_PRESS)
                 return true
             }

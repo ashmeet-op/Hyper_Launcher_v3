@@ -345,6 +345,7 @@ class AssetTaskRegistrar(private val project: Project) {
     }
 
     fun projectJarDependency(targetProject: Project, relativePath: String) {
+        project.evaluationDependsOn(targetProject.path)
         val assetTargetDir = assetDestination(relativePath)
         val jarTargetDir = File(projectJarDir, relativePath)
         createDirectories(assetTargetDir)

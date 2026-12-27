@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import android.widget.Toast
+import androidx.core.content.edit
 import com.ashmeet.hyperlauncher.android.HyperActivity
 import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
@@ -40,7 +41,7 @@ object HorizonUtils {
     @JvmOverloads
     fun launchHorizon(context: Context, instanceName: String? = null, configureIntent: ((Intent) -> Unit)? = null) {
         LauncherPreferences.PREF_SHOW_FPS = false
-        LauncherPreferences.prefs.edit().putBoolean("show_fps", false).apply()
+        LauncherPreferences.prefs.edit { putBoolean("show_fps", false) }
 
         val name = instanceName?.takeIf { it.isNotBlank() } ?: "Horizon Instance"
         DiscordRpcManager.startRpc(
