@@ -100,6 +100,9 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
     private var loggerView: LoggerView? = null
     private var charInput: HyperTouchCharInput? = null
     private var hotbarView: HotbarView? = null
+
+    private var pointerWanted = false
+
     private var gyroControl: GyroControl? = null
     private var mainComposeView: ComposeView? = null
     private var overlayView: View? = null
@@ -278,7 +281,14 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
     @Keep
     fun capturePointer(capture: Boolean) {
         runOnUiThread {
-            onGrabStateChanged(capture)
+            pointerWanted = capture
+            val decor = window.decorView
+            if (capture) {
+                decor.requestPointerCapture()
+            } else {
+                decor.releasePointerCapture()
+            }
+           onGrabStateChanged(capture)
         }
     }
 
@@ -302,8 +312,9 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
 
     override fun onPointerCaptureChanged(hasCapture: Boolean) {
         super.onPointerCaptureChanged(hasCapture)
-        Log.i(TAG, "pointerCapture=$hasCapture grabbing=${Platform.isGrabbing()}")
-        if (!hasCapture && Platform.isGrabbing() && charInput?.isEnabled != true && !isInEditor) {
+        onGrabStateChanged(hasCapture)
+        if (!hasCapture && pointerWanted) {
+            pointerWanted = false
             onPointerCaptureLost()
         }
     }
@@ -548,7 +559,10 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
                 contentColor = MaterialTheme.colorScheme.onSurface
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().height(350.dp).verticalScroll(scrollState),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(350.dp)
+                        .verticalScroll(scrollState),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     keyNames.forEachIndexed { index, name ->
