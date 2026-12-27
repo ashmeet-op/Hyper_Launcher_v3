@@ -5,12 +5,26 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -22,26 +36,26 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
-import com.ashmeet.hyperlauncher.fragments.modloader.BTAInstallFragment
+import com.ashmeet.hyperlauncher.components.list.ProfileTypeListItem
 import com.ashmeet.hyperlauncher.fragments.installer.ContentInstallerFragment
+import com.ashmeet.hyperlauncher.fragments.instances.InstanceEditorFragment
+import com.ashmeet.hyperlauncher.fragments.modloader.BTAInstallFragment
 import com.ashmeet.hyperlauncher.fragments.modloader.FabricInstallFragment
 import com.ashmeet.hyperlauncher.fragments.modloader.ForgeInstallFragment
-import com.ashmeet.hyperlauncher.fragments.instances.InstanceEditorFragment
 import com.ashmeet.hyperlauncher.fragments.modloader.LegacyFabricInstallFragment
 import com.ashmeet.hyperlauncher.fragments.modloader.NeoforgeInstallFragment
 import com.ashmeet.hyperlauncher.fragments.modloader.OptiFineInstallFragment
 import com.ashmeet.hyperlauncher.fragments.modloader.QuiltInstallFragment
-import com.ashmeet.hyperlauncher.components.list.ProfileTypeListItem
-import com.ashmeet.hyperlauncher.theme.PojavTheme
-import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.utils.Architecture
-import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.instances.DisplayInstance
 import com.ashmeet.hyperlauncher.instances.Instances
+import com.ashmeet.hyperlauncher.theme.PojavTheme
+import com.ashmeet.hyperlauncher.utils.Architecture
+import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import net.ashmeet.hyperlauncher.R
 import java.io.File
 import java.io.IOException
 
@@ -213,7 +227,10 @@ fun ProfileTypeContent(
         translatedText("Misc")
     )
 
-    val isArm64 = remember { Architecture.getDeviceArchitecture() == Architecture.ARCH_ARM64 }
+    val isArmSupported = remember {
+        val arch = Architecture.getDeviceArchitecture()
+        arch == Architecture.ARCH_ARM64 || arch == Architecture.ARCH_ARM
+    }
     val gson = remember { Gson() }
 
     val vanillaOptions = listOf(
@@ -279,10 +296,10 @@ fun ProfileTypeContent(
     val miscOptions = listOf(
         ProfileOption(
             name = translatedText(stringResource(R.string.create_instance_horizon_rust)),
-            versionId = if (isArm64) "Minecraft 26.3 only" else "Not available: requires ARM64 device",
+            versionId = if (isArmSupported) "Minecraft 26.3 only" else "Not available: requires ARM device",
             icon = "horizon",
-            enabled = isArm64,
-            warningMessage = "Horizon Rust engine is only available on ARM64 devices.",
+            enabled = isArmSupported,
+            warningMessage = "Horizon Rust engine is only available on ARM devices.",
             onClick = onHorizonClick
         )
     )
