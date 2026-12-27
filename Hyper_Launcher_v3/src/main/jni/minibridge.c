@@ -26,3 +26,4 @@ Java_com_ashmeet_hyperbackend_CallbackBridge_minibridgeInit(JNIEnv *env, jclass 
     class_CallbackBridge = (*env)->NewGlobalRef(env, clazz);
     method_openLink = (*env)->GetStaticMethodID(env, clazz, "openLink", "(Ljava/lang/String;)V");
 }
+

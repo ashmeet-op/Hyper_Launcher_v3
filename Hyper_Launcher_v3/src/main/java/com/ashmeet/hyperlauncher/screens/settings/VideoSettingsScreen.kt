@@ -121,7 +121,7 @@ fun VideoSettingsScreen(
                     onTrailingIconClick = {
                         val intent = Intent(Intent.ACTION_VIEW,
                             "https://github.com/ShirosakiMio/FCLRendererPlugin/releases/tag/Renderer".toUri())
-                        context.startActivity(intent)
+                        HyperUtils.startActivitySafely(context, intent)
                     },
                     onClick = { showRendererDialog = true }
                 )
@@ -144,7 +144,7 @@ fun VideoSettingsScreen(
                             if (currentV1Plugin?.isConfigurable == true) {
                                 val launchIntent = context.packageManager.getLaunchIntentForPackage(currentV1Plugin.packageName)
                                 if (launchIntent != null) {
-                                    context.startActivity(launchIntent)
+                                    HyperUtils.startActivitySafely(context, launchIntent)
                                     return@SettingsActionItem
                                 }
                             }

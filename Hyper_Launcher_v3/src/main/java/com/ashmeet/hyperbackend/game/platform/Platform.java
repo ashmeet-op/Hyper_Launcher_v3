@@ -45,6 +45,8 @@ public class Platform {
 
     public static PlatformBackend PLATFORM = new DummyBackend();
     public static double cursorX;
+    private static double savedCursorX = -1, savedCursorY = -1;
+
     public static double cursorY;
     private static final List<PlatformGrabListener> grabListeners = new ArrayList<>();
     private static PlatformCursorImplementor mCursorImplementor = null;
@@ -99,18 +101,38 @@ public class Platform {
         return isGrabbing;
     }
 
+    public static void sendCursorPosition() {
+        if (mCursorImplementor != null) mCursorImplementor.onCursorPosition();
+        if (!isGrabbing) {
+            clampCursorPosition();
+            // Only your input comes through here, not the game's centring
+            savedCursorX = cursorX;
+            savedCursorY = cursorY;
+        }
+        PLATFORM.sendMousePosition();
+    }
+
+    public static void setCursorPosition(double x, double y) {
+        cursorX = x;
+        cursorY = y;
+        clampCursorPosition();
+        if (mCursorImplementor != null) mCursorImplementor.onCursorPosition();
+    }
 
     public static void grabStateChanged(boolean grabbing) {
         boolean wasGrabbing = isGrabbing;
         isGrabbing = grabbing;
         com.ashmeet.hyperbackend.CallbackBridge.resetMouseButtons();
+
         HyperUtils.runOnUiThread(() -> {
-            if (wasGrabbing && !isGrabbing) {
-                sendCursorPosition();
-            }
             if (mCursorImplementor != null) mCursorImplementor.onGrabState(grabbing);
             for (PlatformGrabListener listener : grabListeners) {
                 listener.onGrabState(grabbing);
+            }
+            if (wasGrabbing && !grabbing && savedCursorX >= 0) {
+                cursorX = savedCursorX;
+                cursorY = savedCursorY;
+                sendCursorPosition();
             }
         });
     }
@@ -158,16 +180,6 @@ public class Platform {
     }
 
 
-    public static void setCursorPosition(double x, double y) {
-        cursorX = x;
-        cursorY = y;
-        clampCursorPosition();
-        if (mCursorImplementor != null) {
-            mCursorImplementor.onCursorPosition();
-        }
-    }
-
-
     public static void clampCursorPosition() {
         cursorX = Math.clamp(cursorX, 0, GameView.getWindowWidth());
         cursorY = Math.clamp(cursorY, 0f, GameView.getWindowHeight());
@@ -189,21 +201,7 @@ public class Platform {
         if (height <= 0) height = 1080;
         cursorX = (double) width / 2;
         cursorY = (double) height / 2;
-        sendCursorPosition();
-    }
-
-
-    public static void floorCursorPosition(){
-        cursorX = Math.floor(cursorX);
-        cursorY = Math.floor(cursorY);
-    }
-
-
-    public static void sendCursorPosition() {
-        if(mCursorImplementor != null) mCursorImplementor.onCursorPosition();
-        if (!isGrabbing) clampCursorPosition();
-        else floorCursorPosition();
-        PLATFORM.sendMousePosition();
+        HyperUtils.runOnUiThread(Platform::sendCursorPosition);
     }
 
 

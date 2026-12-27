@@ -7,7 +7,9 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -24,11 +26,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.Add
@@ -39,14 +45,19 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +67,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
@@ -63,29 +76,41 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ashmeet.hyperlauncher.instances.DisplayInstance
-import com.ashmeet.hyperlauncher.instances.InstanceIconProvider
-import com.ashmeet.hyperlauncher.instances.Instances
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
 import com.ashmeet.hyperlauncher.authenticator.accounts.Account
 import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
 import com.ashmeet.hyperlauncher.components.button.MineButton
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
 import com.ashmeet.hyperlauncher.extra.ExtraCore
 import com.ashmeet.hyperlauncher.extra.ExtraListener
+import com.ashmeet.hyperlauncher.instances.DisplayInstance
+import com.ashmeet.hyperlauncher.instances.Instance
+import com.ashmeet.hyperlauncher.instances.InstanceIconProvider
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.screens.settings.layouts.CardPosition
 import com.ashmeet.hyperlauncher.screens.settings.layouts.SettingsCard
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsActionItem
+import com.ashmeet.hyperlauncher.servers.ServerData
+import com.ashmeet.hyperlauncher.servers.ServerListManager
+import com.ashmeet.hyperlauncher.servers.ServerUtils
 import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.utils.SkinUtils
 import com.ashmeet.hyperlauncher.utils.drawable.rememberDrawablePainter
+import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import net.ashmeet.hyperlauncher.R
 
 @SuppressLint("LocalContextResourcesRead")
@@ -210,8 +235,15 @@ fun MainMenuFragmentCompose(
                             .fillMaxWidth()
                             .weight(1f)
                             .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        ServerListingContent(
+                            selectedInstance = selectedInstance,
+                            hasBackground = hasBackground,
+                            backgroundTransparency = backgroundTransparency,
+                            onPlayClick = onPlayClick
+                        )
+
                         ActionCardsContent(
                             hideActionButtons = hideActionButtons,
                             isPortrait = isPortrait,
@@ -262,8 +294,15 @@ fun MainMenuFragmentCompose(
                                     .weight(1f)
                                     .padding(end = 8.dp)
                                     .verticalScroll(rememberScrollState()),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
+                                ServerListingContent(
+                                    selectedInstance = selectedInstance,
+                                    hasBackground = hasBackground,
+                                    backgroundTransparency = backgroundTransparency,
+                                    onPlayClick = onPlayClick
+                                )
+
                                 ActionCardsContent(
                                     hideActionButtons = hideActionButtons,
                                     isPortrait = isPortrait,
@@ -304,6 +343,318 @@ fun MainMenuFragmentCompose(
             }
         }
     }
+}
+
+private suspend fun fetchPartneredServerData(): List<ServerData> =
+    ServerUtils.fetchPartneredServers().map { p ->
+        ServerData(
+            name = p.name,
+            address = p.address,
+            iconUrl = p.iconUrl,
+            isOnline = p.isOnline,
+            pingMs = p.pingMs
+        )
+    }
+@Composable
+private fun ServerListingContent(
+    selectedInstance: DisplayInstance?,
+    hasBackground: Boolean,
+    backgroundTransparency: Float,
+    onPlayClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val isPreview = LocalInspectionMode.current
+    val instanceKey = "${selectedInstance?.name}|${selectedInstance?.versionId}"
+    var servers by remember(instanceKey) { mutableStateOf(emptyList<ServerData>()) }
+    var isLoading by remember(instanceKey) { mutableStateOf(true) }
+
+    LaunchedEffect(instanceKey) {
+        if (isPreview) {
+            isLoading = false
+            return@LaunchedEffect
+        }
+        val initialList = withContext(Dispatchers.IO) {
+            fetchPartneredServerData() + ServerListManager.loadServers(selectedInstance)
+        }
+        servers = initialList
+        isLoading = false
+
+        initialList.forEachIndexed { index, server ->
+            val pinged = withContext(Dispatchers.IO) {
+                ServerListManager.pingServer(server.address)
+            }
+            servers = servers.toMutableList().also { list ->
+                list[index] = list[index].copy(
+                    isOnline = pinged.isOnline,
+                    pingMs = pinged.pingMs
+                )
+            }
+        }
+    }
+
+    if (servers.isEmpty()) {
+        if (isLoading) {
+            ServerListingSkeleton(hasBackground, backgroundTransparency, modifier)
+        }
+        return
+    }
+
+    ServerRowContainer(hasBackground, backgroundTransparency, modifier) {
+        servers.forEach { server ->
+            DiscordServerIconItem(
+                server = server,
+                onClick = {
+                    val isHorizon = HorizonUtils.isHorizonInstance(
+                        selectedInstance?.versionId,
+                        (selectedInstance as? Instance)?.selectedRuntime
+                    )
+                    if (isHorizon) {
+                        val instanceName = selectedInstance?.name
+                            ?: selectedInstance?.versionId ?: "Horizon Instance"
+                        HorizonUtils.launchHorizonQuickPlayServer(context, instanceName, server.address)
+                    } else {
+                        ExtraCore.setValue(ExtraConstants.QUICK_PLAY_SERVER, server.address)
+                        ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true)
+                        onPlayClick()
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ServerRowContainer(
+    hasBackground: Boolean,
+    backgroundTransparency: Float,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = if (hasBackground) MaterialTheme.colorScheme.surface.copy(alpha = backgroundTransparency)
+        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
+        tonalElevation = 2.dp
+    ) {
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+private fun ServerListingSkeleton(
+    hasBackground: Boolean,
+    backgroundTransparency: Float,
+    modifier: Modifier = Modifier
+) {
+    ServerRowContainer(hasBackground, backgroundTransparency, modifier) {
+        repeat(7) {
+            Box(
+                modifier = Modifier.size(54.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                )
+            }
+        }
+    }
+}
+@Composable
+private fun DiscordServerIconItem(
+    server: ServerData,
+    onClick: () -> Unit
+) {
+    val context = LocalContext.current
+    val decodedIcon = remember(server.iconBase64) {
+        ServerListManager.decodeBase64Icon(server.iconBase64)
+    }
+
+    Box(
+        modifier = Modifier
+            .size(54.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .align(Alignment.TopStart)
+                .clip(RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
+            contentAlignment = Alignment.Center
+        ) {
+            if (!server.iconUrl.isNullOrBlank()) {
+                SubcomposeAsyncImage(
+                    model = ImageRequest.Builder(context)
+                        .data(server.iconUrl)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = server.name,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                    loading = {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            LoadingIndicator(modifier = Modifier.size(20.dp))
+                        }
+                    },
+                    error = {
+                        Icon(
+                            imageVector = Icons.Default.Dns,
+                            contentDescription = server.name,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                )
+            } else if (decodedIcon != null) {
+                Image(
+                    bitmap = decodedIcon.asImageBitmap(),
+                    contentDescription = server.name,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Default.Dns,
+                    contentDescription = server.name,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .size(16.dp)
+                .align(Alignment.BottomStart)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(2.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            when (server.isOnline) {
+                true -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape)
+                            .background(Color(0xFF4CAF50))
+                    )
+                }
+                false -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape)
+                            .background(Color(0xFFE53935))
+                    )
+                }
+                null -> {
+                    LoadingIndicator(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddServerDialog(
+    onDismiss: () -> Unit,
+    onAdd: (name: String, address: String) -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+        keyboardController?.show()
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(translatedText("Add Minecraft Server")) },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(translatedText("Server Name")) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        imeAction = ImeAction.Next
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester)
+                )
+                OutlinedTextField(
+                    value = address,
+                    onValueChange = { address = it },
+                    label = { Text(translatedText("Server Address / IP")) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Uri,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            if (name.isNotBlank() && address.isNotBlank()) {
+                                keyboardController?.hide()
+                                onAdd(name.trim(), address.trim())
+                            }
+                        }
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (name.isNotBlank() && address.isNotBlank()) {
+                        keyboardController?.hide()
+                        onAdd(name.trim(), address.trim())
+                    }
+                },
+                enabled = name.isNotBlank() && address.isNotBlank()
+            ) {
+                Text(translatedText("Add"))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(translatedText("Cancel"))
+            }
+        }
+    )
 }
 
 @Composable
@@ -374,16 +725,17 @@ private fun ActionCardsContent(
                     position = CardPosition.MIDDLE,
                     onClick = onInstanceDirectoryClick
                 )
-                ActionCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(60.dp),
-                    title = translatedText(stringResource(R.string.home_recordings_gallery)),
-                    icon = Icons.Rounded.Videocam,
-                    position = CardPosition.MIDDLE,
-                    onClick = onRecordingsGalleryClick
-                )
             }
+
+            ActionCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp),
+                title = translatedText(stringResource(R.string.home_recordings_gallery)),
+                icon = Icons.Rounded.Videocam,
+                position = CardPosition.MIDDLE,
+                onClick = onRecordingsGalleryClick
+            )
 
             ActionCard(
                 modifier = Modifier

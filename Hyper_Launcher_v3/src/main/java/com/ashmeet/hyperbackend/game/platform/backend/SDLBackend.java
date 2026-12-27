@@ -90,6 +90,7 @@ public class SDLBackend implements PlatformBackend {
         // we need to setup enough SDL for the game to not crash to initialize it later
         SDL.initialize();
         SDL.setContext(activity);
+
         SDL.setupJNI();
         SDLControllerManager.initializeDeviceListener();
     }
@@ -125,8 +126,8 @@ public class SDLBackend implements PlatformBackend {
     public void sendMousePosition() {
         // In grabbing (relative) mode SDL expects relative cursor coordinates with center located at 0,0
         // We need to accumulate a delta between mouse positions to correctly handle such position changes
-        double x = Platform.cursorX;
-        double y = Platform.cursorY;
+        double x = Math.floor(Platform.cursorX);
+        double y = Math.floor(Platform.cursorY);
         boolean relative = Platform.isGrabbing();
         double deltaX, deltaY;
 

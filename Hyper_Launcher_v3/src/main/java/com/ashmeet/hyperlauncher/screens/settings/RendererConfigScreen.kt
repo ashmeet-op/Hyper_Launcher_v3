@@ -92,7 +92,7 @@ fun RendererConfigScreen(
                                 onClick = {
                                     val launchIntent = context.packageManager.getLaunchIntentForPackage(plugin.packageName)
                                     if (launchIntent != null) {
-                                        context.startActivity(launchIntent)
+                                        com.ashmeet.hyperlauncher.utils.HyperUtils.startActivitySafely(context, launchIntent)
                                     }
                                 }
                             )

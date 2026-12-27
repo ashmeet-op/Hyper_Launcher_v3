@@ -160,6 +160,10 @@ fun SkinPreview(
                 webView.evaluateJavascript("setAzimuthAndPitch($azimuth, 10, $dist);", null)
                 webView.evaluateJavascript("resize();", null)
             }
+        },
+        onRelease = { webView ->
+            webView.stopLoading()
+            webView.destroy()
         }
     )
 }

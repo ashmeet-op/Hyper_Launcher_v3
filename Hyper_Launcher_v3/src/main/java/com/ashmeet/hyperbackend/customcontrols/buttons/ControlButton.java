@@ -20,6 +20,7 @@ import net.ashmeet.hyperlauncher.R;
 import com.ashmeet.hyperbackend.game.GameActivity;
 
 
+import com.ashmeet.hyperlauncher.android.HyperActivity;
 import com.ashmeet.hyperlauncher.utils.HyperUtils;
 import com.ashmeet.hyperbackend.customcontrols.ControlData;
 import com.ashmeet.hyperbackend.customcontrols.ControlLayout;
@@ -244,11 +245,23 @@ public class ControlButton extends TextView implements ControlInterface {
     private void sendSpecialKey(int keycode, boolean isDown){
         switch (keycode) {
             case ControlData.SPECIALBTN_KEYBOARD:
-                if(isDown) GameActivity.switchKeyboardState(false);
+                if(isDown) {
+                    if (getContext() instanceof HyperActivity) {
+                        HyperActivity.switchKeyboardState(false);
+                    } else {
+                        GameActivity.switchKeyboardState(false);
+                    }
+                }
                 break;
 
             case ControlData.SPECIALBTN_KEYBOARDPAN:
-                if(isDown) GameActivity.switchKeyboardState(true);
+                if(isDown) {
+                    if (getContext() instanceof HyperActivity) {
+                        HyperActivity.switchKeyboardState(true);
+                    } else {
+                        GameActivity.switchKeyboardState(true);
+                    }
+                }
                 break;
 
             case ControlData.SPECIALBTN_TOGGLECTRL:
@@ -257,8 +270,8 @@ public class ControlButton extends TextView implements ControlInterface {
 
             case ControlData.SPECIALBTN_VIRTUALMOUSE:
                 if (isDown) {
-                    if (getContext() instanceof dev.horizon.android.HorizonActivity) {
-                        dev.horizon.android.HorizonActivity.toggleMouse(getContext());
+                    if (getContext() instanceof HyperActivity) {
+                        HyperActivity.toggleMouse(getContext());
                     } else {
                         GameActivity.toggleMouse(getContext());
                     }

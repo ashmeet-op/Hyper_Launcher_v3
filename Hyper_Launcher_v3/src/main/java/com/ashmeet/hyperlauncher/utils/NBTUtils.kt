@@ -23,7 +23,24 @@ object NBTUtils {
 
     @Throws(IOException::class)
     fun read(inputStream: InputStream): Tag? {
-        DataInputStream(GZIPInputStream(inputStream)).use { dis ->
+        val pbStream = java.io.PushbackInputStream(
+            if (inputStream is java.io.BufferedInputStream) inputStream else java.io.BufferedInputStream(inputStream),
+            2
+        )
+        val magic1 = pbStream.read()
+        val magic2 = pbStream.read()
+        if (magic1 != -1 && magic2 != -1) {
+            pbStream.unread(magic2)
+            pbStream.unread(magic1)
+        }
+
+        val actualStream: InputStream = if (magic1 == 0x1f && magic2 == 0x8b) {
+            GZIPInputStream(pbStream)
+        } else {
+            pbStream
+        }
+
+        DataInputStream(actualStream).use { dis ->
             val type = dis.readByte().toInt()
             if (type == TAG_END) return null
             val name = dis.readUTF()

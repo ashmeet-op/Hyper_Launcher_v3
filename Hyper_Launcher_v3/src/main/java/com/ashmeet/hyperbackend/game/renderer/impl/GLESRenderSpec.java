@@ -7,7 +7,6 @@ import android.util.Log;
 import com.ashmeet.hyperbackend.game.renderer.RenderSpec;
 import com.ashmeet.hyperbackend.game.renderer.def.Renderers;
 import com.ashmeet.hyperbackend.game.renderer.extra.GLESProvider;
-import com.ashmeet.hyperlauncher.utils.JREUtils;
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences;
 import com.ashmeet.hyperlauncher.utils.HyperUtils;
 
@@ -22,6 +21,7 @@ import git.artdeell.mojoexec.MojoExec;
  * Base GLES RenderSpec. Represents a desktop OpenGL wrapper running on-top of {@link GLESProvider}
  */
 public abstract class GLESRenderSpec implements RenderSpec {
+    private static final int NO_OVERRIDE = -1;
     private boolean nsBypass = false;
     protected abstract int glesVersion();
     public void setupEnvironment(Context context, Map<String, String> envMap) {
@@ -38,15 +38,18 @@ public abstract class GLESRenderSpec implements RenderSpec {
         envMap.put("LIBGL_NOERROR", "1");
     }
     public boolean setupRenderer() {
-        return MojoExec.prepareEgl(library(), nsBypass, true, glesVersion());
+        int version = glesVersion();
+        if(version == NO_OVERRIDE)
+            return MojoExec.prepareEgl(library(), nsBypass, false, 0);
+        else
+            return MojoExec.prepareEgl(library(), nsBypass, true, version);
     }
 
     public static class LTWRenderSpec extends GLESRenderSpec {
         public boolean compatibleDevice(Context context) {
             String libName = this.library();
-            boolean nativeLibExists = (HyperUtils.NATIVE_LIB_DIR != null && new File(HyperUtils.NATIVE_LIB_DIR, libName).exists()) ||
+            return (HyperUtils.NATIVE_LIB_DIR != null && new File(HyperUtils.NATIVE_LIB_DIR, libName).exists()) ||
                     (context != null && context.getApplicationInfo() != null && context.getApplicationInfo().nativeLibraryDir != null && new File(context.getApplicationInfo().nativeLibraryDir, libName).exists());
-            return nativeLibExists || JREUtils.getDetectedVersion() >= 2;
         }
         public String name() {
             return "OpenLTW";
@@ -61,7 +64,7 @@ public abstract class GLESRenderSpec implements RenderSpec {
             return "libltw.so";
         }
         protected int glesVersion() {
-            return 3;
+            return NO_OVERRIDE;
         }
     }
 

@@ -20,9 +20,6 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import com.ashmeet.hyperlauncher.tasks.AsyncVersionList
-import com.ashmeet.hyperlauncher.tasks.HyperDownloader
-import com.ashmeet.hyperlauncher.tasks.HyperExtras
 import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
 import com.ashmeet.hyperlauncher.context.ContextAwareDoneListener
 import com.ashmeet.hyperlauncher.context.ContextExecutor
@@ -33,12 +30,15 @@ import com.ashmeet.hyperlauncher.fragments.auth.AuthHostFragment
 import com.ashmeet.hyperlauncher.fragments.home.MainMenuFragment
 import com.ashmeet.hyperlauncher.fragments.installer.ContentInstallerFragment
 import com.ashmeet.hyperlauncher.fragments.instances.InstanceDirectoryFragment
-import com.ashmeet.hyperlauncher.fragments.recorder.RecordingsGalleryFragment
+import com.ashmeet.hyperlauncher.fragments.servers.PartneredServersFragment
 import com.ashmeet.hyperlauncher.fragments.settings.LauncherPreferenceFragment
 import com.ashmeet.hyperlauncher.instances.InstanceInstaller
 import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.modloaders.modpacks.cache.IconCacheJanitor
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
+import com.ashmeet.hyperlauncher.tasks.AsyncVersionList
+import com.ashmeet.hyperlauncher.tasks.HyperDownloader
+import com.ashmeet.hyperlauncher.tasks.HyperExtras
 import com.ashmeet.hyperlauncher.tracker.services.TrackerServiceKeeper
 import com.ashmeet.hyperlauncher.tracker.state.TaskCountListener
 import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
@@ -130,7 +130,7 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
         if (manager.isStateSaved) return@OnClickListener
         val fragment = manager.findFragmentById(R.id.container_fragment)
         if (fragment is MainMenuFragment) {
-            HyperUtils.swapFragment(this, RecordingsGalleryFragment::class.java, RecordingsGalleryFragment.TAG, null)
+            HyperUtils.swapFragment(this, PartneredServersFragment::class.java, PartneredServersFragment.TAG, null)
         }
     }
 
@@ -195,9 +195,7 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        savedInstanceState?.remove("android:support:fragments")
-        savedInstanceState?.remove("androidx:fragment:1")
-        super.onCreate(savedInstanceState)
+        super.onCreate(null)
         LauncherComposeHelper.setContent(
             this,
             { mSettingButtonListener.onClick(null) },

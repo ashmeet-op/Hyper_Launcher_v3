@@ -235,7 +235,6 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
     packaging {
         jniLibs {
             useLegacyPackaging = true
-            pickFirsts.add("**/libhorizon_android.so")
             excludes += "**/x86/libshaderc.so"
             excludes += "**/x86/libspirv-cross-c-shared.so"
             excludes += "**/x86_64/libshaderc.so"
@@ -436,6 +435,7 @@ dependencies {
     implementation("commons-codec:commons-codec:1.23.0")
     implementation("androidx.preference:preference:1.2.1")
     implementation("androidx.activity:activity:1.13.1")
+    implementation("androidx.games:games-activity:4.4.2")
     implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.drawerlayout:drawerlayout:1.2.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
@@ -476,8 +476,7 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("io.coil-kt:coil:2.7.0")
 
-    debugImplementation("androidx.compose.ui:ui-tooling")
-    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar", "*.aar"))))
+    implementation(fileTree("libs") { include("*.jar", "*.aar") })
 
     implementation("com.bytedance:bytehook:1.1.2") {
         exclude(group = "com.bytedance.android", module = "shadowhook")

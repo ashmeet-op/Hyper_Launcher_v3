@@ -59,12 +59,27 @@ public class CallbackBridge {
         CallbackBridge.sendMouseKeycode(button, CallbackBridge.getCurrentMods(), status);
     }
 
+    private static boolean sInResetMouseButtons = false;
+
     public static void resetMouseButtons() {
+        Set<Integer> buttonsToReset;
         synchronized (sPressedMouseButtons) {
-            for (Integer button : new HashSet<>(sPressedMouseButtons)) {
-                CallbackBridge.sendMouseKeycode(button, CallbackBridge.getCurrentMods(), false);
+            if (sInResetMouseButtons) {
+                return;
             }
-            sPressedMouseButtons.clear();
+            sInResetMouseButtons = true;
+            try {
+                buttonsToReset = new HashSet<>(sPressedMouseButtons);
+                sPressedMouseButtons.clear();
+            } finally {
+                sInResetMouseButtons = false;
+            }
+        }
+        if (!buttonsToReset.isEmpty()) {
+            int mods = getCurrentMods();
+            for (Integer button : buttonsToReset) {
+                CallbackBridge.sendMouseKeycode(button, mods, false);
+            }
         }
     }
 

@@ -23,6 +23,7 @@ import com.ashmeet.hyperbackend.game.platform.cursor.PlatformCursorImplementor;
 public class GameCursorView extends View implements PlatformCursorImplementor {
     private final Paint customCursorPaint = new Paint();
     private final Drawable cursorDrawable;
+    private int defaultHotX, defaultHotY;
     private boolean noDraw = false;
     private float mouseScale = 1f;
 
@@ -53,6 +54,8 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
             bd.setFilterBitmap(true);
             cursorDrawable = bd;
             cursorDrawable.setBounds(0, 0, launcherCursor.bitmap.getWidth(), launcherCursor.bitmap.getHeight());
+            defaultHotX = launcherCursor.hotX;
+            defaultHotY = launcherCursor.hotY;
         } else {
             cursorDrawable = ContextCompat.getDrawable(context, R.drawable.img_mouse_pointer_arrow);
             assert cursorDrawable != null;
@@ -113,12 +116,9 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
         if (noDraw) return;
-        GameView gameView = findGameView();
-        double ratioX = gameView != null ? gameView.cursorRatioX : getCursorRatioX();
-        double ratioY = gameView != null ? gameView.cursorRatioY : getCursorRatioY();
 
-        int dx = (int) (Platform.cursorX * ratioX);
-        int dy = (int) (Platform.cursorY * ratioY);
+        int dx = (int) (Platform.cursorX * getCursorRatioX());
+        int dy = (int) (Platform.cursorY * getCursorRatioY());
         int saveCount = canvas.save();
         canvas.translate(dx, dy);
 
@@ -126,10 +126,10 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
         float desiredSizePx = HyperUtils.dpToPx(24f) * mouseScale;
 
         if (cursor == null || cursor.bitmap == null || cursor.bitmap.isRecycled()) {
-            float drawScale = (cursorDrawable != null && cursorDrawable.getIntrinsicWidth() > 0)
-                    ? desiredSizePx / cursorDrawable.getIntrinsicWidth() : 1f;
+            float drawScale = desiredSizePx / Math.max(1, cursorDrawable.getBounds().width());
             canvas.scale(drawScale, drawScale);
-            if (cursorDrawable != null) cursorDrawable.draw(canvas);
+            canvas.translate(-defaultHotX, -defaultHotY);
+            cursorDrawable.draw(canvas);
         } else {
             float drawScale = desiredSizePx / (float) Math.max(1, cursor.bitmap.getWidth());
             canvas.scale(drawScale, drawScale);
@@ -181,6 +181,7 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
         canvas.scale(mouseScale * scaleX, mouseScale * scaleY);
         PlatformCursor cursor = Platform.getCursor();
         if (cursor == null || cursor.bitmap == null || cursor.bitmap.isRecycled()) {
+            canvas.translate(-defaultHotX, -defaultHotY);
             cursorDrawable.draw(canvas);
         } else {
             canvas.drawBitmap(cursor.bitmap, -cursor.hotX, -cursor.hotY, customCursorPaint);

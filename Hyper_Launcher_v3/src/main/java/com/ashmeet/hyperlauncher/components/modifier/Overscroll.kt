@@ -1,6 +1,5 @@
 package com.ashmeet.hyperlauncher.components.modifier
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.OverscrollEffect
 import androidx.compose.foundation.OverscrollFactory
 import androidx.compose.runtime.ProvidableCompositionLocal
@@ -344,7 +343,6 @@ private class MiuixOverscrollEffectNode(
     CompositionLocalConsumerModifierNode,
     LayoutModifierNode {
 
-    @SuppressLint("EmptySuperCall")
     override fun onAttach() {
         super.onAttach()
         updateScrollRange()
@@ -353,7 +351,6 @@ private class MiuixOverscrollEffectNode(
         effect.invalidateNodePlacement = { invalidatePlacement() }
     }
 
-    @SuppressLint("EmptySuperCall")
     override fun onDetach() {
         super.onDetach()
         effect.launchAnimation = null

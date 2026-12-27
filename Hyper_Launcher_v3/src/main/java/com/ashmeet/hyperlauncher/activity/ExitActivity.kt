@@ -14,7 +14,6 @@ import androidx.core.content.edit
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
-import net.ashmeet.hyperlauncher.R
 import java.io.File
 import java.io.IOException
 import kotlin.system.exitProcess
@@ -29,14 +28,9 @@ class ExitActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
-        var code = -1
-        var isSignal = false
-        intent.extras?.let {
-            code = it.getInt("code", -1)
-            isSignal = it.getBoolean("isSignal", false)
-        }
 
-        val title = if (isSignal) getString(R.string.mcn_abort_title) else getString(R.string.mcn_exit_title, code)
+        intent.extras?.let {
+        }
 
         val logs = try {
             HyperUtils.read(File(HyperUtils.DIR_GAME_HOME, "latestlog.txt"))

@@ -138,7 +138,7 @@
             android:process=":game"
             android:screenOrientation="sensorLandscape" />
         <activity
-            android:name="dev.horizon.android.HorizonActivity"
+            android:name="com.ashmeet.hyperlauncher.android.HyperActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode"
             android:exported="false"
             android:process=":game"

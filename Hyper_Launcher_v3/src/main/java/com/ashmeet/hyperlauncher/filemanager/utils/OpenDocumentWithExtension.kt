@@ -6,11 +6,9 @@ import android.content.Intent
 import android.net.Uri
 import android.webkit.MimeTypeMap
 import androidx.activity.result.contract.ActivityResultContract
-import com.ashmeet.hyperlauncher.activity.HyperApplication
-import java.util.concurrent.Future
 
 class OpenDocumentWithExtension(extension: String) : ActivityResultContract<Any?, Uri?>() {
-    private val extensionMimeTypeFuture: Future<String> = HyperApplication.sExecutorService.submit<String> {
+    private val mimeType: String = run {
         var extensionMimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
         if (extensionMimeType == null) extensionMimeType = "*/*"
         extensionMimeType
@@ -19,11 +17,7 @@ class OpenDocumentWithExtension(extension: String) : ActivityResultContract<Any?
     override fun createIntent(context: Context, input: Any?): Intent {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
         intent.addCategory(Intent.CATEGORY_OPENABLE)
-        try {
-            intent.type = extensionMimeTypeFuture.get()
-        } catch (e: Exception) {
-            throw RuntimeException(e)
-        }
+        intent.type = mimeType
         return intent
     }
 

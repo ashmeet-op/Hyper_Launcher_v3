@@ -67,12 +67,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
-import com.ashmeet.hyperlauncher.utils.recorder.RecordingManager
-import com.ashmeet.hyperlauncher.utils.recorder.RecordingState
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.theme.PojavTheme
 import com.ashmeet.hyperlauncher.utils.HyperUtils
-import dev.horizon.android.HorizonInput
+import com.ashmeet.hyperlauncher.utils.recorder.RecordingManager
+import com.ashmeet.hyperlauncher.utils.recorder.RecordingState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -119,7 +118,6 @@ open class DrawerPullButton @JvmOverloads constructor(
     companion object {
         @Volatile private var isGlfwFpsSupported = true
         @Volatile private var isSdlFpsSupported = true
-        @Volatile private var isHorizonFpsSupported = true
     }
 
     private fun startFpsTracker() {
@@ -127,15 +125,6 @@ open class DrawerPullButton @JvmOverloads constructor(
         fpsJob = CoroutineScope(Dispatchers.Main).launch {
             while (isActive && showFps) {
                 val nativeFps = withContext(Dispatchers.IO) {
-                    if (isHorizonFpsSupported && HorizonInput.sLoaded) {
-                        try {
-                            val hFps = HorizonInput.fps()
-                            if (hFps > 0) return@withContext hFps
-                        } catch (_: Throwable) {
-                            isHorizonFpsSupported = false
-                        }
-                    }
-
                     if (isGlfwFpsSupported) {
                         try {
                             val gFps = git.artdeell.dnbootstrap.glfw.GLFW.getFps()
@@ -171,7 +160,7 @@ open class DrawerPullButton @JvmOverloads constructor(
         stopMemoryTracker()
         memoryJob = CoroutineScope(Dispatchers.Main).launch {
             while (isActive && showMemory) {
-                val (alloc, free, used) = withContext(Dispatchers.IO) {
+                val [alloc, free, used] = withContext(Dispatchers.IO) {
                     val totalDevice = HyperUtils.getTotalDeviceMemory(context)
                     val freeMem = HyperUtils.getFreeDeviceMemory(context)
                     val usedMem = (totalDevice - freeMem).coerceAtLeast(0)
@@ -715,7 +704,7 @@ open class DrawerPullButton @JvmOverloads constructor(
 
     @Suppress("SameParameterValue")
     private fun calculateInSampleSize(options: BitmapFactory.Options, reqWidth: Int, reqHeight: Int): Int {
-        val (height: Int, width: Int) = options.outHeight to options.outWidth
+        val [height: Int, width: Int] = options.outHeight to options.outWidth
         var inSampleSize = 1
 
         if (height > reqHeight || width > reqWidth) {

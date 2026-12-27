@@ -18,8 +18,7 @@ object FileUtils {
 
     @JvmStatic
     fun ensureDirectorySilently(targetFile: File): Boolean {
-        if (targetFile.isFile) return false
-        return if (targetFile.exists()) targetFile.canWrite() else targetFile.mkdirs()
+        return !targetFile.isFile && if (targetFile.exists()) targetFile.canWrite() else targetFile.mkdirs()
     }
 
     @JvmStatic

@@ -1,8 +1,6 @@
 package com.ashmeet.hyperbackend.customcontrols.keyboard;
 
-
 import static android.content.Context.INPUT_METHOD_SERVICE;
-
 import static com.ashmeet.hyperbackend.game.platform.Platform.PLATFORM;
 
 import android.app.Activity;
@@ -24,9 +22,6 @@ import com.ashmeet.hyperlauncher.instances.Instances;
 
 import net.ashmeet.hyperlauncher.R;
 
-
-
-
 @SuppressWarnings("unused")
 public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText {
     public static final String TEXT_FILLER = "                              ";
@@ -42,7 +37,6 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
         setup();
     }
 
-
     private boolean mIsDoingInternalChanges = false;
     private boolean mIsHorizonMode;
     private final CharacterSenderStrategy mCharacterSender = new LwjglCharSender();
@@ -50,7 +44,6 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
     public void setHorizonMode(boolean horizonMode) {
         mIsHorizonMode = horizonMode;
     }
-
 
     public boolean isHorizonMode() {
         return mIsHorizonMode;
@@ -60,14 +53,14 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (mIsHorizonMode && event.getAction() == KeyEvent.ACTION_DOWN) {
             if (event.getKeyCode() == KeyEvent.KEYCODE_DEL) {
-                dev.horizon.android.HorizonInput.key(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_BACKSPACE, true);
-                dev.horizon.android.HorizonInput.key(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_BACKSPACE, false);
+                CallbackBridge.sendKeyPress(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_BACKSPACE);
                 return true;
             }
-            int glfwKey = com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend.toGlfwKeycode(event.getKeyCode());
+            int glfwKey = com.ashmeet.hyperbackend.game.platform.backend.HyperBackend.androidToGlfw(event.getKeyCode());
             if (glfwKey != 0) {
-                dev.horizon.android.HorizonInput.key(glfwKey, true);
-                dev.horizon.android.HorizonInput.key(glfwKey, false);
+                CallbackBridge.sendKeyPress(glfwKey);
+                // Stop here for Enter, or the editor action listener sends it again
+                if (event.getKeyCode() == KeyEvent.KEYCODE_ENTER) return true;
             }
         }
         return super.dispatchKeyEvent(event);
@@ -76,17 +69,11 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_DEL) {
-            if (mIsHorizonMode) {
-                dev.horizon.android.HorizonInput.key(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_BACKSPACE, true);
-                dev.horizon.android.HorizonInput.key(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_BACKSPACE, false);
-                return true;
-            }
             CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_DEL);
             return true;
         }
         return super.onKeyDown(keyCode, event);
     }
-
 
     @Override
     public void onWindowFocusChanged(boolean hasWindowFocus) {
@@ -96,7 +83,6 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
         }
     }
 
-
     @Override
     public boolean onKeyPreIme(final int keyCode, final KeyEvent event) {
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
@@ -104,8 +90,6 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
         }
         return super.onKeyPreIme(keyCode, event);
     }
-
-
 
     private Activity getActivity() {
         Context context = getContext();
@@ -119,7 +103,6 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
     }
 
     public void switchKeyboardState(){
-
         if( isEnabled() && hasFocus() ){
             clear();
             disable();
@@ -127,7 +110,6 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
             setKeyboardState(true, null);
         }
     }
-
 
     public void setKeyboardState(boolean state){
         setKeyboardState(state, null);
@@ -145,56 +127,34 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
             editable.clear();
             if (initialText != null && !initialText.isEmpty()) {
                 editable.append(initialText);
-                if (mIsHorizonMode) {
-                    dev.horizon.android.HorizonInput.text(initialText);
-                }
+                PLATFORM.sendBulkUnicodeEvent(initialText, CallbackBridge.getCurrentMods());
             } else if (!mIsHorizonMode) {
                 editable.append(TEXT_FILLER);
             }
-            int selectionPos = editable.length();
-            if (!mIsHorizonMode && (initialText == null || initialText.isEmpty())) {
-                selectionPos = TEXT_FILLER.length();
-            }
-            Selection.setSelection(editable, Math.min(selectionPos, editable.length()));
+            Selection.setSelection(editable, editable.length());
             mIsDoingInternalChanges = false;
             post(() -> {
+                setFocusableInTouchMode(true);
                 requestFocus();
-                Activity activity = getActivity();
-                if (activity != null) {
-                    try {
-                        WindowCompat.getInsetsController(activity.getWindow(), this).show(WindowInsetsCompat.Type.ime());
-                    } catch (Throwable t) {
-                        // ignore
-                    }
-                }
                 InputMethodManager imm = (InputMethodManager) getContext().getSystemService(INPUT_METHOD_SERVICE);
                 if (imm != null) {
-                    imm.showSoftInput(this, InputMethodManager.SHOW_FORCED);
-                    try {
-                        imm.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0);
-                    } catch (Throwable ignored) {}
+
+                    imm.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT);
                 }
             });
         }
     }
-
 
     public void clear(){
         mIsDoingInternalChanges = true;
         Editable editable = getEditableText();
         editable.clear();
         if (!mIsHorizonMode) {
-            Selection.setSelection(editable, 0);
-            dev.horizon.android.HorizonInput.text("");
-            //Braille space, doesn't trigger keyboard auto-complete
             editable.append(TEXT_FILLER);
             Selection.setSelection(editable, TEXT_FILLER.length());
-        } else {
-            dev.horizon.android.HorizonInput.text("");
         }
         mIsDoingInternalChanges = false;
     }
-
 
     public void enable(){
         setEnabled(true);
@@ -204,25 +164,24 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
         notifyHorizonActivityKeyboard(true);
     }
 
-
     public void disable(){
         clear();
+        // Hide the keyboard while the view is still attached and focused
+        hideKeyboard();
         setVisibility(GONE);
         clearFocus();
         setEnabled(false);
         notifyHorizonActivityKeyboard(false);
-        try {
-            Activity activity = getActivity();
-            if (activity != null) {
-                WindowCompat.getInsetsController(activity.getWindow(), this).hide(WindowInsetsCompat.Type.ime());
-            }
-        } catch (Throwable t) {
-            try {
-                InputMethodManager imm = (InputMethodManager) getContext().getSystemService(INPUT_METHOD_SERVICE);
-                if (imm != null) {
-                    imm.hideSoftInputFromWindow(getWindowToken(), 0);
-                }
-            } catch (Throwable ignored) {}
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager imm = (InputMethodManager) getContext().getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null && getWindowToken() != null) {
+            imm.hideSoftInputFromWindow(getWindowToken(), 0);
+        }
+        Activity activity = getActivity();
+        if (activity != null) {
+            WindowCompat.getInsetsController(activity.getWindow(), this).hide(WindowInsetsCompat.Type.ime());
         }
     }
 
@@ -237,43 +196,22 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
         }
     }
 
-
     private void sendEnter(){
         CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_ENTER);
         mCharacterSender.sendEnter();
         clear();
     }
 
-
     private void setup(){
-
-
         addTextChangedListener(new InputTextWatcher());
         setOnEditorActionListener((textView, i, keyEvent) -> {
             if (mIsHorizonMode) {
-                dev.horizon.android.HorizonInput.key(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_ENTER, true);
-                dev.horizon.android.HorizonInput.key(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_ENTER, false);
-                mIsDoingInternalChanges = true;
-                Editable editable = getEditableText();
-                editable.clear();
-                mIsDoingInternalChanges = false;
-                try {
-                    Activity activity = getActivity();
-                    if (activity != null) {
-                        WindowCompat.getInsetsController(activity.getWindow(), this).hide(WindowInsetsCompat.Type.ime());
-                    }
-                } catch (Throwable t) {
-                    try {
-                        InputMethodManager imm = (InputMethodManager) getContext().getSystemService(INPUT_METHOD_SERVICE);
-                        if (imm != null) {
-                            imm.hideSoftInputFromWindow(getWindowToken(), 0);
-                        }
-                    } catch (Throwable ignored) {}
-                }
+                CallbackBridge.sendKeyPress(com.ashmeet.hyperbackend.LwjglGlfwKeycode.GLFW_KEY_ENTER);
+                clear();
+                hideKeyboard();
                 return true;
             }
             sendEnter();
-            clear();
             disable();
             return false;
         });
@@ -287,34 +225,27 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
 
     private class InputTextWatcher implements android.text.TextWatcher {
         @Override
-        public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-        }
-
+        public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
 
         @Override
         public void onTextChanged(CharSequence text, int start, int lengthBefore, int lengthAfter) {
             if(mIsDoingInternalChanges) return;
 
-            if (mIsHorizonMode) {
-                String addedText = text.subSequence(start, start + lengthAfter).toString();
-                if (!addedText.isEmpty()) {
-                    dev.horizon.android.HorizonInput.text(addedText);
+            if (!mIsHorizonMode) {
+                for(int i=0; i < lengthBefore; ++i){
+                    CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_DEL);
                 }
-                mIsDoingInternalChanges = true;
-                Editable editable = getEditableText();
-                editable.clear();
-                mIsDoingInternalChanges = false;
-                return;
-            }
-
-            for(int i=0; i < lengthBefore; ++i){
-                CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_DEL);
             }
 
             String addedText = text.subSequence(start, start + lengthAfter).toString();
             if (!addedText.isEmpty()) {
                 PLATFORM.sendBulkUnicodeEvent(addedText, CallbackBridge.getCurrentMods());
+            }
+
+            if (mIsHorizonMode) {
+                mIsDoingInternalChanges = true;
+                getEditableText().clear();
+                mIsDoingInternalChanges = false;
             }
         }
 

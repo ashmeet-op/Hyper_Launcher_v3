@@ -7,8 +7,8 @@ import android.util.Log
 import com.ashmeet.hyperbackend.Logger
 import com.ashmeet.hyperbackend.game.renderer.GameRenderer
 import com.ashmeet.hyperlauncher.plugin.ffmpeg.FFmpegPluginManager
-import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.plugin.library.LibraryPlugin
+import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import git.artdeell.mojoexec.MojoExec
 import java.io.BufferedReader
 import java.io.File
@@ -31,10 +31,10 @@ object JREUtils {
     @JvmStatic
     fun redirectAndPrintJRELog() {
         Log.v("jrelog", "Log starts here")
-        Thread(object : Runnable {
+        Thread {
             var failTime = 0
             var logcatPb: ProcessBuilder? = null
-            override fun run() {
+            while (failTime <= 10) {
                 try {
                     if (logcatPb == null) {
                         logcatPb = ProcessBuilder().command(
@@ -66,20 +66,23 @@ object JREUtils {
                         failTime++
                         Log.i(
                             "jrelog-logcat",
-                            (if (failTime <= 10) "Restarting logcat" else "Too many restart fails") + " (attempt " + failTime + "/10"
+                            (if (failTime <= 10) "Restarting logcat" else "Too many restart fails") + " (attempt $failTime/10)"
                         )
                         if (failTime <= 10) {
-                            run()
+                            Thread.sleep(500)
                         } else {
                             Logger.appendToLog("ERROR: Unable to get more log.")
                         }
+                    } else {
+                        break
                     }
                 } catch (e: Throwable) {
                     Log.e("jrelog-logcat", "Exception on logging thread", e)
                     Logger.appendToLog("Exception on logging thread:\n" + Log.getStackTraceString(e))
+                    break
                 }
             }
-        }).start()
+        }.start()
         Log.i("jrelog-logcat", "Logcat thread started")
     }
 
@@ -226,7 +229,4 @@ object JREUtils {
         return parsedArguments
     }
 
-    @JvmStatic
-    val detectedVersion: Int
-        get() = GpuUtils.getGlInfo().glesMajorVersion
 }

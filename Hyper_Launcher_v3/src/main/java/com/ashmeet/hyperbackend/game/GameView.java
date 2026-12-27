@@ -118,9 +118,9 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
 
 
     @Override
-    @SuppressWarnings({"accessibility", "ExtractMethodRecommender"})
+    @SuppressWarnings({"accessibility", "ExtractMethodRecommender", "ReassignedVariable", "UnusedAssignment", "unused"})
     public boolean onTouchEvent(MotionEvent e) {
-        if (Platform.PLATFORM instanceof com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend) {
+        if (Platform.PLATFORM instanceof com.ashmeet.hyperbackend.game.platform.backend.HyperBackend) {
             Context context = getContext();
             Instance inst = null;
             if (context instanceof GameActivity) {
@@ -130,11 +130,13 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
             int action = e.getActionMasked();
             float x = e.getX(pointerIndex);
             float y = e.getY(pointerIndex);
-            dev.horizon.android.HorizonInput.cursor(x, y);
+            Platform.cursorX = x;
+            Platform.cursorY = y;
+            Platform.sendCursorPosition();
             if (action == MotionEvent.ACTION_DOWN) {
-                dev.horizon.android.HorizonInput.mouseButton(0, true);
+                CallbackBridge.sendMouseButton(0, true);
             } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                dev.horizon.android.HorizonInput.mouseButton(0, false);
+                CallbackBridge.sendMouseButton(0, false);
             }
         }
 
@@ -148,6 +150,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
             if (isMouse) {
                 if (HyperUtils.isAndroid8OrHigher() && mPointerCapture != null) {
                     mPointerCapture.handleAutomaticCapture();
+                    return true;
                 }
 
                 if (!Platform.isGrabbing()) {
@@ -294,6 +297,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
 
         if(event.getRepeatCount() != 0) return true;
         int action = event.getAction();
+        //noinspection deprecation
         if(action == KeyEvent.ACTION_MULTIPLE) return true;
 
 

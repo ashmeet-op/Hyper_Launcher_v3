@@ -41,7 +41,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import coil.Coil;
 
-import com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend;
+import com.ashmeet.hyperbackend.game.platform.backend.HyperBackend;
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences;
 import com.ashmeet.hyperlauncher.fragments.dialog.EditControlSideDialog;
 import com.ashmeet.hyperlauncher.fragments.dialog.QuickSettingSideDialog;
@@ -131,7 +131,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         }
         boolean isHorizon = HorizonUtils.isHorizonInstance(instance);
         if (isHorizon) {
-            Platform.setPlatformLibrary(new HorizonBackend());
+            Platform.setPlatformLibrary(new HyperBackend());
         } else {
             mGameRenderer = new GameRenderer(instance.getLaunchRenderer());
             if(!PREF_ZINK_PREFER_SYSTEM_DRIVER) {
@@ -147,8 +147,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         initLayout();
 
         Platform.initialize(this, launcherGLView);
+       
         if (isHorizon) {
-            Platform.setPlatformLibrary(new HorizonBackend());
+            Platform.setPlatformLibrary(new HyperBackend());
         }
 
         mGyroControl = new GyroControl(this);
@@ -526,9 +527,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         super.onConfigurationChanged(newConfig);
 
         if(mGyroControl != null) mGyroControl.updateOrientation();
-
-
-
         if(mControlLayout == null) return;
         mControlLayout.requestLayout();
         mControlLayout.post(()->{

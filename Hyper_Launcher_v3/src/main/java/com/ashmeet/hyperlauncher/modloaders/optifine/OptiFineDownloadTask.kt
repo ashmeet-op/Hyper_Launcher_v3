@@ -3,8 +3,6 @@ package com.ashmeet.hyperlauncher.modloaders.optifine
 import com.ashmeet.hyperlauncher.downloader.metadata.JVersionList
 import com.ashmeet.hyperlauncher.tasks.HyperDownloader
 import com.ashmeet.hyperlauncher.tasks.HyperExtras
-import okhttp3.internal.notifyAll
-import okhttp3.internal.wait
 import java.io.File
 import java.util.regex.Pattern
 
@@ -47,13 +45,14 @@ class OptiFineDownloadTask(private val mOptiFineVersion: OptiFineUtils.OptiFineV
         }
     }
 
+    @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
     fun downloadGame(gameVersion: String): Boolean {
         val versionMeta: JVersionList.Version =
             HyperExtras.getListedVersion(gameVersion) ?: return false
         try {
             synchronized(mDownloadLock) {
                 HyperDownloader().start(null, versionMeta, gameVersion, this)
-                mDownloadLock.wait()
+                (mDownloadLock as java.lang.Object).wait()
             }
         } catch (e: InterruptedException) {
             e.printStackTrace()
@@ -61,17 +60,19 @@ class OptiFineDownloadTask(private val mOptiFineVersion: OptiFineUtils.OptiFineV
         return mDownloaderThrowable == null
     }
 
+    @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
     override fun onDownloadDone(classpath: Array<File>?) {
         synchronized(mDownloadLock) {
             mDownloaderThrowable = null
-            mDownloadLock.notifyAll()
+            (mDownloadLock as java.lang.Object).notifyAll()
         }
     }
 
+    @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
     override fun onDownloadFailed(throwable: Throwable?) {
         synchronized(mDownloadLock) {
             mDownloaderThrowable = throwable
-            mDownloadLock.notifyAll()
+            (mDownloadLock as java.lang.Object).notifyAll()
         }
     }
 }

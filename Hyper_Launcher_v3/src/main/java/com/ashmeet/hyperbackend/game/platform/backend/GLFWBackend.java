@@ -95,7 +95,7 @@ public class GLFWBackend implements PlatformBackend {
 
     @Override
     public void sendMousePosition() {
-        GLFW.sendMousePosition0(Platform.cursorX, Platform.cursorY);
+        GLFW.sendMousePosition0(Math.floor(Platform.cursorX), Math.floor(Platform.cursorY));
     }
 
     @Override

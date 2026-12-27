@@ -86,9 +86,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.ashmeet.hyperlauncher.components.HyperDropdownMenu
 import com.ashmeet.hyperlauncher.components.dialog.SimpleAlertDialog
+import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.utils.recorder.RecordingItem
 import com.ashmeet.hyperlauncher.utils.recorder.RecordingManager
-import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -650,7 +650,7 @@ fun BuiltInMediaPlayerView(
                 val videoAspect = videoWidth.toFloat() / videoHeight.toFloat()
                 val containerAspect = maxWidth.value / maxHeight.value
 
-                val (finalWidth, finalHeight) = if (videoAspect > containerAspect) {
+                val [finalWidth, finalHeight] = if (videoAspect > containerAspect) {
                     maxWidth to (maxWidth / videoAspect)
                 } else {
                     (maxHeight * videoAspect) to maxHeight
@@ -1033,7 +1033,7 @@ private fun openExternal(context: Context, file: File) {
             setDataAndType(uri, "video/mp4")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(intent, "Play Video"))
+        com.ashmeet.hyperlauncher.utils.HyperUtils.startActivitySafely(context, Intent.createChooser(intent, "Play Video"))
     } catch (e: Exception) {
         Toast.makeText(context, "Could not open external player: ${e.message}", Toast.LENGTH_SHORT).show()
     }
@@ -1047,7 +1047,7 @@ private fun shareClip(context: Context, file: File) {
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(intent, "Share Recording"))
+        com.ashmeet.hyperlauncher.utils.HyperUtils.startActivitySafely(context, Intent.createChooser(intent, "Share Recording"))
     } catch (e: Exception) {
         Toast.makeText(context, "Could not share video: ${e.message}", Toast.LENGTH_SHORT).show()
     }

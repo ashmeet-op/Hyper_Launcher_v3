@@ -2,6 +2,7 @@ package com.ashmeet.hyperlauncher.context
 
 import android.content.Context
 import android.content.DialogInterface
+import android.os.Looper
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -84,9 +85,13 @@ abstract class LifecycleAwareAlertDialog : LifecycleEventObserver {
                 lifecycleAwareDialog.show(lifecycle, context, dialogCreator)
             }
 
-            synchronized(waitLock) {
-                HyperUtils.runOnUiThread(showDialogRunnable)
-                waitLock.wait()
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                showDialogRunnable.run()
+            } else {
+                synchronized(waitLock) {
+                    HyperUtils.runOnUiThread(showDialogRunnable)
+                    waitLock.wait()
+                }
             }
             return hasLifecycleEnded.get()
         }

@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Monitor
+import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -16,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
+import androidx.fragment.app.FragmentActivity
+import com.ashmeet.hyperlauncher.fragments.recorder.RecordingsGalleryFragment
 import com.ashmeet.hyperlauncher.screens.settings.layouts.CardPosition
 import com.ashmeet.hyperlauncher.screens.settings.layouts.SettingsCard
 import com.ashmeet.hyperlauncher.screens.settings.layouts.SettingsScreenWrapper
@@ -72,7 +75,7 @@ fun RecorderSettingsScreen(
                 )
             }
 
-            SettingsCard(position = CardPosition.BOTTOM, useSurface = true) {
+            SettingsCard(position = CardPosition.MIDDLE, useSurface = true) {
                 SettingsSwitchItem(
                     title = translatedText("Always Save to Gallery"),
                     summary = translatedText("Automatically save new game recordings to your Gallery"),
@@ -82,6 +85,19 @@ fun RecorderSettingsScreen(
                         autoSaveGallery = checked
                         LauncherPreferences.PREF_AUTO_SAVE_TO_GALLERY = checked
                         LauncherPreferences.prefs.edit { putBoolean("auto_save_to_gallery", checked) }
+                    }
+                )
+            }
+
+            SettingsCard(position = CardPosition.BOTTOM, useSurface = true) {
+                SettingsActionItem(
+                    title = translatedText("Open Recordings Gallery"),
+                    summary = translatedText("View and manage recorded game videos"),
+                    icon = Icons.Rounded.Videocam,
+                    onClick = {
+                        (context as? FragmentActivity)?.let { activity ->
+                            HyperUtils.swapFragment(activity, RecordingsGalleryFragment::class.java, RecordingsGalleryFragment.TAG, null)
+                        }
                     }
                 )
             }

@@ -14,11 +14,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Videocam
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -26,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,8 +47,6 @@ import com.ashmeet.hyperlauncher.tracker.state.TaskCountListener
 import com.ashmeet.hyperlauncher.tracker.state.TrackerKeeper
 import com.ashmeet.hyperlauncher.utils.blur.backgroundGlass
 import com.ashmeet.hyperlauncher.utils.drawable.MaterialIconUtil
-import com.ashmeet.hyperlauncher.utils.recorder.RecordingManager
-import com.ashmeet.hyperlauncher.utils.recorder.RecordingState
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import net.ashmeet.hyperlauncher.R
 
@@ -68,9 +63,6 @@ fun PojavLauncherScreen(
     var taskCount by remember { mutableIntStateOf(TrackerKeeper.getTaskCount()) }
     var launcherBgPath by remember { mutableStateOf(LauncherPreferences.PREF_LAUNCHER_BACKGROUND_PATH) }
     var liquidGlassElementsEnabled by remember { mutableStateOf(LauncherPreferences.PREF_LIQUID_GLASS_ELEMENTS_ENABLED) }
-
-    val recordingState by RecordingManager.recordingState.collectAsState()
-    val isRecording = recordingState is RecordingState.Recording
 
     DisposableEffect(Unit) {
         val listener = TaskCountListener { count ->
@@ -166,19 +158,11 @@ fun PojavLauncherScreen(
                                 onClick = onRecordingsGalleryClick,
                                 modifier = Modifier.size(56.dp)
                             ) {
-                                BadgedBox(
-                                    badge = {
-                                        if (isRecording) {
-                                            Badge(containerColor = Color.Red)
-                                        }
-                                    }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Videocam,
-                                        contentDescription = translatedText("Recordings Gallery"),
-                                        tint = if (isRecording) Color.Red else MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.Default.Dns,
+                                    contentDescription = translatedText("Partnered Servers"),
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
                             }
                         } else {
                             TrackerView()

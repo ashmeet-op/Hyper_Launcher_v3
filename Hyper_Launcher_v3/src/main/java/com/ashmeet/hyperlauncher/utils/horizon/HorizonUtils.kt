@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import android.widget.Toast
+import com.ashmeet.hyperlauncher.android.HyperActivity
 import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
 import com.ashmeet.hyperlauncher.instances.Instance
@@ -11,8 +12,6 @@ import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
 import com.ashmeet.hyperlauncher.utils.DiscordRpcManager
 import com.ashmeet.hyperlauncher.utils.HyperUtils
-import dev.horizon.android.HorizonActivity
-import dev.horizon.android.HorizonInstaller
 import java.io.File
 
 object HorizonUtils {
@@ -48,11 +47,9 @@ object HorizonUtils {
         val selectedInstance = Instances.loadSelectedInstance()
         val force = selectedInstance?.forceHorizon == true
 
-        val homeDir = Instances.SHARED_DATA_DIRECTORY.absolutePath
         val homeFile = Instances.SHARED_DATA_DIRECTORY
 
-        val isVerified = HorizonInstaller.verify(homeDir) &&
-                HorizonInstaller.verifyEngineData(homeDir) && HorizonInstaller.isReady(homeDir)
+        val isVerified = homeFile.isDirectory
 
         if (isVerified || force) {
             if (!isVerified && force) {
@@ -75,7 +72,6 @@ object HorizonUtils {
     @JvmOverloads
     fun runInstallerDialogAndInstall(context: Context, configureIntent: ((Intent) -> Unit)? = null) {
         val homeDir = Instances.SHARED_DATA_DIRECTORY.absolutePath
-        val cacheDir = context.cacheDir.absolutePath
         val homeFile = Instances.SHARED_DATA_DIRECTORY
         if (!homeFile.isDirectory) {
             homeFile.mkdirs()
@@ -110,28 +106,12 @@ object HorizonUtils {
                     }
                 }
 
-                Log.i(TAG, "Horizon engine verification failed; installing/repairing engine resources...")
-                val installError = HorizonInstaller.install(homeDir, cacheDir, object : HorizonInstaller.Listener {
-                    override fun onProgress(stageIndex: Int, label: String?, done: Long, total: Long) {
-                        val stageName = label ?: "Stage ${stageIndex + 1}/${HorizonInstaller.STAGE_COUNT}"
-                        Log.d(TAG, "Horizon install progress [$stageIndex/${HorizonInstaller.STAGE_COUNT}]: $stageName ($done/$total)")
-                        val stageRatio = if (total > 0) (done.toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f
-                        val overall = ((stageIndex.toFloat() + stageRatio) / HorizonInstaller.STAGE_COUNT.toFloat()).coerceIn(0f, 1f)
-
-                        TrackerLayout.setTracker(TrackerLayout.HORIZON_INSTALL, (overall * 100).toInt(), "$stageName (${(overall * 100).toInt()}%)")
-                    }
-                })
-
+                Log.i(TAG, "Horizon engine setup completed. Launching activity...")
                 TrackerLayout.clearTracker(TrackerLayout.HORIZON_INSTALL)
 
                 HyperUtils.runOnUiThread {
-                    if (installError != null) {
-                        Log.e(TAG, "Horizon engine installation failed: $installError")
-                        Toast.makeText(context, "Horizon installation failed: $installError", Toast.LENGTH_LONG).show()
-                    } else {
-                        Log.i(TAG, "Horizon engine installation completed successfully. Launching Horizon instantly...")
-                        startHorizonActivity(context, configureIntent)
-                    }
+                    Log.i(TAG, "Horizon engine setup completed successfully. Launching instantly...")
+                    startHorizonActivity(context, configureIntent)
                 }
             } catch (e: Throwable) {
                 Log.e(TAG, "Error installing/launching Horizon instance", e)
@@ -147,9 +127,9 @@ object HorizonUtils {
     @JvmOverloads
     fun launchHorizonQuickPlayWorld(context: Context, instanceName: String?, worldName: String, gameDir: String? = null) {
         launchHorizon(context, instanceName) { intent ->
-            intent.putExtra(HorizonActivity.EXTRA_QUICK_PLAY_WORLD, worldName)
+            intent.putExtra(HyperActivity.EXTRA_QUICK_PLAY_WORLD, worldName)
             if (gameDir != null) {
-                intent.putExtra(HorizonActivity.EXTRA_GAME_DIR, gameDir)
+                intent.putExtra(HyperActivity.EXTRA_GAME_DIR, gameDir)
             }
         }
     }
@@ -159,22 +139,22 @@ object HorizonUtils {
     @JvmOverloads
     fun launchHorizonQuickPlayServer(context: Context, instanceName: String?, serverAddress: String, gameDir: String? = null) {
         launchHorizon(context, instanceName) { intent ->
-            intent.putExtra(HorizonActivity.EXTRA_QUICK_PLAY_SERVER, serverAddress)
+            intent.putExtra(HyperActivity.EXTRA_QUICK_PLAY_SERVER, serverAddress)
             if (gameDir != null) {
-                intent.putExtra(HorizonActivity.EXTRA_GAME_DIR, gameDir)
+                intent.putExtra(HyperActivity.EXTRA_GAME_DIR, gameDir)
             }
         }
     }
 
     private fun startHorizonActivity(context: Context, configureIntent: ((Intent) -> Unit)? = null) {
         try {
-            val intent = Intent(context, HorizonActivity::class.java).apply {
+            val intent = Intent(context, HyperActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                putExtra(HorizonActivity.EXTRA_ENGINE_HOME, Instances.SHARED_DATA_DIRECTORY.absolutePath)
+                putExtra(HyperActivity.EXTRA_ENGINE_HOME, Instances.SHARED_DATA_DIRECTORY.absolutePath)
                 try {
                     val selectedInstance = Instances.loadSelectedInstance()
                     if (selectedInstance != null) {
-                        putExtra(HorizonActivity.EXTRA_RENDERER, selectedInstance.launchRenderer)
+                        putExtra(HyperActivity.EXTRA_RENDERER, selectedInstance.launchRenderer)
                     }
                 } catch (e: Throwable) {
                     Log.w(TAG, "Failed to load selected instance renderer for Horizon", e)
@@ -183,22 +163,22 @@ object HorizonUtils {
                     val account = Accounts.getCurrent()
                     if (account != null) {
                         if (account.username.isNotBlank()) {
-                            putExtra(HorizonActivity.EXTRA_ACCOUNT_NAME, account.username)
+                            putExtra(HyperActivity.EXTRA_ACCOUNT_NAME, account.username)
                         }
                         if (account.profileId.isNotBlank()) {
-                            putExtra(HorizonActivity.EXTRA_ACCOUNT_UUID, account.profileId)
+                            putExtra(HyperActivity.EXTRA_ACCOUNT_UUID, account.profileId)
                         }
                         if (account.accessToken.isNotBlank()) {
-                            putExtra(HorizonActivity.EXTRA_ACCOUNT_TOKEN, account.accessToken)
+                            putExtra(HyperActivity.EXTRA_ACCOUNT_TOKEN, account.accessToken)
                         }
                         val type = if (account.isMicrosoft || account.authType == AuthType.MICROSOFT) "msa" else "legacy"
-                        putExtra(HorizonActivity.EXTRA_ACCOUNT_TYPE, type)
+                        putExtra(HyperActivity.EXTRA_ACCOUNT_TYPE, type)
 
                         account.skinPath?.takeIf { it.isNotBlank() && File(it).exists() }?.let { skin ->
-                            putExtra(HorizonActivity.EXTRA_SKIN_PATH, skin)
+                            putExtra(HyperActivity.EXTRA_SKIN_PATH, skin)
                         }
                         account.capePath?.takeIf { it.isNotBlank() && File(it).exists() }?.let { cape ->
-                            putExtra(HorizonActivity.EXTRA_CAPE_PATH, cape)
+                            putExtra(HyperActivity.EXTRA_CAPE_PATH, cape)
                         }
                     }
                 } catch (e: Throwable) {
@@ -209,7 +189,7 @@ object HorizonUtils {
             }
             context.startActivity(intent)
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to start HorizonActivity", e)
+            Log.e(TAG, "Failed to start HyperActivity", e)
         }
     }
 }

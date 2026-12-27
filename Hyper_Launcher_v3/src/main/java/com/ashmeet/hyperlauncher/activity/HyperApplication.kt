@@ -9,6 +9,7 @@ import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
+import android.system.Os
 import android.util.Log
 import androidx.core.app.ActivityCompat
 import coil.Coil
@@ -91,8 +92,7 @@ class HyperApplication : Application() {
             } catch (_: Throwable) {}
 
             if (HyperUtils.checkStorageRoot(this)) {
-
-
+                HyperUtils.initStorageConstants(this)
                 LauncherPreferences.loadPreferences(this)
                 AsyncAssetManager.unpackComponents(this)
                 AsyncAssetManager.unpackSingleFiles(this)
@@ -100,10 +100,12 @@ class HyperApplication : Application() {
                     DiscordRpcManager.startRpc()
                 }
             } else {
-
-
                 HyperUtils.initEarlyConstants(this)
             }
+
+            try {
+                Os.setenv("TMPDIR", HyperUtils.DIR_CACHE?.absolutePath ?: cacheDir.absolutePath, true)
+            } catch (_: Throwable) {}
 
             try {
                 NativeLibraryLoader.loadRuntime()

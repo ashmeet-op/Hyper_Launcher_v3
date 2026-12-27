@@ -49,7 +49,7 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
         float relX = motionEvent.getAxisValue(axisX),
                 relY = motionEvent.getAxisValue(axisY);
 
-        if(motionEvent.getHistorySize() > 1) for(int i = 0; i < motionEvent.getHistorySize(); i++) {
+        for (int i = 0; i < motionEvent.getHistorySize(); i++) {
             relX += motionEvent.getHistoricalAxisValue(axisX, i);
             relY += motionEvent.getHistoricalAxisValue(axisY, i);
         }
@@ -61,50 +61,38 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
     @Override
     public boolean onCapturedPointer(View view, MotionEvent event) {
         checkSameDevice(event.getDevice());
-        // Yes, we actually not only receive relative mouse events here, but also absolute touchpad ones!
-        // Therefore, we need to know when it's a touchpad and when it's a mouse.
 
-        if((event.getSource() & InputDevice.SOURCE_CLASS_TRACKBALL) != 0) {
-            // If the source claims to be a relative device by belonging to the trackball class,
-            // use its coordinates directly.
-            if(mDeviceSupportsRelativeAxis) {
-                // If some OEM decides to do a funny and make an absolute touchpad report itself as
-                // a trackball, we will at least have semi-valid relative positions
+        if ((event.getSource() & InputDevice.SOURCE_CLASS_TRACKBALL) != 0) {
+            // Relative device (mouse)
+            if (mDeviceSupportsRelativeAxis) {
                 accumulateHistoricalValues(event, MotionEvent.AXIS_RELATIVE_X, MotionEvent.AXIS_RELATIVE_Y);
-            }else {
-                // Otherwise trust the OS, i guess??
+            } else {
                 accumulateHistoricalValues(event, MotionEvent.AXIS_X, MotionEvent.AXIS_Y);
             }
-        }else {
-            // If it's not a trackball, it's likely a touchpad and needs tracking like a touchscreen.
+        } else {
+            // Absolute device (touchpad), the tracker writes into mVector
             mPointerTracker.trackEvent(event);
-            // The relative position will already be written down into the mVector variable.
         }
 
-        // Avoid going through the JNI each time.
-        if (Platform.PLATFORM instanceof com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend) {
-            com.ashmeet.hyperbackend.game.platform.backend.HorizonBackend.sendMouseMotion(mVector[0], mVector[1]);
-        } else if(!Platform.isGrabbing()) {
+        if (Platform.PLATFORM instanceof com.ashmeet.hyperbackend.game.platform.backend.HyperBackend) {
+            com.ashmeet.hyperbackend.game.platform.backend.HyperBackend.sendMouseMotion(mVector[0], mVector[1]);
+        } else if (!Platform.isGrabbing()) {
             enableTouchpadIfNecessary();
-            // Yes, if the user's touchpad is multi-touch we will also receive events for that.
-            // So, handle the scrolling gesture ourselves.
             mVector[0] *= mMousePrescale;
             mVector[1] *= mMousePrescale;
-            if(event.getPointerCount() < 2) {
+            if (event.getPointerCount() < 2) {
                 applyMotionVector(LauncherPreferences.PREF_MOUSESPEED);
                 mScroller.resetScrollOvershoot();
             } else {
                 mScroller.performScroll(mVector);
             }
         } else {
-            // Position is updated by many events, hence it is send regardless of the event value
             applyMotionVector(1);
         }
 
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_MOVE:
                 return true;
-            case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_BUTTON_PRESS: {
                 int button = event.getActionButton();
                 if (button == 0) {
@@ -120,15 +108,15 @@ public class AndroidPointerCapture implements ViewTreeObserver.OnWindowFocusChan
                 CallbackBridge.sendMouseButton(button, true);
                 return true;
             }
-            case MotionEvent.ACTION_UP:
-                mPointerTracker.cancelTracking();
-                return true;
             case MotionEvent.ACTION_BUTTON_RELEASE: {
                 int button = event.getActionButton();
                 if (button == 0) button = MotionEvent.BUTTON_PRIMARY;
                 CallbackBridge.sendMouseButton(button, false);
                 return true;
             }
+            case MotionEvent.ACTION_UP:
+                mPointerTracker.cancelTracking();
+                return true;
             case MotionEvent.ACTION_SCROLL:
                 CallbackBridge.sendScroll(
                         event.getAxisValue(MotionEvent.AXIS_HSCROLL),

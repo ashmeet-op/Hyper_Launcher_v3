@@ -20,6 +20,7 @@ import com.ashmeet.hyperlauncher.screens.settings.layouts.SettingsScreenWrapper
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsSwitchItem
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
+import git.artdeell.mojoexec.MojoExec
 import net.ashmeet.hyperlauncher.R
 
 @Composable
@@ -66,6 +67,9 @@ fun ExperimentalSettingsScreen(
                         bigCoreAffinity = it
                         LauncherPreferences.prefs.edit { putBoolean("bigCoreAffinity", it) }
                         LauncherPreferences.loadPreferences(context)
+                        try {
+                            MojoExec.setUseBigCoreAffinity(it)
+                        } catch (_: Throwable) {}
                     }
                 )
             }

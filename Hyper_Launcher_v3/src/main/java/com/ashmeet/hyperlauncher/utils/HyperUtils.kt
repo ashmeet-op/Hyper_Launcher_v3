@@ -962,10 +962,24 @@ object HyperUtils {
     }
 
     @JvmStatic
+    fun startActivitySafely(context: Context, intent: Intent) {
+        if (context !is Activity) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            context.startActivity(intent)
+        } catch (e: Throwable) {
+            Log.e("HyperUtils", "Failed to start activity", e)
+            showError(context, e)
+        }
+    }
+
+    @JvmStatic
     fun launchModInstaller(context: Context, uri: Uri) {
-        val intent = Intent(context, AWTActivity::class.java)
-        intent.putExtra("modUri", uri)
-        context.startActivity(intent)
+        val intent = Intent(context, AWTActivity::class.java).apply {
+            putExtra("modUri", uri)
+        }
+        startActivitySafely(context, intent)
     }
 
     @JvmStatic
@@ -1045,7 +1059,7 @@ object HyperUtils {
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val chooserIntent = Intent.createChooser(intent, file.name)
-        context.startActivity(chooserIntent)
+        startActivitySafely(context, chooserIntent)
     }
 
     @JvmStatic
