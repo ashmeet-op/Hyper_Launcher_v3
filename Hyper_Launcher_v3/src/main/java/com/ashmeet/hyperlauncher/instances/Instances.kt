@@ -16,7 +16,7 @@ class Instances private constructor(val list: List<DisplayInstance>, val selecte
     companion object {
         private val sInstancePath = File(HyperUtils.DIR_GAME_HOME, "instances")
         @JvmField
-        val SHARED_DATA_DIRECTORY = File(HyperUtils.DIR_GAME_HOME, "shared_dir")
+        val SHARED_DATA_DIRECTORY = File(HyperUtils.DIR_GAME_HOME)
 
         private fun <T : DisplayInstance> read(instanceRoot: File, tClass: Class<T>): T? {
             return try {

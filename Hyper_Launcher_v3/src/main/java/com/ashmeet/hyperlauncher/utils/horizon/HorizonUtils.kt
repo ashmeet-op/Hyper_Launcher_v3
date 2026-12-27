@@ -134,7 +134,6 @@ object HorizonUtils {
         }
     }
 
-    @Suppress("unused")
     @JvmStatic
     @JvmOverloads
     fun launchHorizonQuickPlayServer(context: Context, instanceName: String?, serverAddress: String, gameDir: String? = null) {

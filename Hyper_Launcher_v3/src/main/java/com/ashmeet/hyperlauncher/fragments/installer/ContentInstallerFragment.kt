@@ -503,7 +503,8 @@ class ContentInstallerFragment : Fragment() {
         val requiredDeps = version.dependencies.filter { it.dependencyType == "required" }
         if (requiredDeps.isEmpty()) return emptyList()
 
-        val modsFolder = if (source == ContentSource.HORIZON || HorizonUtils.isHorizonInstance(instance)) File(instance.gameDirectory, "horizon-mods") else File(instance.gameDirectory, "mods")
+        val isHorizon = HorizonUtils.isHorizonInstance(instance)
+        val modsFolder = if (isHorizon) File(instance.gameDirectory, "horizon-mods") else File(instance.gameDirectory, "mods")
         if (!modsFolder.exists()) modsFolder.mkdirs()
 
         val installedMods = modsFolder.listFiles()?.mapNotNull { file ->
@@ -702,8 +703,9 @@ class ContentInstallerFragment : Fragment() {
 
     private suspend fun performDirectDownload(version: ModrinthVersion, instance: Instance, type: ContentInstallerType, progressKey: String, source: ContentSource = mSelectedSource) {
         try {
+            val isHorizon = HorizonUtils.isHorizonInstance(instance)
             val destFolder = when (type) {
-                ContentInstallerType.MODS -> if (source == ContentSource.HORIZON || HorizonUtils.isHorizonInstance(instance)) File(instance.gameDirectory, "horizon-mods") else File(instance.gameDirectory, "mods")
+                ContentInstallerType.MODS -> if (isHorizon) File(instance.gameDirectory, "horizon-mods") else File(instance.gameDirectory, "mods")
                 ContentInstallerType.RESOURCEPACKS -> File(instance.gameDirectory, "resourcepacks")
                 ContentInstallerType.SHADERS -> File(instance.gameDirectory, "shaderpacks")
                 else -> File(instance.gameDirectory, "downloads")
@@ -750,22 +752,8 @@ class ContentInstallerFragment : Fragment() {
                 }
             }
 
-            if (type == ContentInstallerType.MODS && (source == ContentSource.HORIZON || HorizonUtils.isHorizonInstance(instance))) {
-                try {
-                    val modId = ModMetadataReader.getMetadata(destFile)?.id ?: fileName.substringBeforeLast(".")
-                    val horizonModsTxt = File(instance.gameDirectory, "horizon-mods.txt")
-                    val line = "mod.$modId:true"
-                    val lines = if (horizonModsTxt.exists()) horizonModsTxt.readLines().toMutableList() else mutableListOf()
-                    val existingIndex = lines.indexOfFirst { it.startsWith("mod.$modId:") }
-                    if (existingIndex != -1) {
-                        lines[existingIndex] = line
-                    } else {
-                        lines.add(line)
-                    }
-                    horizonModsTxt.writeText(lines.joinToString("\n") + "\n")
-                } catch (e: Exception) {
-                    Log.e("ContentInstaller", "Failed to enable mod in horizon-mods.txt", e)
-                }
+            if (type == ContentInstallerType.MODS && isHorizon) {
+                enableHorizonMod(instance.gameDirectory, destFile, fileName)
             }
 
             TrackerKeeper.submitProgress(progressKey, -1, -1)
@@ -834,8 +822,9 @@ class ContentInstallerFragment : Fragment() {
                     return
                 }
 
+                val isHorizon = HorizonUtils.isHorizonInstance(instance)
                 val destFolder = when (type) {
-                    ContentInstallerType.MODS -> if (HorizonUtils.isHorizonInstance(instance) || mSelectedSource == ContentSource.HORIZON) File(instance.gameDirectory, "horizon-mods") else File(instance.gameDirectory, "mods")
+                    ContentInstallerType.MODS -> if (isHorizon) File(instance.gameDirectory, "horizon-mods") else File(instance.gameDirectory, "mods")
                     ContentInstallerType.RESOURCEPACKS -> File(instance.gameDirectory, "resourcepacks")
                     ContentInstallerType.SHADERS -> File(instance.gameDirectory, "shaderpacks")
                     ContentInstallerType.WORLDS -> File(instance.gameDirectory, "saves")
@@ -851,6 +840,9 @@ class ContentInstallerFragment : Fragment() {
                 } else {
                     val destFile = File(destFolder, fileName)
                     outFile.copyTo(destFile, overwrite = true)
+                    if (type == ContentInstallerType.MODS && isHorizon) {
+                        enableHorizonMod(instance.gameDirectory, destFile, fileName)
+                    }
                     HyperUtils.runOnUiThread {
                         Toast.makeText(context, "Installed $fileName", Toast.LENGTH_SHORT).show()
                     }
@@ -908,6 +900,24 @@ class ContentInstallerFragment : Fragment() {
                     }
                 }
             }
+        }
+    }
+
+    private fun enableHorizonMod(gameDir: File, modFile: File, fallbackFileName: String) {
+        try {
+            val modId = ModMetadataReader.getMetadata(modFile)?.id ?: fallbackFileName.substringBeforeLast(".")
+            val horizonModsTxt = File(gameDir, "horizon-mods.txt")
+            val line = "mod.$modId:true"
+            val lines = if (horizonModsTxt.exists()) horizonModsTxt.readLines().toMutableList() else mutableListOf()
+            val existingIndex = lines.indexOfFirst { it.startsWith("mod.$modId:") }
+            if (existingIndex != -1) {
+                lines[existingIndex] = line
+            } else {
+                lines.add(line)
+            }
+            horizonModsTxt.writeText(lines.joinToString("\n") + "\n")
+        } catch (e: Exception) {
+            Log.e("ContentInstaller", "Failed to enable mod in horizon-mods.txt", e)
         }
     }
 

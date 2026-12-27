@@ -5,6 +5,7 @@ import android.os.Build
 import android.util.Log
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.utils.HyperUtils
+import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -95,7 +96,9 @@ open class Instance : DisplayInstance {
 
     val gameDirectory: File
         get() {
-            if (sharedData) return Instances.SHARED_DATA_DIRECTORY
+            if (sharedData && HorizonUtils.isHorizonInstance(versionId, selectedRuntime)) {
+                return Instances.SHARED_DATA_DIRECTORY
+            }
             return mInstanceRoot!!
         }
 

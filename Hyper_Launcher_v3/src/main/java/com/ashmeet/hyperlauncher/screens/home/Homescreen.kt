@@ -490,7 +490,6 @@ private fun DiscordServerIconItem(
     Box(
         modifier = Modifier
             .size(54.dp)
-            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
     ) {
         Box(
