@@ -134,9 +134,15 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
-        HorizonEnvironment.apply(this, intent)
-
-        loadGame(this)
+        try {
+            HorizonEnvironment.apply(this, intent)
+            loadGame(this)
+        } catch (t: Throwable) {
+            Log.e("Horizon", "Game startup failed", t)
+            Toast.makeText(applicationContext, "Could not start the game: ${t.message}", Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
 
         try {
 
