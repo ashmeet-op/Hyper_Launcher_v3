@@ -52,8 +52,7 @@ class HyperBackend : PlatformBackend {
         sendGlfwKey(eitherToGlfw(key), if (state) 1 else 0, mods, '\u0000')
 
     private fun sendGlfwKey(glfwKey: Int, state: Int, mods: Int, codepoint: Char): Boolean {
-        if (glfwKey == 0) return false
-        return nativeSendRawKeyEvent(glfwKey, state, mods, codepoint) != 0.toByte()
+        return glfwKey != 0 && nativeSendRawKeyEvent(glfwKey, state, mods, codepoint) != 0.toByte()
     }
 
     override fun sendScrollEvent(x: Double, y: Double) {
@@ -111,6 +110,7 @@ class HyperBackend : PlatformBackend {
             if (key in 256..<350) key else androidToGlfw(key)
 
         /** For callers that may already pass a GLFW code. */
+        @Suppress("unused")
         @JvmStatic
         fun toGlfwKeycode(key: Int): Int =
             if (key in 32..<350) key else androidToGlfw(key)
