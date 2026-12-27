@@ -96,11 +96,13 @@ open class Instance : DisplayInstance {
 
     val gameDirectory: File
         get() {
-            if (sharedData && HorizonUtils.isHorizonInstance(versionId, selectedRuntime)) {
-                return Instances.SHARED_DATA_DIRECTORY
-            }
-            return mInstanceRoot!!
-        }
+            if (!sharedData) return mInstanceRoot!!
+            return (if (HorizonUtils.isHorizonInstance(versionId, selectedRuntime)) {
+                Instances.HORIZON_SHARED_DIRECTORY
+            } else {
+                Instances.SHARED_DATA_DIRECTORY
+            })
+    }
 
     companion object {
         const val ARGS_MODE_REPLACE = 0
