@@ -388,6 +388,11 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
             translationZ = HyperUtils.dpToPx(1f)
             setCursorScale(LauncherPreferences.PREF_MOUSESCALE)
         }
+        if (LauncherPreferences.PREF_VIRTUAL_MOUSE_START) {
+            cursor.post {
+                Platform.resetCursorPosition()
+            }
+        }
 
         val touchCatcher = View(this).apply {
             layoutParams = matchParent()

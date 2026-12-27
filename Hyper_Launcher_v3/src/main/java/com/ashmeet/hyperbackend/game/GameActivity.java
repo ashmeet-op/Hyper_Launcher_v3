@@ -7,6 +7,7 @@ import static com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPre
 import static com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_ZINK_PREFER_SYSTEM_DRIVER;
 import static com.ashmeet.hyperlauncher.utils.HyperUtils.dialogForceClose;
 import static com.ashmeet.hyperbackend.game.platform.Platform.PLATFORM;
+import com.ashmeet.hyperbackend.game.platform.Platform;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -68,7 +69,6 @@ import com.ashmeet.hyperbackend.customcontrols.mouse.HotbarView;
 import com.ashmeet.hyperlauncher.instances.Instance;
 import com.ashmeet.hyperlauncher.instances.Instances;
 import com.ashmeet.hyperlauncher.context.ContextExecutor;
-import com.ashmeet.hyperbackend.game.platform.Platform;
 import com.ashmeet.hyperbackend.game.platform.backend.DummyBackend;
 import com.ashmeet.hyperlauncher.tracker.services.GameService;
 import com.ashmeet.hyperlauncher.tasks.AsyncAssetManager;
@@ -326,7 +326,12 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             final File[] finalClasspath = classpath;
             launcherGLView.setSurfaceReadyListener(() -> {
                 try {
-                    HyperUtils.runOnUiThread(() -> { if(PREF_VIRTUAL_MOUSE_START) launcherGLView.mCursorView.setVisibility(View.VISIBLE); });
+                    HyperUtils.runOnUiThread(() -> {
+                        if (PREF_VIRTUAL_MOUSE_START) {
+                            launcherGLView.mCursorView.setVisibility(View.VISIBLE);
+                            Platform.resetCursorPosition();
+                        }
+                    });
                     runCraft(finalVersion, finalClasspath);
                 } catch (Throwable e){
                     HyperUtils.showErrorRemote(e);
