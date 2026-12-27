@@ -7,6 +7,7 @@ import android.view.Surface
 import com.ashmeet.hyperbackend.LwjglGlfwKeycode
 import com.ashmeet.hyperbackend.game.platform.Platform
 
+@Suppress("unused")
 class HyperBackend : PlatformBackend {
 
     override fun surfaceCreated(surface: Surface) {
