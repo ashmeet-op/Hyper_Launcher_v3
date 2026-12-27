@@ -48,10 +48,12 @@ import com.ashmeet.hyperlauncher.components.dialog.DialogActionItem
 import com.ashmeet.hyperlauncher.components.dialog.DialogCard
 import com.ashmeet.hyperlauncher.components.dialog.DialogSliderItem
 import com.ashmeet.hyperlauncher.components.dialog.DialogSwitchItem
-import com.ashmeet.hyperlauncher.utils.recorder.RecordingManager
-import com.ashmeet.hyperlauncher.utils.recorder.RecordingState
+import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.utils.HyperUtils
+import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
+import com.ashmeet.hyperlauncher.utils.recorder.RecordingManager
+import com.ashmeet.hyperlauncher.utils.recorder.RecordingState
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import kotlinx.coroutines.launch
 import net.ashmeet.hyperlauncher.R
@@ -92,6 +94,12 @@ abstract class QuickSettingSideDialog : SideDialogView() {
 
     override fun onAppear() {
         mEditor = LauncherPreferences.prefs.edit()
+
+        val isHorizon = HorizonUtils.isHorizonInstance(Instances.loadSelectedInstance())
+        if (isHorizon) {
+            LauncherPreferences.PREF_SHOW_FPS = false
+            mEditor?.putBoolean("show_fps", false)
+        }
 
         mOriginalGyroEnabled = LauncherPreferences.PREF_ENABLE_GYRO
         mOriginalGyroXEnabled = LauncherPreferences.PREF_GYRO_INVERT_X
@@ -182,6 +190,8 @@ abstract class QuickSettingSideDialog : SideDialogView() {
 
     fun cancel() {
         if (isDisplaying) {
+            val isHorizon = HorizonUtils.isHorizonInstance(Instances.loadSelectedInstance())
+            val targetShowFps = !isHorizon && mOriginalShowFps
             LauncherPreferences.PREF_ENABLE_GYRO = mOriginalGyroEnabled
             LauncherPreferences.PREF_GYRO_INVERT_X = mOriginalGyroXEnabled
             LauncherPreferences.PREF_GYRO_INVERT_Y = mOriginalGyroYEnabled
@@ -191,12 +201,12 @@ abstract class QuickSettingSideDialog : SideDialogView() {
             LauncherPreferences.PREF_LONGPRESS_TRIGGER = mOriginalGestureDelay
             LauncherPreferences.PREF_SCALE_FACTOR = mOriginalResolution
             LauncherPreferences.PREF_BUTTON_TRANSPARENCY = mOriginalButtonTransparency
-            LauncherPreferences.PREF_SHOW_FPS = mOriginalShowFps
+            LauncherPreferences.PREF_SHOW_FPS = targetShowFps
             LauncherPreferences.PREF_SHOW_MEMORY = mOriginalShowMemory
             LauncherPreferences.PREF_VOLUME_KEYS_CONTROL_ENABLED = mOriginalVolumeEnabled
             LauncherPreferences.PREF_VOLUME_UP_KEYBIND = mOriginalVolumeUp
             LauncherPreferences.PREF_VOLUME_DOWN_KEYBIND = mOriginalVolumeDown
-            mEditor?.putBoolean("show_fps", mOriginalShowFps)
+            mEditor?.putBoolean("show_fps", targetShowFps)
             mEditor?.putBoolean("show_memory", mOriginalShowMemory)
             onGyroStateChanged()
             onResolutionChanged()
@@ -252,9 +262,11 @@ private fun QuickSettingContent(
     var disableGestures by remember { mutableStateOf(LauncherPreferences.PREF_DISABLE_GESTURES) }
     var gestureDelay by remember { mutableFloatStateOf(LauncherPreferences.PREF_LONGPRESS_TRIGGER.toFloat()) }
 
+    val isHorizon = remember { HorizonUtils.isHorizonInstance(Instances.loadSelectedInstance()) }
+
     var resolutionScaler by remember { mutableFloatStateOf(LauncherPreferences.PREF_SCALE_FACTOR * 100f) }
     var buttonTransparency by remember { mutableFloatStateOf(LauncherPreferences.PREF_BUTTON_TRANSPARENCY) }
-    var showFps by remember { mutableStateOf(LauncherPreferences.PREF_SHOW_FPS) }
+    var showFps by remember { mutableStateOf(!isHorizon && LauncherPreferences.PREF_SHOW_FPS) }
     var showMemory by remember { mutableStateOf(LauncherPreferences.PREF_SHOW_MEMORY) }
 
     var volumeKeysControlEnabled by remember { mutableStateOf(LauncherPreferences.PREF_VOLUME_KEYS_CONTROL_ENABLED) }
@@ -312,12 +324,15 @@ private fun QuickSettingContent(
                         DialogCard(position = CardPosition.SINGLE, useSurface = true, delayIndex = cardIndex++) {
                             DialogSwitchItem(
                                 title = translatedText("Show FPS Display"),
-                                checked = showFps,
+                                checked = !isHorizon && showFps,
+                                enabled = !isHorizon,
                                 onCheckedChange = {
-                                    showFps = it
-                                    LauncherPreferences.PREF_SHOW_FPS = it
-                                    onPreferenceChanged("show_fps", it)
-                                    scope.launch { onShowFpsChanged() }
+                                    if (!isHorizon) {
+                                        showFps = it
+                                        LauncherPreferences.PREF_SHOW_FPS = it
+                                        onPreferenceChanged("show_fps", it)
+                                        scope.launch { onShowFpsChanged() }
+                                    }
                                 }
                             )
                         }

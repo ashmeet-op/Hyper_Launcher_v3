@@ -244,7 +244,7 @@ fun InstanceEditorScreen(
                     SettingsCard(position = CardPosition.SINGLE, useSurface = true) {
                         SettingsSwitchItem(
                             title = translatedText("Force Launch Horizon"),
-                            summary = translatedText("Bypasses Horizon engine verification/installer dialog if it fails and forces launching activity"),
+                            summary = translatedText("Bypasses Horizon engine if it fails and forces launching activity"),
                             checked = forceHorizon,
                             onCheckedChange = onForceHorizonChange
                         )

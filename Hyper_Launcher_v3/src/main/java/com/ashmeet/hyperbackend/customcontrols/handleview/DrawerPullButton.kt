@@ -1,6 +1,5 @@
 package com.ashmeet.hyperbackend.customcontrols.handleview
 
-import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
@@ -10,6 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -28,14 +28,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
@@ -43,7 +43,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -55,15 +54,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
@@ -101,11 +98,6 @@ open class DrawerPullButton @JvmOverloads constructor(
     protected var iconPath by mutableStateOf(LauncherPreferences.PREF_DRAWER_PULL_ICON_PATH)
     protected var showFps by mutableStateOf(LauncherPreferences.PREF_SHOW_FPS)
     protected var showMemory by mutableStateOf(LauncherPreferences.PREF_SHOW_MEMORY)
-
-    private var widthMultiplier by mutableFloatStateOf(if (LauncherPreferences.PREF_SHOW_FPS) 1.5f else 1.0f)
-    private var heightMultiplier by mutableFloatStateOf(1.0f)
-    private var widthAnimator: ValueAnimator? = null
-    private var heightAnimator: ValueAnimator? = null
 
     private var fpsValue by mutableIntStateOf(0)
     private var fpsJob: Job? = null
@@ -204,7 +196,7 @@ open class DrawerPullButton @JvmOverloads constructor(
 
     init {
         isClickable = true
-        addView(composeView)
+        addView(composeView, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         composeView.setContent {
             PojavTheme {
                 DrawerPullButtonContent(
@@ -245,8 +237,6 @@ open class DrawerPullButton @JvmOverloads constructor(
         LauncherPreferences.prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
         stopFpsTracker()
         stopMemoryTracker()
-        widthAnimator?.cancel()
-        heightAnimator?.cancel()
         super.onDetachedFromWindow()
     }
 
@@ -276,43 +266,10 @@ open class DrawerPullButton @JvmOverloads constructor(
         requestLayout()
     }
 
-    private fun animateWidth(target: Float) {
-        if (abs(widthMultiplier - target) < 0.01f) return
-        widthAnimator?.cancel()
-        widthAnimator = ValueAnimator.ofFloat(widthMultiplier, target).apply {
-            duration = 300
-            addUpdateListener { animator ->
-                widthMultiplier = animator.animatedValue as Float
-                requestLayout()
-            }
-            start()
-        }
-    }
-
-    private fun animateHeight(target: Float) {
-        if (abs(heightMultiplier - target) < 0.01f) return
-        heightAnimator?.cancel()
-        heightAnimator = ValueAnimator.ofFloat(heightMultiplier, target).apply {
-            duration = 300
-            addUpdateListener { animator ->
-                heightMultiplier = animator.animatedValue as Float
-                requestLayout()
-            }
-            start()
-        }
-    }
-
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val dm = resources.displayMetrics
-        val dpSize = (25 + (pullSizePerc - 10) * (35f / 90f))
-        val size = (dpSize * dm.density).toInt()
-        val width = (size * widthMultiplier).toInt()
-        val height = (size * heightMultiplier).toInt()
-
-        val newWidthSpec = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)
-        val newHeightSpec = MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
-        super.onMeasure(newWidthSpec, newHeightSpec)
-        setMeasuredDimension(width, height)
+        // Let the content decide the size, so the background hugs it.
+        val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        super.onMeasure(free, free)
     }
 
     @Composable
@@ -334,36 +291,6 @@ open class DrawerPullButton @JvmOverloads constructor(
 
         val hasFpsOrRecording = isRecording || showFps
 
-        LaunchedEffect(isRecording, showFps, fpsValue, showMemory) {
-            val fpsExtra = when {
-                !showFps -> 0.0f
-                fpsValue >= 1000 -> 0.45f
-                fpsValue >= 100 -> 0.25f
-                else -> 0.0f
-            }
-            val targetW = when {
-                hasFpsOrRecording && showMemory -> {
-                    when {
-                        isRecording && showFps -> 4.5f + fpsExtra
-                        else -> 4.2f + fpsExtra
-                    }
-                }
-                hasFpsOrRecording && !showMemory -> {
-                    when {
-                        isRecording && showFps -> 2.4f + fpsExtra
-                        isRecording && !showFps -> 1.8f
-                        else -> 1.5f + fpsExtra
-                    }
-                }
-                !hasFpsOrRecording && showMemory -> 4.2f
-                else -> 1.0f
-            }
-            val targetH = if (hasFpsOrRecording && showMemory) 1.8f else 1.0f
-
-            animateWidth(targetW)
-            animateHeight(targetH)
-        }
-
         val infiniteTransition = rememberInfiniteTransition(label = "pulse")
         val pulseAlpha by infiniteTransition.animateFloat(
             initialValue = 0.3f,
@@ -375,20 +302,23 @@ open class DrawerPullButton @JvmOverloads constructor(
             label = "pulseAlpha"
         )
 
+        val isExpanded = hasFpsOrRecording || showMemory
+        val buttonSize = (25 + (pullSizePerc - 10) * (35f / 90f)).dp
+        val iconSize = if (isExpanded) 18.dp else buttonSize * 0.5f
+        // Inset circle (pill with FPS) without memory, rounded card with it.
+        val shape = if (showMemory) RoundedCornerShape(16.dp) else CircleShape
+        val minSide = buttonSize * 0.85f
+        val background = if (showBackground) Color.Black.copy(alpha = bgOpacity / 100f) else Color.Transparent
+
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .animateContentSize()
+                .padding(buttonSize * 0.075f)
+                .defaultMinSize(minWidth = minSide, minHeight = minSide)
+                .clip(shape)
+                .background(background),
             contentAlignment = Alignment.Center
         ) {
-            if (showBackground) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize(0.85f)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = bgOpacity / 100f))
-                )
-            }
-
-            val isExpanded = hasFpsOrRecording || showMemory
             val customBitmap = remember(iconPath) {
                 iconPath?.let { path ->
                     if (File(path).exists()) {
@@ -406,16 +336,18 @@ open class DrawerPullButton @JvmOverloads constructor(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
-                modifier = Modifier
-                    .fillMaxSize(0.85f)
-                    .padding(horizontal = 4.dp)
+                modifier = Modifier.padding(
+                    horizontal = if (isExpanded) 6.dp else 0.dp,
+                    vertical = if (showMemory) 4.dp else 0.dp
+                )
             ) {
                 if (customBitmap != null) {
                     Image(
                         bitmap = customBitmap.asImageBitmap(),
                         contentDescription = null,
                         modifier = Modifier
-                            .size(if (isExpanded) 20.dp else 28.dp)
+                            .padding(2.dp)
+                            .size(iconSize)
                             .alpha(iconOpacity / 100f)
                     )
                 } else {
@@ -423,18 +355,18 @@ open class DrawerPullButton @JvmOverloads constructor(
                         imageVector = Icons.Rounded.Settings,
                         contentDescription = null,
                         modifier = Modifier
-                            .size(if (isExpanded) 20.dp else 28.dp)
+                            .padding(2.dp)
+                            .size(iconSize)
                             .alpha(iconOpacity / 100f),
                         tint = Color.White
                     )
                 }
 
                 if (hasFpsOrRecording && showMemory) {
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
                     Column(
                         verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.Start,
-                        modifier = Modifier.padding(vertical = 2.dp)
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (isRecording) {
@@ -459,7 +391,7 @@ open class DrawerPullButton @JvmOverloads constructor(
 
                             if (showFps) {
                                 Text(
-                                    text = if (isRecording) "  $fpsValue Fps" else " $fpsValue Fps",
+                                    text = if (isRecording) " $fpsValue Fps" else "$fpsValue Fps",
                                     color = Color.White,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
@@ -470,7 +402,7 @@ open class DrawerPullButton @JvmOverloads constructor(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(1.dp))
 
                         MemoryIndicator(
                             usedMb = usedMemoryMb,
@@ -487,7 +419,7 @@ open class DrawerPullButton @JvmOverloads constructor(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(start = 4.dp)
+                            modifier = Modifier.padding(start = 3.dp)
                         ) {
                             Box(
                                 modifier = Modifier
@@ -514,10 +446,10 @@ open class DrawerPullButton @JvmOverloads constructor(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(start = 4.dp)
+                            modifier = Modifier.padding(start = 3.dp)
                         ) {
                             Text(
-                                text = " $fpsValue Fps",
+                                text = "$fpsValue Fps",
                                 color = Color.White,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
@@ -528,7 +460,7 @@ open class DrawerPullButton @JvmOverloads constructor(
                         }
                     }
                 } else if (showMemory) {
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
                     MemoryIndicator(
                         usedMb = usedMemoryMb,
                         allocatedMb = allocatedMemoryMb,
@@ -560,7 +492,6 @@ open class DrawerPullButton @JvmOverloads constructor(
         }
 
         val textString = if (allocatedMb <= 0) "Loading..." else "$usedMb/${allocatedMb}MB (${freeMb}MB free)"
-        val invertedTextColor = if (barColor.luminance() > 0.45f) Color.Black else Color.White
 
         Box(
             contentAlignment = Alignment.Center,
@@ -571,65 +502,29 @@ open class DrawerPullButton @JvmOverloads constructor(
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
         ) {
-            // Progress Bar Fill
             Box(
                 modifier = Modifier
-                    .fillMaxHeight()
+                    .matchParentSize()
                     .fillMaxWidth(animatedRatio.coerceIn(0f, 1f))
                     .background(barColor)
                     .align(Alignment.CenterStart)
             )
 
-            // Base Text (White for dark track background)
             Text(
                 text = textString,
-                color = Color.White,
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                softWrap = false,
                 style = TextStyle(
-                    shadow = Shadow(
-                        color = Color.Black.copy(alpha = 0.6f),
-                        blurRadius = 2f
-                    )
-                ),
-                modifier = Modifier.padding(horizontal = 8.dp)
-            )
-
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .matchParentSize()
-                    .drawWithContent {
-                        clipRect(right = size.width * animatedRatio.coerceIn(0f, 1f)) {
-                            this@drawWithContent.drawContent()
-                        }
-                    }
-            ) {
-                Text(
-                    text = textString,
-                    color = invertedTextColor,
+                    color = Color.White,
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    softWrap = false,
-                    style = TextStyle(
-                        shadow = if (barColor.luminance() > 0.45f) {
-                            Shadow(
-                                color = Color.White.copy(alpha = 0.6f),
-                                blurRadius = 2f
-                            )
-                        } else {
-                            Shadow(
-                                color = Color.Black.copy(alpha = 0.6f),
-                                blurRadius = 2f
-                            )
-                        }
-                    ),
-                    modifier = Modifier.padding(horizontal = 8.dp)
-                )
-            }
+                    textAlign = TextAlign.Center,
+                    platformStyle = PlatformTextStyle(includeFontPadding = false)
+                ),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 8.dp)
+            )
         }
     }
 

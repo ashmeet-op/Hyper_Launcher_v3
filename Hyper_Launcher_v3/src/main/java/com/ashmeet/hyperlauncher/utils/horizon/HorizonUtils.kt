@@ -9,6 +9,7 @@ import com.ashmeet.hyperlauncher.authenticator.AuthType
 import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
 import com.ashmeet.hyperlauncher.instances.Instance
 import com.ashmeet.hyperlauncher.instances.Instances
+import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
 import com.ashmeet.hyperlauncher.utils.DiscordRpcManager
 import com.ashmeet.hyperlauncher.utils.HyperUtils
@@ -38,6 +39,9 @@ object HorizonUtils {
     @JvmStatic
     @JvmOverloads
     fun launchHorizon(context: Context, instanceName: String? = null, configureIntent: ((Intent) -> Unit)? = null) {
+        LauncherPreferences.PREF_SHOW_FPS = false
+        LauncherPreferences.prefs.edit().putBoolean("show_fps", false).apply()
+
         val name = instanceName?.takeIf { it.isNotBlank() } ?: "Horizon Instance"
         DiscordRpcManager.startRpc(
             details = name,

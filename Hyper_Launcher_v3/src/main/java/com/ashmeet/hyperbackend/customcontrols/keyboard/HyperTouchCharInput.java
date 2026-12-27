@@ -95,7 +95,7 @@ public class HyperTouchCharInput extends androidx.appcompat.widget.AppCompatEdit
     }
 
     @Override
-    public InputConnection onCreateInputConnection(EditorInfo outAttrs) {
+    public InputConnection onCreateInputConnection(@NonNull EditorInfo outAttrs) {
         InputConnection base = super.onCreateInputConnection(outAttrs);
         if (base == null) return null;
 
@@ -131,10 +131,12 @@ public class HyperTouchCharInput extends androidx.appcompat.widget.AppCompatEdit
         else setKeyboardState(true, null);
     }
 
+    @SuppressWarnings("unused")
     public void setKeyboardState(boolean state) {
         setKeyboardState(state, null);
     }
 
+    @SuppressWarnings("deprecation")
     public void setKeyboardState(boolean state, @Nullable String initialText) {
         if (!state) {
             disable();

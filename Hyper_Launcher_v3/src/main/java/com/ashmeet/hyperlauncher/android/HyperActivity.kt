@@ -162,6 +162,8 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
         hideSystemUI()
 
         LauncherPreferences.loadPreferences(this)
+        LauncherPreferences.PREF_SHOW_FPS = false
+        LauncherPreferences.prefs.edit().putBoolean("show_fps", false).apply()
         updateWindowSize()
 
         startLogger()
