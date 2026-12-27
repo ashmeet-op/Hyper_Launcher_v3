@@ -488,6 +488,7 @@ dependencies {
 
     implementation("io.github.spair:imgui-java-binding:$imguiVersion")
     implementation("io.github.spair:imgui-java-lwjgl3:$imguiVersion")
+    implementation("top.fifthlight.touchcontroller:proxy-client-android:0.0.9")
 }
 
 tasks.register("prepareKotlinBuildScriptModel") {

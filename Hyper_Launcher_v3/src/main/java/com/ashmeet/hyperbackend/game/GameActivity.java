@@ -462,7 +462,16 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             mQuickSettingSideDialog.cancel();
         }
         PLATFORM.setHovered(false);
+        com.ashmeet.hyperlauncher.touchcontroller.TouchControllerManager.clearPointers();
         super.onPause();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) {
+            com.ashmeet.hyperlauncher.touchcontroller.TouchControllerManager.clearPointers();
+        }
     }
 
     @Override
@@ -485,6 +494,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         if (launcherGLView != null) {
             launcherGLView.onSurfaceDestroyed();
         }
+        com.ashmeet.hyperlauncher.touchcontroller.TouchControllerManager.stopClient();
         ContextExecutor.clearActivity();
         super.onDestroy();
     }

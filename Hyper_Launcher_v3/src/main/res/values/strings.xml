@@ -635,4 +635,8 @@
     <!-- Recording -->
     <string name="recording_failed_empty">Recording failed or file was empty</string>
     <string name="recording_saved">Recording saved (%1$s): %2$s</string>
+
+    <!-- TouchController -->
+    <string name="preference_touch_controller_title">TouchController support</string>
+    <string name="preference_touch_controller_summary">Send touch events directly to TouchController mod via Unix socket</string>
 </resources>

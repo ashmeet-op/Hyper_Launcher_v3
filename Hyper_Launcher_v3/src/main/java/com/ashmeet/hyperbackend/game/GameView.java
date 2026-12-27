@@ -189,6 +189,12 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
             Platform.sendCursorPosition();
             return true;
         }
+
+        if (com.ashmeet.hyperlauncher.touchcontroller.TouchControllerManager.isEnabled()) {
+            com.ashmeet.hyperlauncher.touchcontroller.TouchControllerManager.handleTouchEvent(e, getWidth(), getHeight());
+            return true;
+        }
+
         if (mIngameProcessor == null || mInGUIProcessor == null) return true;
         boolean ret = mCurrentTouchProcessor.processTouchEvent(e);
 

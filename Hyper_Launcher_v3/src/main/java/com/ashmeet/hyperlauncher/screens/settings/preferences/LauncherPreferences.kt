@@ -8,15 +8,16 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
 import com.ashmeet.hyperlauncher.utils.Architecture
 import com.ashmeet.hyperlauncher.utils.HyperUtils
+import com.ashmeet.hyperlauncher.utils.JREUtils
 import git.artdeell.mojoexec.MojoExec
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.utils.JREUtils
 import java.io.IOException
 import kotlin.math.ceil
 
 object LauncherPreferences {
     const val PREF_KEY_CURRENT_INSTANCE = "currentInstance"
     const val PREF_KEY_SKIP_NOTIFICATION_CHECK = "skipNotificationPermissionCheck"
+    const val PREF_KEY_TOUCH_CONTROLLER = "touchController"
 
     @JvmField
     var DEFAULT_PREF: SharedPreferences? = null
@@ -24,6 +25,9 @@ object LauncherPreferences {
     @get:JvmStatic
     val prefs: SharedPreferences
         get() = DEFAULT_PREF!!
+
+    @JvmField
+    var PREF_TOUCH_CONTROLLER = false
 
     @JvmField
     var PREF_RENDERER = "opengles2"
@@ -393,6 +397,7 @@ object LauncherPreferences {
         PREF_FORCE_ENGLISH = pref.getBoolean("force_english", false)
         PREF_DISABLE_GESTURES = pref.getBoolean("disableGestures", false)
         PREF_DISABLE_SWAP_HAND = pref.getBoolean("disableDoubleTap", false)
+        PREF_TOUCH_CONTROLLER = pref.getBoolean(PREF_KEY_TOUCH_CONTROLLER, false)
         PREF_RAM_ALLOCATION = pref.getInt("allocation", findBestRAMAllocation(ctx))
         PREF_CUSTOM_JAVA_ARGS = pref.getString("javaArgs", "")
         PREF_GEMINI_API_KEY = pref.getString("geminiApiKey", "")

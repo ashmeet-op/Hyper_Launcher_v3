@@ -162,6 +162,11 @@ object JREUtils {
         if (LauncherPreferences.PREF_BIG_CORE_AFFINITY) envMap["POJAV_BIG_CORE_AFFINITY"] = "1"
         if (LauncherPreferences.PREF_ALSOFT_FORCE_OPENSL) envMap["ALSOFT_DRIVERS"] = "opensl"
 
+        com.ashmeet.hyperlauncher.touchcontroller.TouchControllerManager.prepareEnvironment(envMap)
+        if (com.ashmeet.hyperlauncher.touchcontroller.TouchControllerManager.isEnabled) {
+            com.ashmeet.hyperlauncher.touchcontroller.TouchControllerManager.startClient()
+        }
+
         overrideEnvVars(envMap)
 
         for ((key, value) in envMap) {

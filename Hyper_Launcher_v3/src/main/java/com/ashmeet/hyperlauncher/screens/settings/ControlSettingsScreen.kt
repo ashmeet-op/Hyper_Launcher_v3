@@ -32,7 +32,6 @@ import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
-import com.ashmeet.hyperlauncher.utils.KeycodeUtils
 import com.ashmeet.hyperlauncher.components.dialog.ControlSelectorDialog
 import com.ashmeet.hyperlauncher.components.dialog.KeycodePickerDialog
 import com.ashmeet.hyperlauncher.screens.settings.layouts.CardPosition
@@ -44,6 +43,7 @@ import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsActionItem
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsSliderItem
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsSwitchItem
 import com.ashmeet.hyperlauncher.utils.HyperUtils
+import com.ashmeet.hyperlauncher.utils.KeycodeUtils
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import net.ashmeet.hyperlauncher.R
 import java.io.File
@@ -57,6 +57,7 @@ fun ControlSettingsScreen(
     isGyroAvailable: Boolean
 ) {
     val context = LocalContext.current
+    var touchController by remember { mutableStateOf(LauncherPreferences.PREF_TOUCH_CONTROLLER) }
     var disableGestures by remember { mutableStateOf(LauncherPreferences.PREF_DISABLE_GESTURES) }
     var disableDoubleTap by remember { mutableStateOf(LauncherPreferences.PREF_DISABLE_SWAP_HAND) }
     var longPressTrigger by remember { mutableFloatStateOf(LauncherPreferences.PREF_LONGPRESS_TRIGGER.toFloat()) }
@@ -139,6 +140,20 @@ fun ControlSettingsScreen(
                     onCheckedChange = {
                         disableDoubleTap = it
                         LauncherPreferences.prefs.edit { putBoolean("disableDoubleTap", it) }
+                        LauncherPreferences.loadPreferences(context)
+                    }
+                )
+            }
+
+            SettingsCard(position = CardPosition.MIDDLE, useSurface = true) {
+                SettingsSwitchItem(
+                    title = translatedText(stringResource(R.string.preference_touch_controller_title)),
+                    summary = translatedText(stringResource(R.string.preference_touch_controller_summary)),
+                    icon = Icons.Default.TouchApp,
+                    checked = touchController,
+                    onCheckedChange = {
+                        touchController = it
+                        LauncherPreferences.prefs.edit { putBoolean(LauncherPreferences.PREF_KEY_TOUCH_CONTROLLER, it) }
                         LauncherPreferences.loadPreferences(context)
                     }
                 )
