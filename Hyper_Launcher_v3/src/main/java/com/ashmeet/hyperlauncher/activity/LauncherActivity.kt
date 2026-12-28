@@ -51,6 +51,13 @@ import com.ashmeet.hyperlauncher.utils.NotificationUtils
 import com.ashmeet.hyperlauncher.utils.ShortcutUtils
 import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
 import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
+import com.google.android.material.snackbar.Snackbar
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
+import com.google.android.play.core.install.model.UpdateAvailability
 import net.ashmeet.hyperlauncher.BuildConfig
 import net.ashmeet.hyperlauncher.R
 import java.io.IOException
@@ -60,6 +67,7 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
     private var mProgressServiceKeeper: TrackerServiceKeeper? = null
     private var mNotificationManager: NotificationManager? = null
     private lateinit var mRequestPermissionLauncher: ActivityResultLauncher<String>
+    private lateinit var mUpdateActivityResultLauncher: ActivityResultLauncher<androidx.activity.result.IntentSenderRequest>
 
 
     private val mFragmentCallbackListener = object : FragmentManager.FragmentLifecycleCallbacks() {
@@ -254,6 +262,13 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
                 Toast.makeText(this, R.string.notification_permission_toast, Toast.LENGTH_LONG).show()
             }
         }
+        mUpdateActivityResultLauncher = registerForActivityResult(
+            ActivityResultContracts.StartIntentSenderForResult()
+        ) { result ->
+            if (result.resultCode != RESULT_OK) {
+                Log.w("LauncherActivity", "Update flow failed! Result code: ${result.resultCode}")
+            }
+        }
         checkNotificationPermission {
             checkPreviousInstalls {
                 checkX8664Warning()
@@ -274,7 +289,45 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
             ExtraCore.setValue(ExtraConstants.RELEASE_TABLE, versions)
         }
 
+        checkForAppUpdate()
         handleIntent(intent)
+    }
+
+    private fun checkForAppUpdate() {
+        val appUpdateManager = AppUpdateManagerFactory.create(this)
+        
+        val installStateUpdatedListener = InstallStateUpdatedListener { state ->
+            if (state.installStatus() == InstallStatus.DOWNLOADED) {
+                Snackbar.make(
+                    findViewById(android.R.id.content),
+                    "An update has been downloaded.",
+                    Snackbar.LENGTH_INDEFINITE
+                ).setAction("RESTART") {
+                    appUpdateManager.completeUpdate()
+                }.show()
+            }
+        }
+        
+        try {
+            appUpdateManager.registerListener(installStateUpdatedListener)
+        } catch (_: Exception) {}
+
+        appUpdateManager.appUpdateInfo.addOnSuccessListener { appUpdateInfo ->
+            if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
+                try {
+                    appUpdateManager.startUpdateFlowForResult(
+                        appUpdateInfo,
+                        mUpdateActivityResultLauncher,
+                        AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
+                    )
+                } catch (e: Exception) {
+                    Log.e("LauncherActivity", "Failed to start update flow", e)
+                }
+            }
+        }.addOnFailureListener {
+            Log.e("LauncherActivity", "Failed to check for app update", it)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -336,6 +389,19 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
         super.onResume()
         ContextExecutor.setActivity(this)
         InstanceInstaller.postInstallCheck(this)
+
+        val appUpdateManager = AppUpdateManagerFactory.create(this)
+        appUpdateManager.appUpdateInfo.addOnSuccessListener { appUpdateInfo ->
+            if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
+                Snackbar.make(
+                    findViewById(android.R.id.content),
+                    "An update has been downloaded.",
+                    Snackbar.LENGTH_INDEFINITE
+                ).setAction("RESTART") {
+                    appUpdateManager.completeUpdate()
+                }.show()
+            }
+        }
     }
 
     override fun onPause() {

@@ -234,14 +234,9 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
         }
     }
 
-    // i dont care about x86 support we will first fix the 16KB app page issue
     packaging {
         jniLibs {
             useLegacyPackaging = true
-            excludes += "**/x86/libshaderc.so"
-            excludes += "**/x86/libspirv-cross-c-shared.so"
-            excludes += "**/x86_64/libshaderc.so"
-            excludes += "**/x86_64/libspirv-cross-c-shared.so"
         }
         resources {
             pickFirsts.add("**/libbytehook.so")
@@ -493,6 +488,7 @@ dependencies {
     implementation("io.github.spair:imgui-java-binding:$imguiVersion")
     implementation("io.github.spair:imgui-java-lwjgl3:$imguiVersion")
     implementation("top.fifthlight.touchcontroller:proxy-client-android:0.0.9")
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
 }
 
 tasks.register("prepareKotlinBuildScriptModel") {
