@@ -547,8 +547,7 @@ private fun DiscordServerIconItem(
             modifier = Modifier
                 .size(48.dp)
                 .align(Alignment.TopStart)
-                .clip(RoundedCornerShape(14.dp))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
+                .clip(RoundedCornerShape(14.dp)),
             contentAlignment = Alignment.Center
         ) {
             if (!server.iconUrl.isNullOrBlank()) {
