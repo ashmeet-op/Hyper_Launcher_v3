@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Info
@@ -34,9 +33,7 @@ import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreference
 import com.ashmeet.hyperlauncher.screens.settings.preferences.PreferenceCategory
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsActionItem
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsSwitchItem
-import com.ashmeet.hyperlauncher.screens.settings.preferences.SingleChoiceDialog
 import com.ashmeet.hyperlauncher.screens.settings.preferences.TextInputDialog
-import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.translation.Translator
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import net.ashmeet.hyperlauncher.R
@@ -48,8 +45,6 @@ fun DeveloperSettingsScreen(
     val context = LocalContext.current
     val fclPlugins = remember { PluginLoader.allPlugins }
     var forceEnglish by remember { mutableStateOf(LauncherPreferences.PREF_FORCE_ENGLISH) }
-    var screenOrientation by remember { mutableStateOf(LauncherPreferences.PREF_SCREEN_ORIENTATION) }
-    var showOrientationDialog by remember { mutableStateOf(false) }
     var geminiApiKey by remember { mutableStateOf(LauncherPreferences.PREF_GEMINI_API_KEY ?: "") }
     var showGeminiApiKeyDialog by remember { mutableStateOf(false) }
 
@@ -97,20 +92,6 @@ fun DeveloperSettingsScreen(
                             Translator.refreshLanguage()
                         }
                     }
-                )
-            }
-
-            SettingsCard(position = CardPosition.MIDDLE, useSurface = true) {
-                val orientationSummary = when (screenOrientation) {
-                    "portrait" -> translatedText("Portrait")
-                    "landscape" -> translatedText("Landscape")
-                    else -> translatedText("Unspecified (Both)")
-                }
-                SettingsActionItem(
-                    title = translatedText("Screen Orientation"),
-                    summary = orientationSummary,
-                    icon = Icons.Default.AspectRatio,
-                    onClick = { showOrientationDialog = true }
                 )
             }
 
@@ -183,23 +164,6 @@ fun DeveloperSettingsScreen(
                 showGeminiApiKeyDialog = false
             },
             onDismiss = { showGeminiApiKeyDialog = false }
-        )
-    }
-
-    if (showOrientationDialog) {
-        SingleChoiceDialog(
-            title = translatedText("Screen Orientation"),
-            options = listOf(translatedText("Unspecified (Both)"), translatedText("Portrait"), translatedText("Landscape")),
-            optionValues = listOf("unspecified", "portrait", "landscape"),
-            selectedValue = screenOrientation,
-            onValueChange = { value ->
-                screenOrientation = value
-                LauncherPreferences.PREF_SCREEN_ORIENTATION = value
-                LauncherPreferences.prefs.edit { putString("screen_orientation", value) }
-                LauncherPreferences.loadPreferences(context)
-                HyperUtils.restartLauncherActivity(context)
-            },
-            onDismiss = { showOrientationDialog = false }
         )
     }
 }

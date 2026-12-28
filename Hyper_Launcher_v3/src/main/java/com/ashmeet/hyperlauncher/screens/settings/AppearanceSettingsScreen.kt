@@ -47,7 +47,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.ashmeet.hyperlauncher.fragments.dialog.ColorSelectorFragment
-import com.ashmeet.hyperlauncher.utils.SideDialogUtils
 import com.ashmeet.hyperlauncher.screens.settings.layouts.CardPosition
 import com.ashmeet.hyperlauncher.screens.settings.layouts.SettingsCard
 import com.ashmeet.hyperlauncher.screens.settings.layouts.SettingsScreenWrapper
@@ -60,10 +59,11 @@ import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsSliderItem
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SettingsSwitchItem
 import com.ashmeet.hyperlauncher.screens.settings.preferences.SingleChoiceDialog
 import com.ashmeet.hyperlauncher.screens.settings.preferences.cursorInfos
+import com.ashmeet.hyperlauncher.utils.HyperUtils
+import com.ashmeet.hyperlauncher.utils.SideDialogUtils
 import com.ashmeet.hyperlauncher.utils.translation.Translator
 import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import net.ashmeet.hyperlauncher.R
-import com.ashmeet.hyperlauncher.utils.HyperUtils
 import java.io.File
 import java.io.FileOutputStream
 
@@ -218,6 +218,8 @@ fun AppearanceSettingsScreen(
     }
 
     var showTransitionDialog by remember { mutableStateOf(false) }
+    var showOrientationDialog by remember { mutableStateOf(false) }
+    var screenOrientation by remember { mutableStateOf(LauncherPreferences.PREF_SCREEN_ORIENTATION) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showThemeTypeDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
@@ -351,6 +353,20 @@ fun AppearanceSettingsScreen(
                         }
                     )
                 }
+            }
+
+            SettingsCard(position = CardPosition.MIDDLE, useSurface = true) {
+                val orientationSummary = when (screenOrientation) {
+                    "portrait" -> translatedText("Portrait")
+                    "landscape" -> translatedText("Landscape")
+                    else -> translatedText("Unspecified (Both)")
+                }
+                SettingsActionItem(
+                    title = translatedText("Screen Orientation"),
+                    summary = orientationSummary,
+                    icon = Icons.Rounded.AspectRatio,
+                    onClick = { showOrientationDialog = true }
+                )
             }
 
             SettingsCard(position = CardPosition.BOTTOM, useSurface = true) {
@@ -862,6 +878,23 @@ fun AppearanceSettingsScreen(
                     LauncherPreferences.loadPreferences(context)
                 },
                 onDismiss = { showTransitionDialog = false }
+            )
+        }
+
+        if (showOrientationDialog) {
+            SingleChoiceDialog(
+                title = translatedText("Screen Orientation"),
+                options = listOf(translatedText("Unspecified (Both)"), translatedText("Portrait"), translatedText("Landscape")),
+                optionValues = listOf("unspecified", "portrait", "landscape"),
+                selectedValue = screenOrientation,
+                onValueChange = { value ->
+                    screenOrientation = value
+                    LauncherPreferences.PREF_SCREEN_ORIENTATION = value
+                    LauncherPreferences.prefs.edit { putString("screen_orientation", value) }
+                    LauncherPreferences.loadPreferences(context)
+                    HyperUtils.restartLauncherActivity(context)
+                },
+                onDismiss = { showOrientationDialog = false }
             )
         }
 
