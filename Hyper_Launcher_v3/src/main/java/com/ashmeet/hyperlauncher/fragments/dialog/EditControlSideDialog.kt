@@ -8,6 +8,8 @@ import android.graphics.Color
 import android.view.View
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -69,7 +71,9 @@ class EditControlSideDialog : SideDialogView() {
             indicator = { tabPositions ->
                 if (selectedTab < tabPositions.size) {
                     TabRowDefaults.SecondaryIndicator(
-                        modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
+                        modifier = Modifier
+                            .tabIndicatorOffset(tabPositions[selectedTab])
+                            .clip(RoundedCornerShape(3.dp)),
                         height = 3.dp,
                         color = MaterialTheme.colorScheme.primary
                     )
