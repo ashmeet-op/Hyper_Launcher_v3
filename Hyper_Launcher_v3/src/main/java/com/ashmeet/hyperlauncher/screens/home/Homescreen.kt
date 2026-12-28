@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,18 +63,26 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -108,6 +117,7 @@ import com.ashmeet.hyperlauncher.servers.ServerData
 import com.ashmeet.hyperlauncher.servers.ServerListManager
 import com.ashmeet.hyperlauncher.servers.ServerUtils
 import com.ashmeet.hyperlauncher.theme.PojavTheme
+import com.ashmeet.hyperlauncher.utils.DateUtils
 import com.ashmeet.hyperlauncher.utils.SkinUtils
 import com.ashmeet.hyperlauncher.utils.drawable.rememberDrawablePainter
 import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
@@ -225,6 +235,11 @@ fun MainMenuFragmentCompose(
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val isPortrait = maxHeight > maxWidth
+            val isNewYear = remember { DateUtils.isNewYearPeriod() }
+
+            if (isNewYear) {
+                NewYearEffectOverlay(modifier = Modifier.fillMaxSize())
+            }
 
             if (isPortrait) {
                 Column(
@@ -1064,5 +1079,117 @@ fun MainMenuRevampPreview() {
             onVersionSpinnerClick = {},
             onAccountManagerClick = {},
         )
+    }
+}
+
+
+private val NewYearColors = listOf(
+    Color(0xFFFFD700), Color(0xFFFF69B4), Color(0xFF00FFFF),
+    Color(0xFFFF4500), Color(0xFFB388FF), Color(0xFFFFEE58)
+)
+
+private class NewYearParticle {
+    val x = kotlin.random.Random.nextFloat()
+    val y = kotlin.random.Random.nextFloat()
+    val speed = 0.05f + kotlin.random.Random.nextFloat() * 0.1f
+    val size = 3f + kotlin.random.Random.nextFloat() * 4f
+    val phase = kotlin.random.Random.nextFloat() * 6.28f
+    val spin = 1.5f + kotlin.random.Random.nextFloat() * 3f
+    val color = NewYearColors.random()
+    val isStar = kotlin.random.Random.nextInt(4) == 0
+}
+
+@Composable
+private fun NewYearEffectOverlay(modifier: Modifier = Modifier) {
+    val particles = remember { List(55) { NewYearParticle() } }
+    val star = remember {
+        Path().apply {
+            moveTo(0f, -1f)
+            quadraticTo(0f, 0f, 1f, 0f)
+            quadraticTo(0f, 0f, 0f, 1f)
+            quadraticTo(0f, 0f, -1f, 0f)
+            quadraticTo(0f, 0f, 0f, -1f)
+            close()
+        }
+    }
+    var time by remember { mutableLongStateOf(0L) }
+
+    LaunchedEffect(Unit) {
+        val start = withFrameNanos { it }
+        while (true) {
+            withFrameNanos { time = it - start }
+        }
+    }
+
+    Canvas(modifier = modifier) {
+        val t = time / 1_000_000_000f
+        repeat(3) { slot ->
+            val local = t + slot * 1.1f
+            val cycle = (local / 3.2f).toInt()
+            val age = local - cycle * 3.2f
+            val random = kotlin.random.Random(cycle * 31 + slot)
+            val cx = size.width * (0.1f + random.nextFloat() * 0.8f)
+            val cy = size.height * (0.12f + random.nextFloat() * 0.35f)
+            val color = NewYearColors[random.nextInt(NewYearColors.size)]
+
+            if (age < 0.8f) {
+                val p = age / 0.8f
+                val y = size.height + (cy - size.height) * (1f - (1f - p) * (1f - p))
+                drawLine(
+                    color = color.copy(alpha = 0.8f),
+                    start = Offset(cx, y),
+                    end = Offset(cx, y + 24.dp.toPx() * (1f - p)),
+                    strokeWidth = 3.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+            } else if (age < 2.4f) {
+                // Burst
+                val p = (age - 0.8f) / 1.6f
+                val spread = 1f - (1f - p) * (1f - p) * (1f - p)
+                val gravity = 40.dp.toPx() * p * p
+                repeat(28) { i ->
+                    val angle = i * (2f * Math.PI.toFloat() / 28f)
+                    val reach = (if (i % 2 == 0) 90.dp else 60.dp).toPx()
+                    val dx = kotlin.math.cos(angle) * reach
+                    val dy = kotlin.math.sin(angle) * reach
+                    drawLine(
+                        color = color.copy(alpha = 1f - p),
+                        start = Offset(cx + dx * spread * 0.8f, cy + dy * spread * 0.8f + gravity),
+                        end = Offset(cx + dx * spread, cy + dy * spread + gravity),
+                        strokeWidth = 2.5.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
+            }
+        }
+
+        particles.forEach { p ->
+            val y = ((p.y + t * p.speed) % 1.1f) - 0.05f
+            val x = p.x + kotlin.math.sin(t * 1.4f + p.phase) * 0.025f
+            val wave = kotlin.math.sin(t * p.spin + p.phase)
+            val s = p.size.dp.toPx()
+
+            withTransform({
+                translate(x * size.width, y * size.height)
+                if (p.isStar) {
+                    val pulse = s * (0.7f + 0.5f * kotlin.math.abs(wave))
+                    scale(pulse, pulse, Offset.Zero)
+                } else {
+                    rotate(t * p.spin * 40f, Offset.Zero)
+                    scale(1f, wave, Offset.Zero) // paper flip
+                }
+            }) {
+                if (p.isStar) {
+                    drawPath(star, p.color.copy(alpha = 0.4f + 0.6f * kotlin.math.abs(wave)))
+                } else {
+                    drawRoundRect(
+                        color = p.color.copy(alpha = 0.85f),
+                        topLeft = Offset(-s / 2f, -s / 4f),
+                        size = Size(s, s / 2f),
+                        cornerRadius = CornerRadius(2f, 2f)
+                    )
+                }
+            }
+        }
     }
 }

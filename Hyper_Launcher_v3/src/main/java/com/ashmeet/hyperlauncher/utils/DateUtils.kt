@@ -43,4 +43,11 @@ object DateUtils {
             DEFAULT_DATE
         }
     }
+
+    @JvmStatic
+    fun isNewYearPeriod(calendar: java.util.Calendar = java.util.Calendar.getInstance()): Boolean {
+        val month = calendar.get(java.util.Calendar.MONTH)
+        val day = calendar.get(java.util.Calendar.DAY_OF_MONTH)
+        return (month == java.util.Calendar.DECEMBER && day >= 25) || (month == java.util.Calendar.JANUARY && day <= 7)
+    }
 }
