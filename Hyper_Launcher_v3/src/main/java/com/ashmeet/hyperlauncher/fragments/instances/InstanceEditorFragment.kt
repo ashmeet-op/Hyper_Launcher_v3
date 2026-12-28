@@ -173,7 +173,6 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
         }
         mSharedData = instance.sharedData
         mJvmArgs = instance.jvmArgs ?: ""
-        mForceHorizon = instance.forceHorizon
 
         mInitialInstanceName = mInstanceName
         mInitialVersionId = mVersionId
@@ -198,7 +197,6 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
         instance.name = mInstanceName
         instance.jvmArgs = mJvmArgs.ifEmpty { null }
         instance.sharedData = mSharedData
-        instance.forceHorizon = mForceHorizon
 
         instance.selectedRuntime = if (mSelectedRuntime?.name == "<Default>" || (mSelectedRuntime?.versionString == null && mSelectedRuntime?.name != "auto")) {
             null
