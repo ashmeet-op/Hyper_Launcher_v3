@@ -357,6 +357,7 @@ fun AccountSpinnerUI(
             modifier = Modifier
                 .padding(start = 16.dp)
                 .align(Alignment.BottomStart)
+                .offset(y = 8.dp)
                 .width(200.dp)
                 .height(1.dp)
         ) {
