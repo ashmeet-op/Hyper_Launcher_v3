@@ -45,8 +45,6 @@ public class Platform {
 
     public static PlatformBackend PLATFORM = new DummyBackend();
     public static double cursorX;
-    private static double savedCursorX = -1, savedCursorY = -1;
-
     public static double cursorY;
     private static final List<PlatformGrabListener> grabListeners = new ArrayList<>();
     private static PlatformCursorImplementor mCursorImplementor = null;
@@ -105,9 +103,6 @@ public class Platform {
         if (mCursorImplementor != null) mCursorImplementor.onCursorPosition();
         if (!isGrabbing) {
             clampCursorPosition();
-            // Only your input comes through here, not the game's centring
-            savedCursorX = cursorX;
-            savedCursorY = cursorY;
         }
         PLATFORM.sendMousePosition();
     }
@@ -129,10 +124,8 @@ public class Platform {
             for (PlatformGrabListener listener : grabListeners) {
                 listener.onGrabState(grabbing);
             }
-            if (wasGrabbing && !grabbing && savedCursorX >= 0) {
-                cursorX = savedCursorX;
-                cursorY = savedCursorY;
-                sendCursorPosition();
+            if (wasGrabbing && !grabbing) {
+                resetCursorPosition();
             }
         });
     }
