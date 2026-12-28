@@ -18,7 +18,9 @@ import com.ashmeet.hyperbackend.game.platform.Platform;
 
 import java.io.File;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 public class CallbackBridge {
@@ -37,15 +39,40 @@ public class CallbackBridge {
             holdingNumlock, holdingShift;
 
     private static final Set<Integer> sPressedMouseButtons = Collections.synchronizedSet(new HashSet<>());
+    private static final Map<Integer, Runnable> sPendingClicks = new HashMap<>();
+    private static final Set<Integer> sHeldModifierKeys = Collections.synchronizedSet(new HashSet<>());
 
     public static void performClick(int button) {
-        double ox = Platform.cursorX, oy = Platform.cursorY;
-        sendMouseButton(button, true);
-        getMainHandler().postDelayed(() -> {
-            Platform.cursorX = ox;
-            Platform.cursorY = oy;
-            sendMouseButton(button, false);
-        }, 33);
+        synchronized (sPendingClicks) {
+            double x = Platform.cursorX, y = Platform.cursorY;
+            Runnable pending = sPendingClicks.get(button);
+            if (pending != null) {
+                // Finish the previous click now so this one is not dropped
+                getMainHandler().removeCallbacks(pending);
+                pending.run();
+                Platform.cursorX = x;
+                Platform.cursorY = y;
+            } else if (sPressedMouseButtons.contains(button)) {
+                // Someone is holding the button, so do not release it for them
+                return;
+            }
+
+            sendMouseButton(button, true);
+            Runnable release = new Runnable() {
+                @Override
+                public void run() {
+                    synchronized (sPendingClicks) {
+                        if (sPendingClicks.get(button) != this) return;
+                        sPendingClicks.remove(button);
+                        Platform.cursorX = x;
+                        Platform.cursorY = y;
+                        sendMouseButton(button, false);
+                    }
+                }
+            };
+            sPendingClicks.put(button, release);
+            getMainHandler().postDelayed(release, 33);
+        }
     }
 
 
@@ -67,21 +94,11 @@ public class CallbackBridge {
         CallbackBridge.sendMouseKeycode(button, CallbackBridge.getCurrentMods(), status);
     }
 
-    private static boolean sInResetMouseButtons = false;
-
     public static void resetMouseButtons() {
         Set<Integer> buttonsToReset;
         synchronized (sPressedMouseButtons) {
-            if (sInResetMouseButtons) {
-                return;
-            }
-            sInResetMouseButtons = true;
-            try {
-                buttonsToReset = new HashSet<>(sPressedMouseButtons);
-                sPressedMouseButtons.clear();
-            } finally {
-                sInResetMouseButtons = false;
-            }
+            buttonsToReset = new HashSet<>(sPressedMouseButtons);
+            sPressedMouseButtons.clear();
         }
         if (!buttonsToReset.isEmpty()) {
             int mods = getCurrentMods();
@@ -123,27 +140,42 @@ public class CallbackBridge {
         CallbackBridge.holdingShift = keyEvent.isShiftPressed();
     }
 
-    public static void setModifiers(int keyCode, boolean isDown){
+    public static synchronized void setModifiers(int keyCode, boolean isDown){
+        // add() is true only on the first down event, so key repeat cannot re-toggle a lock
+        boolean firstPress = false;
+        if (isDown) {
+            firstPress = sHeldModifierKeys.add(keyCode);
+        } else {
+            sHeldModifierKeys.remove(keyCode);
+        }
+
         switch (keyCode){
             case KeyEvent.KEYCODE_SHIFT_LEFT:
-                CallbackBridge.holdingShift = isDown;
+            case KeyEvent.KEYCODE_SHIFT_RIGHT:
+                holdingShift = isEitherHeld(KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT);
                 return;
 
             case KeyEvent.KEYCODE_CTRL_LEFT:
-                CallbackBridge.holdingCtrl = isDown;
+            case KeyEvent.KEYCODE_CTRL_RIGHT:
+                holdingCtrl = isEitherHeld(KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT);
                 return;
 
             case KeyEvent.KEYCODE_ALT_LEFT:
-                CallbackBridge.holdingAlt = isDown;
+            case KeyEvent.KEYCODE_ALT_RIGHT:
+                holdingAlt = isEitherHeld(KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_ALT_RIGHT);
                 return;
 
             case KeyEvent.KEYCODE_CAPS_LOCK:
-                CallbackBridge.holdingCapslock = isDown;
+                if (firstPress) holdingCapslock = !holdingCapslock;
                 return;
 
             case KeyEvent.KEYCODE_NUM_LOCK:
-                CallbackBridge.holdingNumlock = isDown;
+                if (firstPress) holdingNumlock = !holdingNumlock;
         }
+    }
+
+    private static boolean isEitherHeld(int left, int right) {
+        return sHeldModifierKeys.contains(left) || sHeldModifierKeys.contains(right);
     }
 
     @Keep
@@ -166,6 +198,7 @@ public class CallbackBridge {
         });
     }
 
+    @Keep
     @SuppressWarnings("unused")
     public static void openPath(String path) {
         ContextExecutor.executeActivity(ctx->{
