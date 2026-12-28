@@ -127,9 +127,9 @@ class Instances private constructor(val list: List<DisplayInstance>, val selecte
         @Throws(IOException::class)
         private fun createFirstTimeInstance() {
             internalCreateInstance({ instance ->
-                instance.name = "1.12.2"
+                instance.name = "1.21.4"
                 instance.sharedData = true
-                instance.versionId = "1.12.2"
+                instance.versionId = "1.21.4"
             }, null)
         }
 

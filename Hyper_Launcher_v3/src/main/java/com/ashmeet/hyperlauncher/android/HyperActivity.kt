@@ -62,6 +62,7 @@ import com.ashmeet.hyperbackend.customcontrols.ControlLayout
 import com.ashmeet.hyperbackend.customcontrols.CustomControls
 import com.ashmeet.hyperbackend.customcontrols.EditorExitable
 import com.ashmeet.hyperbackend.customcontrols.buttons.ControlInterface
+import com.ashmeet.hyperbackend.customcontrols.gamepad.Gamepad
 import com.ashmeet.hyperbackend.customcontrols.handleview.DrawerPullButton
 import com.ashmeet.hyperbackend.customcontrols.keyboard.HyperTouchCharInput
 import com.ashmeet.hyperbackend.customcontrols.mouse.GyroControl
@@ -157,6 +158,11 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
 
         super.onCreate(savedInstanceState)
 
+        if (HyperUtils.isAndroid8OrHigher()) {
+            mSurfaceView?.setOnCapturedPointerListener { _, event -> handleCapturedPointer(event) }
+        }
+        mSurfaceView?.setOnGenericMotionListener { _, event -> handleGenericMotionEvent(event) }
+
         setOwners(window.decorView)
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -249,6 +255,8 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
         return when {
             (buttonState and MotionEvent.BUTTON_SECONDARY) != 0 -> MotionEvent.BUTTON_SECONDARY
             (buttonState and MotionEvent.BUTTON_TERTIARY) != 0 -> MotionEvent.BUTTON_TERTIARY
+            (buttonState and MotionEvent.BUTTON_BACK) != 0 -> MotionEvent.BUTTON_BACK
+            (buttonState and MotionEvent.BUTTON_FORWARD) != 0 -> MotionEvent.BUTTON_FORWARD
             else -> MotionEvent.BUTTON_PRIMARY
         }
     }
@@ -354,12 +362,29 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
         runOnUiThread {
             pointerWanted = capture
             val decor = window.decorView
+            val surfaceView = mSurfaceView
             if (capture) {
+                if (HyperUtils.isAndroid8OrHigher()) {
+                    val listener = View.OnCapturedPointerListener { _, event -> handleCapturedPointer(event) }
+                    decor.setOnCapturedPointerListener(listener)
+                    surfaceView?.setOnCapturedPointerListener(listener)
+                }
+                if (surfaceView != null) {
+                    surfaceView.isFocusable = true
+                    surfaceView.isFocusableInTouchMode = true
+                    surfaceView.requestFocus()
+                    if (HyperUtils.isAndroid8OrHigher()) {
+                        surfaceView.requestPointerCapture()
+                    }
+                }
                 decor.requestPointerCapture()
             } else {
-                decor.releasePointerCapture()
+                if (HyperUtils.isAndroid8OrHigher()) {
+                    surfaceView?.releasePointerCapture()
+                    decor.releasePointerCapture()
+                }
             }
-           onGrabStateChanged(capture)
+            onGrabStateChanged(capture)
         }
     }
 
@@ -891,23 +916,31 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
                 MotionEvent.ACTION_DOWN, MotionEvent.ACTION_BUTTON_PRESS -> {
                     val button = getMouseButton(ev)
                     CallbackBridge.sendMouseButton(button, true)
+                    lastCursorX = ev.x
+                    lastCursorY = ev.y
                     return true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_BUTTON_RELEASE -> {
                     val button = getMouseButton(ev)
                     CallbackBridge.sendMouseButton(button, false)
+                    if (ev.buttonState == 0) {
+                        CallbackBridge.resetMouseButtons()
+                    }
+                    lastCursorX = 0f
+                    lastCursorY = 0f
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    val index = ev.actionIndex
-                    val x = ev.getX(index)
-                    val y = ev.getY(index)
-                    if (lastCursorX != 0f || lastCursorY != 0f) {
-                        val dx = (x - lastCursorX) * speed
-                        val dy = (y - lastCursorY) * speed
-                        if (dx != 0f || dy != 0f) {
-                            HyperBackend.sendMouseMotion(dx, dy)
-                            weakCursor?.get()?.onCursorPosition()
+                    val x = ev.x
+                    val y = ev.y
+                    if (Platform.isGrabbing()) {
+                        if (lastCursorX != 0f || lastCursorY != 0f) {
+                            val dx = (x - lastCursorX) * speed
+                            val dy = (y - lastCursorY) * speed
+                            if (dx != 0f || dy != 0f) {
+                                HyperBackend.sendMouseMotion(dx, dy)
+                                weakCursor?.get()?.onCursorPosition()
+                            }
                         }
                     } else {
                         Platform.setCursorPosition(x.toDouble(), y.toDouble())
@@ -1053,29 +1086,79 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        CallbackBridge.setModifiers(event)
         val code = event.keyCode
+
         if (isInEditor) {
             if (code != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
             if (event.action == KeyEvent.ACTION_DOWN) controlLayout?.askToExit(this)
             return true
         }
+
+        if ((event.flags and KeyEvent.FLAG_SOFT_KEYBOARD) != 0) {
+            if (code == KeyEvent.KEYCODE_ENTER) return true
+            charInput?.dispatchKeyEvent(event)
+            return true
+        }
+
+        if (code == KeyEvent.KEYCODE_UNKNOWN) return true
+        val action = event.action
+        @Suppress("DEPRECATION")
+        if (action == KeyEvent.ACTION_MULTIPLE) return true
+        if (action == KeyEvent.ACTION_UP && (event.flags and KeyEvent.FLAG_CANCELED) != 0) return true
+
+        val dev = event.device
+        val isMouseSource = dev != null && (
+            (event.source and InputDevice.SOURCE_MOUSE_RELATIVE) == InputDevice.SOURCE_MOUSE_RELATIVE ||
+            (event.source and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE ||
+            (dev.sources and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE
+        )
+        if (isMouseSource && code == KeyEvent.KEYCODE_BACK) {
+            CallbackBridge.sendMouseButton(MotionEvent.BUTTON_SECONDARY, action == KeyEvent.ACTION_DOWN)
+            return true
+        }
+
         if (code == KeyEvent.KEYCODE_BACK) {
-            if (event.action == KeyEvent.ACTION_UP) {
+            if (action == KeyEvent.ACTION_UP) {
                 if (charInput?.isEnabled == true) charInput?.disable() else sendEscape()
             }
             return true
         }
-        if ((event.flags and KeyEvent.FLAG_SOFT_KEYBOARD) != 0) {
-            charInput?.dispatchKeyEvent(event)
+
+        if (code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_UP) {
+            if (LauncherPreferences.PREF_VOLUME_KEYS_CONTROL_ENABLED) {
+                val mappedKey = if (code == KeyEvent.KEYCODE_VOLUME_UP)
+                    LauncherPreferences.PREF_VOLUME_UP_KEYBIND
+                else
+                    LauncherPreferences.PREF_VOLUME_DOWN_KEYBIND
+
+                CallbackBridge.setModifiers(event)
+                Platform.PLATFORM.sendKeyEvent(mappedKey, action == KeyEvent.ACTION_DOWN, CallbackBridge.getCurrentMods())
+                return true
+            }
+            return false
+        }
+
+        if (event.repeatCount != 0) return true
+
+        if (Gamepad.isGamepadEvent(event)) {
+            if (Platform.getPlatformGamepad() == null) {
+                Platform.createGenericGamepad(dev, weakCursor?.get())
+            }
+            Platform.getPlatformGamepad()?.sendKeyEvent(event)
             return true
         }
-        val action = event.action
-        @Suppress("DEPRECATION")
-        if (action == KeyEvent.ACTION_MULTIPLE) return true
+
+        CallbackBridge.setModifiers(event)
         val codepoint = if (action == KeyEvent.ACTION_DOWN) event.getUnicodeChar(event.metaState).toChar() else '\u0000'
-        Platform.PLATFORM.sendKeyEvent(code, if (action == KeyEvent.ACTION_DOWN) 1 else 0, CallbackBridge.getCurrentMods(), codepoint)
-        return super.dispatchKeyEvent(event)
+        val isDown = action == KeyEvent.ACTION_DOWN
+        val handled = Platform.PLATFORM.sendKeyEvent(code, if (isDown) 1 else 0, CallbackBridge.getCurrentMods(), codepoint)
+
+        if (handled) return true
+
+        if ((event.flags and KeyEvent.FLAG_FALLBACK) == KeyEvent.FLAG_FALLBACK) {
+            return super.dispatchKeyEvent(event)
+        }
+        return true
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -1087,15 +1170,68 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
         }
     }
 
+    fun handleCapturedPointer(event: MotionEvent): Boolean {
+        val speed = LauncherPreferences.PREF_MOUSESPEED.let { if (it <= 0) 1f else it }
+        val action = event.actionMasked
+
+        when (action) {
+            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_HOVER_MOVE -> {
+                var dx = event.getAxisValue(MotionEvent.AXIS_RELATIVE_X)
+                var dy = event.getAxisValue(MotionEvent.AXIS_RELATIVE_Y)
+
+                for (i in 0 until event.historySize) {
+                    dx += event.getHistoricalAxisValue(MotionEvent.AXIS_RELATIVE_X, i)
+                    dy += event.getHistoricalAxisValue(MotionEvent.AXIS_RELATIVE_Y, i)
+                }
+
+                if (dx == 0f && dy == 0f) {
+                    val x = event.x
+                    val y = event.y
+                    if (lastCursorX != 0f || lastCursorY != 0f) {
+                        dx = x - lastCursorX
+                        dy = y - lastCursorY
+                    }
+                    lastCursorX = x
+                    lastCursorY = y
+                }
+
+                dx *= speed
+                dy *= speed
+
+                if (dx != 0f || dy != 0f) {
+                    HyperBackend.sendMouseMotion(dx, dy)
+                    weakCursor?.get()?.onCursorPosition()
+                }
+                return true
+            }
+            MotionEvent.ACTION_BUTTON_PRESS, MotionEvent.ACTION_DOWN -> {
+                val button = getMouseButton(event)
+                CallbackBridge.sendMouseButton(button, true)
+                return true
+            }
+            MotionEvent.ACTION_BUTTON_RELEASE, MotionEvent.ACTION_UP -> {
+                val button = getMouseButton(event)
+                CallbackBridge.sendMouseButton(button, false)
+                if (event.buttonState == 0) {
+                    CallbackBridge.resetMouseButtons()
+                }
+                return true
+            }
+            MotionEvent.ACTION_SCROLL -> {
+                val hscroll = event.getAxisValue(MotionEvent.AXIS_HSCROLL).toDouble()
+                val vscroll = event.getAxisValue(MotionEvent.AXIS_VSCROLL).toDouble()
+                Platform.PLATFORM.sendScrollEvent(hscroll, vscroll)
+                CallbackBridge.sendScroll(hscroll, vscroll)
+                return true
+            }
+        }
+        return false
+    }
+
     @Keep
     @Suppress("unused")
     fun onCapturedPointerEvent(event: MotionEvent): Boolean {
-        val speed = LauncherPreferences.PREF_MOUSESPEED.let { if (it <= 0) 1f else it }
-        val dx = event.x * speed
-        val dy = event.y * speed
-        HyperBackend.sendMouseMotion(dx, dy)
-        weakCursor?.get()?.onCursorPosition()
-        return true
+        return handleCapturedPointer(event)
     }
 
     override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
@@ -1119,15 +1255,21 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
                 val speed = LauncherPreferences.PREF_MOUSESPEED.let { if (it <= 0) 1f else it }
                 val x = event.x
                 val y = event.y
-                if (lastGenericX != 0f || lastGenericY != 0f) {
-                    val dx = (x - lastGenericX) * speed
-                    val dy = (y - lastGenericY) * speed
-                    if (dx != 0f || dy != 0f) {
-                        HyperBackend.sendMouseMotion(dx, dy)
+                if (Platform.isGrabbing()) {
+                    if (lastGenericX != 0f || lastGenericY != 0f) {
+                        val dx = (x - lastGenericX) * speed
+                        val dy = (y - lastGenericY) * speed
+                        if (dx != 0f || dy != 0f) {
+                            HyperBackend.sendMouseMotion(dx, dy)
+                            weakCursor?.get()?.onCursorPosition()
+                        }
+                    } else {
+                        Platform.setCursorPosition(x.toDouble(), y.toDouble())
+                        Platform.sendCursorPosition()
                         weakCursor?.get()?.onCursorPosition()
                     }
                 } else {
-                    Platform.setCursorPosition(event.x.toDouble(), event.y.toDouble())
+                    Platform.setCursorPosition(x.toDouble(), y.toDouble())
                     Platform.sendCursorPosition()
                     weakCursor?.get()?.onCursorPosition()
                 }
@@ -1140,14 +1282,21 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
                 lastGenericY = 0f
                 return false
             }
-            MotionEvent.ACTION_BUTTON_PRESS, MotionEvent.ACTION_BUTTON_RELEASE -> {
+            MotionEvent.ACTION_BUTTON_PRESS -> {
                 val button = getMouseButton(event)
-                CallbackBridge.sendMouseButton(button, event.actionMasked == MotionEvent.ACTION_BUTTON_PRESS)
+                CallbackBridge.sendMouseButton(button, true)
+                return true
+            }
+            MotionEvent.ACTION_BUTTON_RELEASE -> {
+                val button = getMouseButton(event)
+                CallbackBridge.sendMouseButton(button, false)
+                if (event.buttonState == 0) {
+                    CallbackBridge.resetMouseButtons()
+                }
                 return true
             }
         }
         return false
-
     }
 
     fun updateOrientation() {
