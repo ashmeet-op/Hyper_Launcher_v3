@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
@@ -168,6 +169,7 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
 
         }
 
+        updateOrientation()
         hideSystemUI()
 
         LauncherPreferences.loadPreferences(this)
@@ -412,6 +414,7 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
             id = R.id.mainLoggerView
             visibility = View.GONE
         }
+
         addInputViews(layout)
 
         mainComposeView = ComposeView(this).apply {
@@ -1144,6 +1147,25 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
             }
         }
         return false
+
+    }
+
+    fun updateOrientation() {
+        val orientation = LauncherPreferences.PREF_SCREEN_ORIENTATION
+        requestedOrientation = when (orientation) {
+            "portrait" -> {
+                ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
+
+            "landscape" -> {
+                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+            }
+
+            else -> {
+                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+            }
+
+        }
     }
 
     private fun hideSystemUI() {

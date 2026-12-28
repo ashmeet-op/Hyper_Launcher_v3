@@ -3,6 +3,7 @@ package com.ashmeet.hyperlauncher.screens.home
 import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -72,6 +73,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -112,6 +114,7 @@ import com.ashmeet.hyperlauncher.utils.translation.translatedText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ashmeet.hyperlauncher.R
+import kotlin.time.Duration.Companion.milliseconds
 
 @SuppressLint("LocalContextResourcesRead")
 @Composable
@@ -464,7 +467,9 @@ private fun ServerListingSkeleton(
     ServerRowContainer(hasBackground, backgroundTransparency, modifier) {
         repeat(7) {
             Box(
-                modifier = Modifier.size(54.dp),
+                modifier = Modifier
+                    .padding(top = 14.dp)
+                    .size(54.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
@@ -487,10 +492,56 @@ private fun DiscordServerIconItem(
         ServerListManager.decodeBase64Icon(server.iconBase64)
     }
 
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 1.15f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "serverIconScale"
+    )
+
+    val translateY = remember { Animatable(0f) }
+    LaunchedEffect(server.address) {
+        kotlinx.coroutines.delay(kotlin.random.Random.nextLong(2000, 7000).milliseconds)
+        while (true) {
+            repeat(2) {
+                translateY.animateTo(
+                    targetValue = -12f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioHighBouncy,
+                        stiffness = Spring.StiffnessLow
+                    )
+                )
+                translateY.animateTo(
+                    targetValue = 0f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMedium
+                    )
+                )
+            }
+            kotlinx.coroutines.delay(kotlin.random.Random.nextLong(8000, 22000).milliseconds)
+        }
+    }
+
     Box(
         modifier = Modifier
+            .padding(top = 14.dp)
             .size(54.dp)
-            .clickable(onClick = onClick)
+            .graphicsLayer(
+                translationY = translateY.value,
+                scaleX = scale,
+                scaleY = scale,
+                clip = false
+            )
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick
+            )
     ) {
         Box(
             modifier = Modifier

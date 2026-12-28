@@ -11,10 +11,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.ashmeet.hyperlauncher.utils.LocaleUtils
+import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_FULLSCREEN_LAUNCHER
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_IGNORE_NOTCH
 import com.ashmeet.hyperlauncher.utils.HyperUtils
+import com.ashmeet.hyperlauncher.utils.LocaleUtils
 
 abstract class BaseActivity : AppCompatActivity() {
 
@@ -46,10 +47,19 @@ abstract class BaseActivity : AppCompatActivity() {
 
 
     open fun updateOrientation() {
-        requestedOrientation = when (com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_SCREEN_ORIENTATION) {
-            "portrait" -> ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
-            "landscape" -> ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
-            else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        val orientation = LauncherPreferences.PREF_SCREEN_ORIENTATION
+        requestedOrientation = when (orientation) {
+            "portrait" -> {
+                ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
+
+            "landscape" -> {
+                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+            }
+
+            else -> {
+                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+            }
         }
     }
 

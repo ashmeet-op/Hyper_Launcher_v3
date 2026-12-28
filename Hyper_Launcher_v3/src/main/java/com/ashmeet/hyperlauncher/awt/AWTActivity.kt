@@ -58,11 +58,21 @@ class AWTActivity : BaseActivity() {
     private var prevX = 0f
     private var prevY = 0f
 
+
     override fun updateOrientation() {
-        requestedOrientation = when (LauncherPreferences.PREF_SCREEN_ORIENTATION) {
-            "portrait" -> ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
-            "landscape" -> ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
-            else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        val orientation = LauncherPreferences.PREF_SCREEN_ORIENTATION
+        requestedOrientation = when (orientation) {
+            "portrait" -> {
+                ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
+
+            "landscape" -> {
+                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+            }
+
+            else -> {
+                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+            }
         }
     }
 
@@ -274,6 +284,7 @@ class AWTActivity : BaseActivity() {
             HyperUtils.showError(this, e, true)
         }
     }
+
 
     private fun startModInstaller(modFile: File?, javaArgs: List<String>?) {
         Thread({ runModInstaller(modFile, javaArgs) }, "JREMainThread").start()

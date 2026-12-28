@@ -192,6 +192,18 @@ object JavaRuntimeUtil {
         instance.write()
     }
 
+    @JvmStatic
+    fun isJre25Present(): Boolean {
+        val runtime = RuntimeUtils.read(InternalRuntime.JRE_25.runtimeName)
+        return runtime.javaVersion == 25
+    }
+
+    @JvmStatic
+    @Throws(IOException::class, RuntimeSelectionException::class)
+    fun ensureJre25(assetManager: AssetManager) {
+        checkInternalRuntime(assetManager, InternalRuntime.JRE_25)
+    }
+
     private enum class InternalRuntime(val majorVersion: Int, val runtimeName: String, val path: String) {
         JRE_17(17, "Internal-17", "components/jre-new"),
         JRE_21(21, "Internal-21", "components/jre-21"),

@@ -14,7 +14,9 @@ import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreference
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
 import com.ashmeet.hyperlauncher.utils.DiscordRpcManager
 import com.ashmeet.hyperlauncher.utils.HyperUtils
+import com.ashmeet.hyperlauncher.utils.JavaRuntimeUtil
 import java.io.File
+import java.io.IOException
 
 object HorizonUtils {
     private const val TAG = "HorizonUtils"
@@ -55,12 +57,17 @@ object HorizonUtils {
         val homeFile = Instances.SHARED_DATA_DIRECTORY
 
         val isVerified = homeFile.isDirectory
+        val jre25Present = try {
+            JavaRuntimeUtil.isJre25Present()
+        } catch (_: Throwable) {
+            false
+        }
 
-        if (isVerified || force) {
+        if ((isVerified && jre25Present) || force) {
             if (!isVerified && force) {
                 Log.w(TAG, "Force launching Horizon activity, bypassing failed verification/installer...")
             } else {
-                Log.i(TAG, "Horizon engine & game data verified successfully on startup; launching activity instantly...")
+                Log.i(TAG, "Horizon engine & JRE 25 verified successfully on startup; launching activity instantly...")
             }
             startHorizonActivity(context, configureIntent)
             return
@@ -82,7 +89,7 @@ object HorizonUtils {
             homeFile.mkdirs()
         }
 
-        TrackerLayout.setTracker(TrackerLayout.HORIZON_INSTALL, 0, "Initializing Horizon verification & repair...")
+        TrackerLayout.setTracker(TrackerLayout.HORIZON_INSTALL, 0, "Initializing Horizon verification & JRE 25...")
 
         Thread {
             try {
@@ -111,8 +118,17 @@ object HorizonUtils {
                     }
                 }
 
-                Log.i(TAG, "Horizon engine setup completed. Launching activity...")
+                TrackerLayout.setTracker(TrackerLayout.UNPACK_RUNTIME, 0, "Verifying Java JRE 25 runtime...")
+                try {
+                    JavaRuntimeUtil.ensureJre25(context.assets)
+                } catch (e: Throwable) {
+                    Log.e(TAG, "Failed to ensure JRE 25 for Horizon", e)
+                    throw IOException("Failed to download/verify JRE 25 runtime: ${e.message}", e)
+                }
+
+                Log.i(TAG, "Horizon engine & JRE 25 setup completed. Launching activity...")
                 TrackerLayout.clearTracker(TrackerLayout.HORIZON_INSTALL)
+                TrackerLayout.clearTracker(TrackerLayout.UNPACK_RUNTIME)
 
                 HyperUtils.runOnUiThread {
                     Log.i(TAG, "Horizon engine setup completed successfully. Launching instantly...")
@@ -121,8 +137,9 @@ object HorizonUtils {
             } catch (e: Throwable) {
                 Log.e(TAG, "Error installing/launching Horizon instance", e)
                 TrackerLayout.clearTracker(TrackerLayout.HORIZON_INSTALL)
+                TrackerLayout.clearTracker(TrackerLayout.UNPACK_RUNTIME)
                 HyperUtils.runOnUiThread {
-                    Toast.makeText(context, "Failed to initialize Horizon engine: ${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Failed to initialize Horizon engine or JRE 25: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()

@@ -524,16 +524,15 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (Throwable ignored) {}
     }
 
-    @SuppressLint("SourceLockedOrientationActivity")
     @Override
     public void updateOrientation() {
         String orientation = LauncherPreferences.PREF_SCREEN_ORIENTATION;
         if ("portrait".equals(orientation)) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT);
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         } else if ("landscape".equals(orientation)) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE);
         } else {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE);
         }
     }
 
