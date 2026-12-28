@@ -62,9 +62,18 @@ object HorizonUtils {
             return
         }
 
-        if (!homeFile.isDirectory) {
-            homeFile.mkdirs()
-        }
+        homeFile.mkdirs()
+        Thread {
+            try {
+                JavaRuntimeUtil.ensureJre25(context.assets)
+                com.ashmeet.hyperlauncher.utils.HyperUtils.runOnUiThread {
+                    startHorizonActivity(context, configureIntent)
+                }
+            } catch (e: Throwable) {
+                Log.e(TAG, "Failed to set up JRE 25", e)
+            }
+        }.start()
+
     }
     @JvmStatic
     @JvmOverloads
