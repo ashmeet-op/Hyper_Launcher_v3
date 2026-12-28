@@ -128,8 +128,6 @@ class InstanceEditorFragment : Fragment(), CropperUtils.CropperReceiver {
                             CropperUtils.startCropper(mCropperLauncher)
                         },
                         isHorizon = isHorizon,
-                        forceHorizon = mForceHorizon,
-                        onForceHorizonChange = { mForceHorizon = it },
                         hasChanges = hasChanges,
                         onSave = { save() },
                         onDelete = { delete() },

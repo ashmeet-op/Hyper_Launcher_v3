@@ -161,7 +161,7 @@ class ProfileTypeSelectFragment : Fragment() {
                         onHorizonClick = {
                             try {
                                 val instance = Instances.createInstance({ inst ->
-                                    inst.name = "Horizon 26.3 (Rust)"
+                                    inst.name = "Horizon"
                                     inst.versionId = HorizonUtils.HORIZON_VERSION_ID
                                     inst.selectedRuntime = HorizonUtils.HORIZON_RUNTIME
                                     inst.icon = "horizon"
