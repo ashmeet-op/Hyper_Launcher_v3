@@ -1151,21 +1151,7 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
     }
 
     fun updateOrientation() {
-        val orientation = LauncherPreferences.PREF_SCREEN_ORIENTATION
-        requestedOrientation = when (orientation) {
-            "portrait" -> {
-                ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            }
-
-            "landscape" -> {
-                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
-            }
-
-            else -> {
-                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
-            }
-
-        }
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
     }
 
     private fun hideSystemUI() {

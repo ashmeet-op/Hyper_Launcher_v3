@@ -9,7 +9,6 @@ import static com.ashmeet.hyperlauncher.utils.HyperUtils.dialogForceClose;
 import static com.ashmeet.hyperbackend.game.platform.Platform.PLATFORM;
 import com.ashmeet.hyperbackend.game.platform.Platform;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
@@ -526,14 +525,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public void updateOrientation() {
-        String orientation = LauncherPreferences.PREF_SCREEN_ORIENTATION;
-        if ("portrait".equals(orientation)) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-        } else if ("landscape".equals(orientation)) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE);
-        } else {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE);
-        }
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE);
     }
 
     @Override

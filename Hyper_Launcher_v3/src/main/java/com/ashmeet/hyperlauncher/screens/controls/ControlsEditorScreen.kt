@@ -64,11 +64,7 @@ fun ControlsEditorScreen(
     DisposableEffect(Unit) {
         val activity = context as? Activity
         val previousOrientation = activity?.requestedOrientation
-        activity?.requestedOrientation = when (LauncherPreferences.PREF_SCREEN_ORIENTATION) {
-            "portrait" -> ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
-            "landscape" -> ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
-            else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        }
+        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
         onDispose {
             if (previousOrientation != null) {
                 activity.requestedOrientation = previousOrientation

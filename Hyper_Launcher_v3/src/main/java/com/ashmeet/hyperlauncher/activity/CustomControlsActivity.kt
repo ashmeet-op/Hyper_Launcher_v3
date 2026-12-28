@@ -27,18 +27,7 @@ class CustomControlsActivity : BaseActivity(), EditorExitable, CropperUtils.Crop
     private lateinit var mCropperLauncher: ActivityResultLauncher<*>
 
     override fun updateOrientation() {
-        val orientation = LauncherPreferences.PREF_SCREEN_ORIENTATION
-        requestedOrientation = when (orientation) {
-            "portrait" -> {
-                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
-            }
-            "landscape" -> {
-                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
-            }
-            else -> {
-                ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
-            }
-        }
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
     }
 
     override fun shouldEnableEdgeToEdge(): Boolean {
