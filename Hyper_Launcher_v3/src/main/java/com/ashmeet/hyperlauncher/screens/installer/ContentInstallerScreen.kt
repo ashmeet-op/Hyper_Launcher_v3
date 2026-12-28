@@ -446,7 +446,7 @@ fun ContentInstallerScreen(
             },
             label = "content_transition",
             modifier = Modifier.weight(1f)
-        ) { (loading, project) ->
+        ) { [loading, project] ->
             if (loading && projects.isEmpty() && project == null) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     LoadingIndicator()
