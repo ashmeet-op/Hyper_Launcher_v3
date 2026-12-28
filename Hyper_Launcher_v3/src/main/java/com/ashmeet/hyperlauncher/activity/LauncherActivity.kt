@@ -21,6 +21,8 @@ import androidx.fragment.app.FragmentManager
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.ashmeet.hyperlauncher.authenticator.accounts.Accounts
+import com.ashmeet.hyperlauncher.components.dialog.GenericComposeDialogFragment
+import com.ashmeet.hyperlauncher.components.dialog.SimpleAlertDialog
 import com.ashmeet.hyperlauncher.context.ContextAwareDoneListener
 import com.ashmeet.hyperlauncher.context.ContextExecutor
 import com.ashmeet.hyperlauncher.extra.ExtraConstants
@@ -395,14 +397,23 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
 
             packageManager.getLaunchIntentForPackage(s) ?: continue
             HyperUtils.runOnUiThread {
-                MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.migration_progress_warning_title)
-                    .setMessage(R.string.migration_notice)
-                    .setPositiveButton(android.R.string.ok) { _, _ ->
-                        LauncherPreferences.DEFAULT_PREF?.edit { putBoolean("migrationNotice", false) }
-                    }
-                    .setOnDismissListener { LauncherPreferences.PREF_MIGRATION_NOTICE = false }
-                    .show()
+                val dialogFragment = GenericComposeDialogFragment {
+                    SimpleAlertDialog(
+                        title = getString(R.string.migration_progress_warning_title),
+                        text = getString(R.string.migration_notice),
+                        confirmText = getString(android.R.string.ok),
+                        onConfirm = {
+                            LauncherPreferences.DEFAULT_PREF?.edit { putBoolean("migrationNotice", false) }
+                            LauncherPreferences.PREF_MIGRATION_NOTICE = false
+                            dismiss()
+                        },
+                        onDismiss = {
+                            LauncherPreferences.PREF_MIGRATION_NOTICE = false
+                            dismiss()
+                        }
+                    )
+                }
+                dialogFragment.show(supportFragmentManager, "migration_notice_dialog")
             }
             break
         }

@@ -35,10 +35,6 @@ class Instances private constructor(val list: List<DisplayInstance>, val selecte
         fun metadataLocation(instanceDir: File): File {
             val hyperFile = File(instanceDir, "hyper_instance.json")
             if (hyperFile.exists()) return hyperFile
-            val mojoFile = File(instanceDir, "mojo_instance.json")
-            if (mojoFile.exists()) return mojoFile
-            val mjFile = File(instanceDir, "mj_instance.json")
-            if (mjFile.exists()) return mjFile
             return hyperFile
         }
 

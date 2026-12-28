@@ -15,12 +15,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.ashmeet.hyperlauncher.components.dialog.GenericComposeDialogFragment
+import com.ashmeet.hyperlauncher.components.dialog.SimpleAlertDialog
 import net.ashmeet.hyperlauncher.R
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
 import com.ashmeet.hyperlauncher.screens.settings.MiscSettingsScreen
 import com.ashmeet.hyperlauncher.theme.PojavTheme
-import com.ashmeet.hyperlauncher.tasks.DataMigrator
+import git.artdeell.mojo.tasks.DataMigrator
 
 class LauncherPreferenceMiscellaneousFragment : Fragment(), SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -59,14 +60,20 @@ class LauncherPreferenceMiscellaneousFragment : Fragment(), SharedPreferences.On
                             mRecordAudioPermission.launch(Manifest.permission.RECORD_AUDIO)
                         },
                         onRunDataMigrationClick = {
-                            MaterialAlertDialogBuilder(requireContext())
-                                .setTitle(R.string.migration_progress_warning_title)
-                                .setMessage(R.string.migration_progress_warning_summary)
-                                .setPositiveButton(R.string.global_yes) { _, _ ->
-                                    mDataMigrationLauncher.launch(null)
-                                }
-                                .setNegativeButton(R.string.global_no, null)
-                                .show()
+                            val dialogFragment = GenericComposeDialogFragment {
+                                SimpleAlertDialog(
+                                    title = getString(R.string.migration_progress_warning_title),
+                                    text = getString(R.string.migration_progress_warning_summary),
+                                    confirmText = getString(R.string.global_yes),
+                                    dismissText = getString(R.string.global_no),
+                                    onConfirm = {
+                                        dismiss()
+                                        mDataMigrationLauncher.launch(null)
+                                    },
+                                    onDismiss = { dismiss() }
+                                )
+                            }
+                            dialogFragment.show(childFragmentManager, "migration_dialog")
                         }
                     )
                 }
