@@ -22,12 +22,12 @@ internal object HorizonEnvironment {
     fun apply(context: Context, intent: Intent?) {
         val homePath = intent?.extra(HyperActivity.EXTRA_ENGINE_HOME)
             ?: intent?.extra("engine_home")
-            ?: Instances.SHARED_DATA_DIRECTORY.absolutePath
+            ?: Instances.HORIZON_SHARED_DIRECTORY.absolutePath
         val home = File(homePath).apply { mkdirs() }.absoluteFile
 
         val gameDirPath = intent?.extra(HyperActivity.EXTRA_GAME_DIR)
             ?: intent?.extra("game_dir")
-            ?: HyperUtils.DIR_GAME_HOME
+            ?: Instances.HORIZON_SHARED_DIRECTORY.absolutePath
         val gameDir = File(gameDirPath).apply { mkdirs() }.absoluteFile
 
         try {
