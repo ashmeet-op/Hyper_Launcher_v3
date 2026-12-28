@@ -4,7 +4,8 @@ import static com.ashmeet.hyperbackend.game.platform.Platform.PLATFORM;
 
 import android.content.Intent;
 import android.net.Uri;
-import android.view.Choreographer;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.KeyEvent;
 
 import androidx.annotation.Keep;
@@ -21,7 +22,14 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class CallbackBridge {
-    public static final Choreographer sChoreographer = Choreographer.getInstance();
+    private static Handler sMainHandler;
+
+    private static synchronized Handler getMainHandler() {
+        if (sMainHandler == null) {
+            sMainHandler = new Handler(Looper.getMainLooper());
+        }
+        return sMainHandler;
+    }
 
     public static volatile int windowWidth, windowHeight;
     public static volatile float windowRate;
@@ -33,7 +41,7 @@ public class CallbackBridge {
     public static void performClick(int button) {
         double ox = Platform.cursorX, oy = Platform.cursorY;
         sendMouseButton(button, true);
-        sChoreographer.postFrameCallbackDelayed(l -> {
+        getMainHandler().postDelayed(() -> {
             Platform.cursorX = ox;
             Platform.cursorY = oy;
             sendMouseButton(button, false);
