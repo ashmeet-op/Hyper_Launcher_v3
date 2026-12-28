@@ -50,7 +50,7 @@ abstract class BaseActivity : AppCompatActivity() {
         val orientation = LauncherPreferences.PREF_SCREEN_ORIENTATION
         requestedOrientation = when (orientation) {
             "portrait" -> {
-                ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
             }
 
             "landscape" -> {

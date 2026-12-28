@@ -96,7 +96,9 @@ open class DrawerPullButton @JvmOverloads constructor(
     protected var iconOpacity by mutableIntStateOf(LauncherPreferences.PREF_DRAWER_PULL_ICON_OPACITY)
     protected var showBackground by mutableStateOf(LauncherPreferences.PREF_DRAWER_PULL_BACKGROUND)
     protected var iconPath by mutableStateOf(LauncherPreferences.PREF_DRAWER_PULL_ICON_PATH)
-    protected var showFps by mutableStateOf(LauncherPreferences.PREF_SHOW_FPS)
+    protected var showFps by mutableStateOf(
+        context !is com.ashmeet.hyperlauncher.activity.CustomControlsActivity && LauncherPreferences.PREF_SHOW_FPS
+    )
     protected var showMemory by mutableStateOf(LauncherPreferences.PREF_SHOW_MEMORY)
 
     private var fpsValue by mutableIntStateOf(0)
@@ -248,7 +250,7 @@ open class DrawerPullButton @JvmOverloads constructor(
         iconPath = LauncherPreferences.PREF_DRAWER_PULL_ICON_PATH
 
         val oldShowFps = showFps
-        showFps = LauncherPreferences.PREF_SHOW_FPS
+        showFps = context !is com.ashmeet.hyperlauncher.activity.CustomControlsActivity && LauncherPreferences.PREF_SHOW_FPS
         if (showFps && !oldShowFps) {
             startFpsTracker()
         } else if (!showFps && oldShowFps) {
