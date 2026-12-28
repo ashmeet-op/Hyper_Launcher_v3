@@ -1,4 +1,4 @@
-package git.artdeell.mojo.tasks
+package com.ashmeet.hyperlauncher.utils
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -10,7 +10,6 @@ import android.util.Log
 import android.widget.Toast
 import com.ashmeet.hyperlauncher.activity.HyperApplication.Companion.sExecutorService
 import com.ashmeet.hyperlauncher.tracker.TrackerLayout
-import com.ashmeet.hyperlauncher.utils.HyperUtils
 import net.ashmeet.hyperlauncher.R
 import java.io.File
 import java.io.IOException

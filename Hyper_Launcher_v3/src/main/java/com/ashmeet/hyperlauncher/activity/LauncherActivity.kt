@@ -51,7 +51,6 @@ import com.ashmeet.hyperlauncher.utils.NotificationUtils
 import com.ashmeet.hyperlauncher.utils.ShortcutUtils
 import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
 import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import net.ashmeet.hyperlauncher.BuildConfig
 import net.ashmeet.hyperlauncher.R
 import java.io.IOException
@@ -255,10 +254,11 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
                 Toast.makeText(this, R.string.notification_permission_toast, Toast.LENGTH_LONG).show()
             }
         }
-        checkNotificationPermission()
-        checkX8664Warning()
-        if (LauncherPreferences.PREF_MIGRATION_NOTICE)
-            HyperApplication.sExecutorService.submit { checkPreviousInstalls() }
+        checkNotificationPermission {
+            checkPreviousInstalls {
+                checkX8664Warning()
+            }
+        }
 
         mNotificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         TrackerKeeper.addTaskCountListener(mDoubleLaunchPreventionListener)
@@ -381,54 +381,83 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
                 ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_DENIED
     }
 
-    private fun checkNotificationPermission() {
+    private fun checkNotificationPermission(onComplete: () -> Unit) {
         if (LauncherPreferences.PREF_SKIP_NOTIFICATION_PERMISSION_CHECK ||
             checkForPermission(33, Manifest.permission.POST_NOTIFICATIONS)
         ) {
+            onComplete()
             return
         }
-        showNotificationPermissionReasoning()
+        showNotificationPermissionReasoning(onComplete)
     }
 
-    private fun checkPreviousInstalls() {
-        val packages = arrayOf("git.artdeell.mjlaunch", "git.artdeell.mojo")
-        for (s in packages) {
-            if (s == BuildConfig.APPLICATION_ID) continue
+    private fun checkPreviousInstalls(onComplete: () -> Unit) {
+        if (!LauncherPreferences.PREF_MIGRATION_NOTICE) {
+            onComplete()
+            return
+        }
+        HyperApplication.sExecutorService.execute {
+            val packages = arrayOf("git.artdeell.mjlaunch", "git.artdeell.mojo")
+            var foundPackage = false
+            for (s in packages) {
+                if (s == BuildConfig.APPLICATION_ID) continue
 
-            packageManager.getLaunchIntentForPackage(s) ?: continue
+                packageManager.getLaunchIntentForPackage(s) ?: continue
+                foundPackage = true
+                HyperUtils.runOnUiThread {
+                    val dialogFragment = GenericComposeDialogFragment {
+                        SimpleAlertDialog(
+                            title = getString(R.string.migration_progress_warning_title),
+                            text = getString(R.string.migration_notice),
+                            confirmText = getString(android.R.string.ok),
+                            onConfirm = {
+                                LauncherPreferences.DEFAULT_PREF?.edit { putBoolean("migrationNotice", false) }
+                                LauncherPreferences.PREF_MIGRATION_NOTICE = false
+                                dismiss()
+                                onComplete()
+                            },
+                            onDismiss = {
+                                LauncherPreferences.PREF_MIGRATION_NOTICE = false
+                                dismiss()
+                                onComplete()
+                            }
+                        )
+                    }
+                    dialogFragment.show(supportFragmentManager, "migration_notice_dialog")
+                }
+                break
+            }
+            if (!foundPackage) {
+                onComplete()
+            }
+        }
+    }
+
+    private fun showNotificationPermissionReasoning(onDismissed: () -> Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             HyperUtils.runOnUiThread {
                 val dialogFragment = GenericComposeDialogFragment {
                     SimpleAlertDialog(
-                        title = getString(R.string.migration_progress_warning_title),
-                        text = getString(R.string.migration_notice),
+                        title = getString(R.string.notification_permission_dialog_title),
+                        text = getString(R.string.notification_permission_dialog_text),
                         confirmText = getString(android.R.string.ok),
+                        dismissText = getString(android.R.string.cancel),
                         onConfirm = {
-                            LauncherPreferences.DEFAULT_PREF?.edit { putBoolean("migrationNotice", false) }
-                            LauncherPreferences.PREF_MIGRATION_NOTICE = false
                             dismiss()
+                            askForPermission(33, Manifest.permission.POST_NOTIFICATIONS)
+                            onDismissed()
                         },
                         onDismiss = {
-                            LauncherPreferences.PREF_MIGRATION_NOTICE = false
                             dismiss()
+                            handleNoNotificationPermission()
+                            onDismissed()
                         }
                     )
                 }
-                dialogFragment.show(supportFragmentManager, "migration_notice_dialog")
+                dialogFragment.show(supportFragmentManager, "notification_permission_dialog")
             }
-            break
-        }
-    }
-
-    private fun showNotificationPermissionReasoning() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.notification_permission_dialog_title)
-                .setMessage(R.string.notification_permission_dialog_text)
-                .setPositiveButton(android.R.string.ok) { _, _ ->
-                    askForPermission(33, Manifest.permission.POST_NOTIFICATIONS)
-                }
-                .setNegativeButton(android.R.string.cancel) { _, _ -> handleNoNotificationPermission() }
-                .show()
+        } else {
+            onDismissed()
         }
     }
 
@@ -444,13 +473,21 @@ class LauncherActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceSt
             val shown = LauncherPreferences.DEFAULT_PREF?.getBoolean("x86_64_warning_shown", false) ?: false
             if (!shown) {
                 HyperUtils.runOnUiThread {
-                    MaterialAlertDialogBuilder(this)
-                        .setTitle("x86_64 Architecture Warning")
-                        .setMessage("Some native libraries may be missing on x86_64. Please use a native launcher for Windows or Linux if supported.")
-                        .setPositiveButton(android.R.string.ok) { _, _ ->
-                            LauncherPreferences.DEFAULT_PREF?.edit { putBoolean("x86_64_warning_shown", true) }
-                        }
-                        .show()
+                    val dialogFragment = GenericComposeDialogFragment {
+                        SimpleAlertDialog(
+                            title = "x86_64 Architecture Warning",
+                            text = "Some native libraries may be missing on x86_64. Please use a native launcher for Windows or Linux if supported.",
+                            confirmText = getString(android.R.string.ok),
+                            onConfirm = {
+                                LauncherPreferences.DEFAULT_PREF?.edit { putBoolean("x86_64_warning_shown", true) }
+                                dismiss()
+                            },
+                            onDismiss = {
+                                dismiss()
+                            }
+                        )
+                    }
+                    dialogFragment.show(supportFragmentManager, "x86_64_warning_dialog")
                 }
             }
         }
