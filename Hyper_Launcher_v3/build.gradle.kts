@@ -237,6 +237,10 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            excludes += "**/x86/libshaderc.so"
+            excludes += "**/x86/libspirv-cross-c-shared.so"
+            excludes += "**/x86_64/libshaderc.so"
+            excludes += "**/x86_64/libspirv-cross-c-shared.so"
         }
         resources {
             pickFirsts.add("**/libbytehook.so")
