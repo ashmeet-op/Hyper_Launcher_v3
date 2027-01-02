@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Numbers
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.runtime.Composable
@@ -52,6 +53,7 @@ fun MiscSettingsScreen(
     var verifyManifest by remember { mutableStateOf(LauncherPreferences.PREF_VERIFY_MANIFEST) }
     var disableBlocklist by remember { mutableStateOf(LauncherPreferences.PREF_DISABLE_BLOCKLIST) }
     var enableRpc by remember { mutableStateOf(LauncherPreferences.PREF_ENABLE_RPC) }
+    var enableHypercolor by remember { mutableStateOf(LauncherPreferences.PREF_ENABLE_HYPERCOLOR) }
 
     var showDownloadSourceDialog by remember { mutableStateOf(false) }
 
@@ -145,7 +147,7 @@ fun MiscSettingsScreen(
                 )
             }
 
-            SettingsCard(position = CardPosition.BOTTOM, useSurface = true) {
+            SettingsCard(position = CardPosition.MIDDLE, useSurface = true) {
                 SettingsSwitchItem(
                     title = translatedText("Discord Rich Presence"),
                     summary = translatedText("Show your Minecraft activity on Discord"),
@@ -160,6 +162,20 @@ fun MiscSettingsScreen(
                         } else {
                             DiscordRpcManager.stopRpc()
                         }
+                    }
+                )
+            }
+
+            SettingsCard(position = CardPosition.BOTTOM, useSurface = true) {
+                SettingsSwitchItem(
+                    title = translatedText("Hyper Client Color Arguments"),
+                    summary = translatedText("Pass launcher theme color arguments (--hypercolor) to Hyper Client when present in mods folder"),
+                    icon = Icons.Default.Palette,
+                    checked = enableHypercolor,
+                    onCheckedChange = {
+                        enableHypercolor = it
+                        LauncherPreferences.prefs.edit { putBoolean("enable_hypercolor", it) }
+                        LauncherPreferences.loadPreferences(context)
                     }
                 )
             }

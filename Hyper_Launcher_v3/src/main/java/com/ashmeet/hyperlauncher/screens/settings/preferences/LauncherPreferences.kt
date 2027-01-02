@@ -140,6 +140,9 @@ object LauncherPreferences {
     var PREF_ENABLE_RPC = false
 
     @JvmField
+    var PREF_ENABLE_HYPERCOLOR = true
+
+    @JvmField
     var PREF_DISCORD_TOKEN: String? = null
 
     @JvmField
@@ -402,6 +405,7 @@ object LauncherPreferences {
         PREF_CUSTOM_JAVA_ARGS = pref.getString("javaArgs", "")
         PREF_GEMINI_API_KEY = pref.getString("geminiApiKey", "")
         PREF_ENABLE_RPC = pref.getBoolean("enable_discord_rpc", false)
+        PREF_ENABLE_HYPERCOLOR = pref.getBoolean("enable_hypercolor", true)
         PREF_DISCORD_TOKEN = pref.getString("discord_token", "") ?: ""
         PREF_SUSTAINED_PERFORMANCE = pref.getBoolean("sustainedPerformance", isDevicePowerful)
         PREF_VIRTUAL_MOUSE_START = pref.getBoolean("mouse_start", false)

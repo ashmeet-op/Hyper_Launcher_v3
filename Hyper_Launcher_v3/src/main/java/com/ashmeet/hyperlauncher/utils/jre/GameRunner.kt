@@ -293,6 +293,19 @@ object GameRunner {
         disableSplash(gamedir)
         val launchArgs = getMoJsonClientArgs(account, versionInfo, gamedir)
 
+        if (LauncherPreferences.PREF_ENABLE_HYPERCOLOR && hasHyperClientMod(gamedir)) {
+            val launcherThemeHex = String.format("%06X", (LauncherPreferences.PREF_THEME_COLOR and 0xFFFFFF))
+            if (!launchArgs.contains("--hypercolor")) {
+                launchArgs.add("--hypercolor")
+                launchArgs.add("0xFFFFFF")
+            }
+            val themeArg = "--hypercolor=$launcherThemeHex"
+            if (!launchArgs.contains(themeArg)) {
+                launchArgs.add(themeArg)
+            }
+            Log.i("GameRunner", "Added Hyper Client color arguments: --hypercolor FF5500 $themeArg")
+        }
+
         OldVersionsUtils.selectOpenGlVersion(versionInfo)
 
         val launcherDir = File(HyperUtils.DIR_GAME_HOME, "launcher")
@@ -748,5 +761,15 @@ object GameRunner {
             runtime = preferredRuntime
         }
         return runtime
+    }
+
+    private fun hasHyperClientMod(gameDir: File): Boolean {
+        val modsDir = File(gameDir, "mods")
+        if (!modsDir.exists() || !modsDir.isDirectory) return false
+        val modFiles = modsDir.listFiles { file -> file.isFile && file.name.endsWith(".jar") } ?: return false
+        return modFiles.any { file ->
+            val lower = file.name.lowercase()
+            lower.contains("hyperclient") || lower.contains("hyper-client") || lower.contains("hyper_client") || lower.contains("hyper client")
+        }
     }
 }

@@ -2,9 +2,8 @@ package com.ashmeet.hyperlauncher.renderer
 
 import android.util.Log
 
-
 private const val TAG = "Renderers"
-
+@Suppress("unused")
 object Renderers {
     private val renderers: MutableList<RendererInterface> = mutableListOf()
     private var currentRenderer: RendererInterface? = null
@@ -47,4 +46,29 @@ object Renderers {
         return currentRenderer ?: throw IllegalStateException("Current renderer not set")
     }
 
+    /**
+     * Get current selected renderer or null if uninitialized/unset
+     */
+    fun getCurrentRendererOrNull(): RendererInterface? = currentRenderer
+
+    /**
+     * Set current selected renderer instance
+     */
+    fun setCurrentRenderer(renderer: RendererInterface?) {
+        currentRenderer = renderer
+    }
+
+    /**
+     * Select current renderer by unique identifier or ID
+     */
+    fun setCurrentRenderer(uniqueIdentifier: String): Boolean {
+        val found = renderers.firstOrNull {
+            it.getUniqueIdentifier() == uniqueIdentifier || it.getRendererId() == uniqueIdentifier
+        }
+        if (found != null) {
+            currentRenderer = found
+            return true
+        }
+        return false
+    }
 }
