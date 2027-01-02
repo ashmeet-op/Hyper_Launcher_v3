@@ -8,7 +8,10 @@ import android.content.ServiceConnection
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
 import android.hardware.input.InputManager
 import android.os.Build
 import android.os.Bundle
@@ -17,6 +20,8 @@ import android.util.Log
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.PixelCopy
+import android.view.Surface
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -42,6 +47,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -79,7 +85,6 @@ import com.ashmeet.hyperlauncher.fragments.dialog.SideDialogView
 import com.ashmeet.hyperlauncher.instances.Instances
 import com.ashmeet.hyperlauncher.screens.game.LoggerView
 import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences
-import com.ashmeet.hyperlauncher.screens.settings.preferences.LauncherPreferences.PREF_ENABLE_GYRO
 import com.ashmeet.hyperlauncher.tracker.services.GameService
 import com.ashmeet.hyperlauncher.utils.HyperUtils
 import com.ashmeet.hyperlauncher.utils.KeycodeUtils
@@ -87,6 +92,7 @@ import com.ashmeet.hyperlauncher.utils.SideDialogUtils
 import com.ashmeet.hyperlauncher.utils.helper.LauncherComposeHelper
 import com.ashmeet.hyperlauncher.utils.horizon.HorizonEnvironment
 import com.ashmeet.hyperlauncher.utils.horizon.HorizonUtils
+import com.ashmeet.hyperlauncher.utils.recorder.SurfaceRecorderHook
 import net.ashmeet.hyperlauncher.R
 import java.io.File
 import java.io.IOException
@@ -156,6 +162,7 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
 
         WindowCompat.enableEdgeToEdge(window)
 
+        resetNativeHandle()
         super.onCreate(savedInstanceState)
 
         if (HyperUtils.isAndroid8OrHigher()) {
@@ -611,9 +618,18 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
 
     private fun updateWindowSize() {
         val dm = resources.displayMetrics
-        CallbackBridge.windowWidth = dm.widthPixels
-        CallbackBridge.windowHeight = dm.heightPixels
-        CallbackBridge.windowRate = dm.widthPixels.toFloat() / dm.heightPixels
+        val w = dm.widthPixels
+        val h = dm.heightPixels
+        val scale = LauncherPreferences.PREF_SCALE_FACTOR
+        val newWidth = HyperUtils.getDisplayFriendlyRes(w, scale)
+        val newHeight = HyperUtils.getDisplayFriendlyRes(h, scale)
+        CallbackBridge.windowWidth = newWidth
+        CallbackBridge.windowHeight = newHeight
+        val refreshRate = mSurfaceView?.display?.refreshRate ?: 60f
+        CallbackBridge.windowRate = refreshRate
+        git.artdeell.mojoexec.MojoExec.setDisplayParams(newWidth, newHeight, refreshRate)
+        GameView.setWindowSize(newWidth, newHeight)
+        mSurfaceView?.holder?.setFixedSize(newWidth, newHeight)
     }
 
     private fun updateOverlayFocusableState(forceFocusable: Boolean? = null) {
@@ -735,7 +751,7 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
 
             override fun onGyroStateChanged() {
                 gyroControl?.updateOrientation()
-                if (PREF_ENABLE_GYRO) gyroControl?.enable() else gyroControl?.disable()
+                if (LauncherPreferences.PREF_ENABLE_GYRO) gyroControl?.enable() else gyroControl?.disable()
             }
 
             override fun onButtonTransparencyChanged() {
@@ -782,13 +798,16 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
         LauncherPreferences.loadPreferences(this)
         weakCursor?.get()?.setCursorScale(LauncherPreferences.PREF_MOUSESCALE)
         ContextExecutor.setActivity(this)
-        if (PREF_ENABLE_GYRO) gyroControl?.enable()
+        if (LauncherPreferences.PREF_ENABLE_GYRO) gyroControl?.enable()
         Platform.setPlatformLibrary(backend)
         Platform.PLATFORM.setHovered(true)
         hideSystemUI()
+        SurfaceRecorderHook.setRecorderSurfaceListener(recorderSurfaceListener)
     }
 
     override fun onPause() {
+        SurfaceRecorderHook.setRecorderSurfaceListener(null)
+        stopRecorderCaptureLoop()
         isActivityActive = false
         mServiceBinder?.isActive = false
         if (charInput?.isEnabled == true) charInput?.disable()
@@ -800,6 +819,93 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
         editControlDialog?.disappearLayer()
         Platform.PLATFORM.setHovered(false)
         super.onPause()
+    }
+
+    private var recorderThread: android.os.HandlerThread? = null
+    private var recorderHandler: android.os.Handler? = null
+    @Volatile
+    private var isRecordingCaptureActive = false
+    private var recorderBitmap: Bitmap? = null
+    private val recorderPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
+
+    private val recorderSurfaceListener = object : SurfaceRecorderHook.RecorderSurfaceListener {
+        override fun onRecorderSurfaceChanged(surface: Surface?, width: Int, height: Int) {
+            if (surface != null && surface.isValid) {
+                startRecorderCaptureLoop(surface, width, height)
+            } else {
+                stopRecorderCaptureLoop()
+            }
+        }
+    }
+
+    private fun startRecorderCaptureLoop(targetSurface: Surface, targetWidth: Int, targetHeight: Int) {
+        stopRecorderCaptureLoop()
+        isRecordingCaptureActive = true
+        if (recorderThread == null) {
+            recorderThread = android.os.HandlerThread("HyperActivityRecorderThread").apply { start() }
+            recorderHandler = android.os.Handler(recorderThread!!.looper)
+        }
+        val handler = recorderHandler ?: return
+
+        val captureRunnable = object : Runnable {
+            override fun run() {
+                if (!isRecordingCaptureActive || !targetSurface.isValid || mSurfaceView == null) return
+                try {
+                    val sv = mSurfaceView
+                    if (sv?.holder != null && sv.holder.surface != null && sv.holder.surface.isValid) {
+                        val w = if (sv.width > 0) sv.width else if (targetWidth > 0) targetWidth else 1280
+                        val h = if (sv.height > 0) sv.height else if (targetHeight > 0) targetHeight else 720
+                        if (recorderBitmap == null || recorderBitmap!!.width != w || recorderBitmap!!.height != h) {
+                            recorderBitmap?.recycle()
+                            recorderBitmap = createBitmap(w, h)
+                        }
+                        PixelCopy.request(sv, recorderBitmap!!, { copyResult ->
+                            if (copyResult == PixelCopy.SUCCESS && recorderBitmap != null) {
+                                try {
+                                    recorderBitmap!!.setHasAlpha(false)
+                                    val canvas = targetSurface.lockHardwareCanvas()
+                                    if (canvas != null) {
+                                        canvas.drawColor(Color.BLACK)
+                                        canvas.drawBitmap(recorderBitmap!!, null, Rect(0, 0, canvas.width, canvas.height), recorderPaint)
+                                        val cursor = weakCursor?.get()
+                                        if (cursor != null && cursor.isVisible) {
+                                            val scaleX = canvas.width.toFloat() / CallbackBridge.windowWidth.toFloat()
+                                            val scaleY = canvas.height.toFloat() / CallbackBridge.windowHeight.toFloat()
+                                            cursor.drawCursorToCanvas(canvas, scaleX, scaleY)
+                                        }
+                                        targetSurface.unlockCanvasAndPost(canvas)
+                                    }
+                                } catch (e: Exception) {
+                                    Log.e(TAG, "Error rendering frame to surface recorder", e)
+                                }
+                            }
+                            scheduleNextFrame()
+                        }, handler)
+                        return
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Capture frame error: ${e.message}")
+                }
+                scheduleNextFrame()
+            }
+
+            private fun scheduleNextFrame() {
+                if (isRecordingCaptureActive && recorderHandler != null) {
+                    recorderHandler?.postDelayed(this, 16)
+                }
+            }
+        }
+        recorderHandler?.post(captureRunnable)
+    }
+
+    private fun stopRecorderCaptureLoop() {
+        isRecordingCaptureActive = false
+        recorderHandler?.removeCallbacksAndMessages(null)
+        recorderHandler = null
+        recorderThread?.quitSafely()
+        recorderThread = null
+        recorderBitmap?.recycle()
+        recorderBitmap = null
     }
 
     override fun onStop() {
@@ -825,6 +931,7 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
         }
         if (touchCharInput === charInput) touchCharInput = null
         ContextExecutor.clearActivity()
+        resetNativeHandle()
         super.onDestroy()
     }
 
@@ -832,6 +939,27 @@ open class HyperActivity : com.google.androidgamesdk.GameActivity(),
         val localBinder = service as GameService.LocalBinder
         mServiceBinder = localBinder
         localBinder.isActive = true
+    }
+
+    private fun resetNativeHandle() {
+        try {
+            var clazz: Class<*>? = com.google.androidgamesdk.GameActivity::class.java
+            while (clazz != null && clazz != Any::class.java) {
+                for (field in clazz.declaredFields) {
+                    if (field.type == Long::class.java || field.type == java.lang.Long.TYPE) {
+                        field.isAccessible = true
+                        val value = field.getLong(this)
+                        if (value != 0L) {
+                            field.setLong(this, 0L)
+                            Log.i(TAG, "Reset native field ${field.name} from $value to 0")
+                        }
+                    }
+                }
+                clazz = clazz.superclass
+            }
+        } catch (e: Throwable) {
+            Log.e(TAG, "Failed to reset native handle", e)
+        }
     }
 
     override fun onServiceDisconnected(name: ComponentName) {

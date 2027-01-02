@@ -467,6 +467,10 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
     public static int getWindowHeight(){
         return windowHeight;
     }
+    public static void setWindowSize(int w, int h) {
+        windowWidth = w;
+        windowHeight = h;
+    }
     public static float getWindowRate(){
         return windowRate;
     }

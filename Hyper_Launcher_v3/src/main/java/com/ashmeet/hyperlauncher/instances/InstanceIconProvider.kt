@@ -15,7 +15,7 @@ import java.io.File
 
 object InstanceIconProvider {
     const val FALLBACK_ICON_NAME = "default"
-    private val sIconCache = HashMap<Int, Drawable>()
+    private val sIconCache = HashMap<String, Drawable>()
     private val sStaticIconCache = HashMap<String, Drawable>()
     private val sStaticIcons = HashMap<String, Int>()
     private var sLastUiMode = -1
@@ -37,21 +37,27 @@ object InstanceIconProvider {
     @JvmStatic
     fun fetchIcon(resources: Resources, instance: DisplayInstance): Drawable {
         checkUiMode(resources)
-        val identityHashCode = System.identityHashCode(instance)
 
-        val cachedIcon = sIconCache[identityHashCode]
-        if (cachedIcon != null) return cachedIcon
+        val iconFile = instance.getInstanceIconLocation()
+        if (iconFile.isFile && iconFile.canRead()) {
+            val fileKey = "${iconFile.absolutePath}_${iconFile.lastModified()}"
+            val cachedIcon = sIconCache[fileKey]
+            if (cachedIcon != null) return cachedIcon
 
-        val instanceIcon = fetchInstanceFileIcon(resources, identityHashCode, instance.getInstanceIconLocation())
-        if (instanceIcon != null) return instanceIcon
+            val instanceIcon = fetchInstanceFileIcon(resources, fileKey, iconFile)
+            if (instanceIcon != null) return instanceIcon
+        }
 
-        return fetchStaticIcon(resources, identityHashCode, instance.icon)
+        return fetchStaticIcon(resources, instance.icon)
     }
 
     @JvmStatic
-    fun dropIcon(key: Instance) {
-        sIconCache.remove(System.identityHashCode(key))
+    fun dropIcon(instance: DisplayInstance) {
+        val file = instance.getInstanceIconLocation()
+        val path = file.absolutePath
+        sIconCache.keys.removeAll { it.startsWith(path) }
     }
+
 
     private fun checkUiMode(resources: Resources) {
         val currentUiMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
@@ -62,8 +68,7 @@ object InstanceIconProvider {
         }
     }
 
-    private fun fetchInstanceFileIcon(resources: Resources, identityHash: Int, iconLocation: File): Drawable? {
-        if (!iconLocation.isFile || !iconLocation.canRead()) return null
+    private fun fetchInstanceFileIcon(resources: Resources, fileKey: String, iconLocation: File): Drawable? {
         val opts = BitmapFactory.Options()
         opts.inJustDecodeBounds = true
         BitmapFactory.decodeFile(iconLocation.absolutePath, opts)
@@ -80,7 +85,7 @@ object InstanceIconProvider {
         }
         if (iconBitmap == null) return null
         val iconDrawable = iconBitmap.toDrawable(resources)
-        sIconCache[identityHash] = iconDrawable
+        sIconCache[fileKey] = iconDrawable
         return iconDrawable
     }
 
@@ -99,14 +104,13 @@ object InstanceIconProvider {
         return inSampleSize
     }
 
-    private fun fetchStaticIcon(resources: Resources, identityHash: Int, icon: String?): Drawable {
+    private fun fetchStaticIcon(resources: Resources, icon: String?): Drawable {
         val key = if (icon.isNullOrEmpty()) FALLBACK_ICON_NAME else icon
         var staticIcon = sStaticIconCache[key]
         if (staticIcon == null) {
             staticIcon = getStaticIcon(resources, key) ?: fetchFallbackIcon(resources)
             sStaticIconCache[key] = staticIcon
         }
-        sIconCache[identityHash] = staticIcon
         return staticIcon
     }
 
@@ -135,8 +139,7 @@ object InstanceIconProvider {
 
     @JvmStatic
     fun getStaticIconResource(icon: String?): Int {
-        val iconResource = sStaticIcons[icon] ?: return -1
-        return iconResource
+        return sStaticIcons[icon] ?: -1
     }
 
     @JvmStatic
